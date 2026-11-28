@@ -24,7 +24,14 @@ export const useScrollProgress = (options = {}) => {
   const [contentHeight, setContentHeight] = useState(0);
   const [currentSection, setCurrentSection] = useState(null);
   const [velocity, setVelocity] = useState(0);
-  const [isSnapping, setIsSnapping] = useState(false);
+  // A ref, not state. As state it was a dependency of calculateScrollProgress,
+  // so every flip gave handleScroll a new identity, re-ran the listener effect
+  // below, and that effect's initial handleScroll() snapped again: true, false
+  // 300ms later, true again, forever. Idle, that re-rendered the whole content
+  // layer and the canvas (and rebuilt the composer's passes) ~6 times a second.
+  // Nothing renders from it; it only gates the quantizing below.
+  const isSnappingRef = useRef(false);
+  const snapTimeoutRef = useRef(null);
 
   // Refs
   const scrollContainerRef = useRef(null);
@@ -112,7 +119,7 @@ export const useScrollProgress = (options = {}) => {
     const scrollDelta = Math.abs(scrollTop - lastScrollTop.current);
     const isLikelySnapped = scrollDelta < 5;
     
-    if (isLikelySnapped && !isSnapping) {
+    if (isLikelySnapped && !isSnappingRef.current) {
       // Quantize progress to clean values when snapped
       const sections = Array.from(container.querySelectorAll('.scroll-section')).filter(isSectionInFlow);
       if (sections.length > 0) {
@@ -133,9 +140,10 @@ export const useScrollProgress = (options = {}) => {
           const quantizedProgress = closestSectionIndex / Math.max(sections.length - 1, 1);
           progress = quantizedProgress;
           
-          if (!isSnapping) {
-            setIsSnapping(true);
-            setTimeout(() => setIsSnapping(false), 300);
+          if (!isSnappingRef.current) {
+            isSnappingRef.current = true;
+            clearTimeout(snapTimeoutRef.current);
+            snapTimeoutRef.current = setTimeout(() => { isSnappingRef.current = false; }, 300);
           }
           
         //   if (debugMode) {
@@ -146,7 +154,7 @@ export const useScrollProgress = (options = {}) => {
     }
     
     return progress;
-  }, [isSnapping, debugMode]);
+  }, []);
 
   const calculateRawScrollProgress = useCallback(() => {
     const container = scrollContainerRef.current;
@@ -204,135 +212,126 @@ export const useScrollProgress = (options = {}) => {
   }, []);
 
   /**
+   * Measures where the container is: progress, raw progress and the section on
+   * screen. React bails out of each set when the value hasn't changed.
+   */
+  const measure = useCallback(() => {
+    setRawScrollProgress(calculateRawScrollProgress());
+    setScrollProgress(calculateScrollProgress());
+    setCurrentSection(determineCurrentSection());
+  }, [calculateRawScrollProgress, calculateScrollProgress, determineCurrentSection]);
+
+  /**
    * FIXED: Handle scroll events on the container
    */
   const handleScroll = useCallback(() => {
-    const rawProgress = calculateRawScrollProgress();
-    const progress = calculateScrollProgress();
-    const sectionId = determineCurrentSection();
-    
-    setRawScrollProgress(rawProgress);
-    setScrollProgress(progress);
+    measure();
     setIsScrolling(true);
-    
-    if (sectionId !== currentSection) {
-      setCurrentSection(sectionId);
-    }
-    
+
     // Update velocity if enabled
     if (includeVelocity) {
       updateVelocity();
     }
-    
-    // if (debugMode && Math.random() < 0.05) {
-    //   if (import.meta.env.DEV) console.log('📜 Container scroll progress:', {
-    //     progress: Math.round(progress * 100) + '%',
-    //     scrollTop: scrollContainerRef.current?.scrollTop,
-    //     velocity: Math.round(velocity * 1000) / 1000,
-    //     currentSection: sectionId,
-    //     isSnapping
-    //   });
-    // }
-  }, [
-    calculateScrollProgress,
-    calculateRawScrollProgress,
-    determineCurrentSection,
-    currentSection,
-    includeVelocity,
-    updateVelocity,
-    velocity,
-    isSnapping,
-    debugMode
-  ]);
+  }, [measure, includeVelocity, updateVelocity]);
 
   /**
-   * Handle scroll end
+   * Handle scroll end. Measures once more: the scroll handler is throttled
+   * (leading edge only), so the last event of a scroll can fall inside the
+   * window and never be read.
    */
-  const handleScrollEnd = useCallback(debounce(() => {
+  const handleScrollEnd = useCallback(() => {
     setIsScrolling(false);
-    
-    if (debugMode) {
-      if (import.meta.env.DEV) console.log('📜 Container scroll ended at:', {
-        progress: Math.round(scrollProgress * 100) + '%',
-        section: currentSection,
-        wasSnapping: isSnapping
+    measure();
+
+    if (debugMode && import.meta.env.DEV) {
+      console.log('📜 Container scroll ended at:', {
+        scrollTop: scrollContainerRef.current?.scrollTop,
+        wasSnapping: isSnappingRef.current
       });
     }
-  }, debounceMs), [scrollProgress, currentSection, isSnapping, debugMode, debounceMs]);
+  }, [measure, debugMode]);
 
   /**
    * Handle container resize
    */
   const handleResize = useCallback(() => {
     updateContainerDimensions();
-    
-    // Recalculate progress after resize
-    const progress = calculateScrollProgress();
-    const rawProgress = calculateRawScrollProgress();
-    setRawScrollProgress(rawProgress);
-    setScrollProgress(progress);
-  }, [updateContainerDimensions, calculateRawScrollProgress, calculateScrollProgress]);
+    measure();
+  }, [updateContainerDimensions, measure]);
+
+  // The listeners below are attached once and call the latest handlers through
+  // these refs, so a handler changing identity never re-subscribes them (see
+  // isSnappingRef for the loop that used to cause).
+  const handleScrollRef = useRef(handleScroll);
+  const handleScrollEndRef = useRef(handleScrollEnd);
+  const handleResizeRef = useRef(handleResize);
+  handleScrollRef.current = handleScroll;
+  handleScrollEndRef.current = handleScrollEnd;
+  handleResizeRef.current = handleResize;
 
   /**
    * FIXED: Set up event listeners on the scroll container
    */
   useEffect(() => {
-    // Find the scroll container
-    const container = document.querySelector(containerSelector);
-    if (!container) {
-      if (import.meta.env.DEV) console.error(`Scroll container not found: ${containerSelector}`);
-      return;
-    }
-    
-    scrollContainerRef.current = container;
-    
-    // Initial setup
-    updateContainerDimensions();
-    
-    // Set up scroll listener on container
-    const throttledScroll = throttle(handleScroll, throttleMs);
-    
-    const scrollHandler = () => {
-      throttledScroll();
-      handleScrollEnd();
+    let cleanup = null;
+    let retryFrame = null;
+    let retries = 0;
+
+    const attach = () => {
+      const container = document.querySelector(containerSelector);
+      if (!container) {
+        // Mounted in the same commit as the content layer, so this should not
+        // happen; if it ever does, look again next frame rather than never.
+        if (retries++ < 120) retryFrame = requestAnimationFrame(attach);
+        else if (import.meta.env.DEV) console.error(`Scroll container not found: ${containerSelector}`);
+        return;
+      }
+
+      scrollContainerRef.current = container;
+      updateContainerDimensions();
+
+      const throttledScroll = throttle(() => handleScrollRef.current(), throttleMs);
+      const debouncedScrollEnd = debounce(() => handleScrollEndRef.current(), debounceMs);
+      const scrollHandler = () => {
+        throttledScroll();
+        debouncedScrollEnd();
+      };
+      const throttledResize = throttle(() => handleResizeRef.current(), 100);
+
+      container.addEventListener('scroll', scrollHandler, { passive: true });
+      window.addEventListener('resize', throttledResize, { passive: true });
+      scrollListenerRef.current = scrollHandler;
+      resizeListenerRef.current = throttledResize;
+
+      // The page's length changes without a scroll event when the project
+      // sections come into or go out of the flow (projectSectionsFlow) with the
+      // section on screen held still, which moves progress. Re-measure when the
+      // content's size changes.
+      let resizeObserver = null;
+      if (typeof ResizeObserver !== 'undefined') {
+        resizeObserver = new ResizeObserver(() => handleResizeRef.current());
+        resizeObserver.observe(container);
+        if (container.firstElementChild) resizeObserver.observe(container.firstElementChild);
+      }
+
+      // Initial calculation
+      handleScrollRef.current();
+
+      cleanup = () => {
+        container.removeEventListener('scroll', scrollHandler);
+        window.removeEventListener('resize', throttledResize);
+        resizeObserver?.disconnect();
+      };
     };
-    
-    // Set up resize listener on window (for container size changes)
-    const throttledResize = throttle(handleResize, 100);
-    
-    // Add listeners
-    container.addEventListener('scroll', scrollHandler, { passive: true });
-    window.addEventListener('resize', throttledResize, { passive: true });
-    
-    // Store refs for cleanup
-    scrollListenerRef.current = scrollHandler;
-    resizeListenerRef.current = throttledResize;
-    
-    // Initial calculation
-    handleScroll();
-    
-    // if (debugMode) {
-    //   if (import.meta.env.DEV) console.log('🔍 Scroll progress attached to container:', containerSelector);
-    // }
-    
-    // Cleanup
+
+    attach();
+
     return () => {
-      if (container && scrollListenerRef.current) {
-        container.removeEventListener('scroll', scrollListenerRef.current);
-      }
-      if (resizeListenerRef.current) {
-        window.removeEventListener('resize', resizeListenerRef.current);
-      }
+      if (retryFrame != null) cancelAnimationFrame(retryFrame);
+      cleanup?.();
+      clearTimeout(snapTimeoutRef.current);
     };
-  }, [
-    containerSelector,
-    handleScroll,
-    handleScrollEnd,
-    handleResize,
-    throttleMs,
-    updateContainerDimensions,
-    debugMode
-  ]);
+  }, [containerSelector, throttleMs, debounceMs, throttle, debounce, updateContainerDimensions]);
 
   /**
    * Enhanced zone progress calculation
@@ -346,12 +345,12 @@ export const useScrollProgress = (options = {}) => {
     ));
     
     // Quantize zone progress when snapping
-    if (isSnapping) {
+    if (isSnappingRef.current) {
       zoneProgress = Math.round(zoneProgress * 4) / 4; // Snap to quarters
     }
     
     return zoneProgress;
-  }, [scrollProgress, isSnapping]);
+  }, [scrollProgress]);
 
   /**
    * Check if in zone
@@ -372,12 +371,12 @@ export const useScrollProgress = (options = {}) => {
           name: zoneName,
           progress: getZoneProgress(zoneName, zones),
           zone: zone,
-          isSnapped: isSnapping
+          isSnapped: isSnappingRef.current
         };
       }
     }
     return null;
-  }, [scrollProgress, getZoneProgress, isSnapping]);
+  }, [scrollProgress, getZoneProgress]);
 
   /**
    * FIXED: Scroll to progress within container
@@ -420,7 +419,7 @@ export const useScrollProgress = (options = {}) => {
     rawScrollProgress,
     isScrolling,
     velocity: includeVelocity ? velocity : 0,
-    isSnapping,
+    isSnapping: isSnappingRef.current,
     currentSection,
     
     // Container info
@@ -439,7 +438,7 @@ export const useScrollProgress = (options = {}) => {
     scrollToZone,
     
     // Utilities
-    isFastScrolling: velocity > (isSnapping ? 20 : 50),
+    isFastScrolling: velocity > (isSnappingRef.current ? 20 : 50),
     scrollDirection: velocity > 0 ? 'down' : 'up',
     
     // Debug info
@@ -450,7 +449,7 @@ export const useScrollProgress = (options = {}) => {
       containerHeight,
       contentHeight,
       isScrolling,
-      isSnapping,
+      isSnapping: isSnappingRef.current,
       currentSection,
       hasContainer: !!scrollContainerRef.current
     } : null
