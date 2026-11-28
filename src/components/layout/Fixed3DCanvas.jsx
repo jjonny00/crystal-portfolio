@@ -1012,6 +1012,81 @@ const Fixed3DCanvas = forwardRef(({
       };
     }
   }, [animationData?.cameraState, animationData?.focusedProject, animationData?.viewMode, animationData?.cameraConfig, cameraMergedConfig, isCompactLayout]);
+  // The composer's children, kept as one stable element. The composer is
+  // memoized, but fresh JSX children on every render of this component defeated
+  // that: each render removed and rebuilt all of its EffectPasses (new
+  // materials, the old ones never disposed), several times a second.
+  const inOverview = animationData?.currentZone === 'overview';
+  const anyEffectEnabled = Object.values(effectsEnabled || {}).some(Boolean);
+  const composerChildren = useMemo(() => (
+          <>
+            {/* Minimal bloom, only when every effect is off: the composer needs
+                something to render. It used to stay mounted at intensity 0
+                beside the real bloom, and still ran its whole luminance and blur
+                chain every frame. */}
+            {!anyEffectEnabled && (
+              <Bloom
+                intensity={0.0001}
+                luminanceThreshold={1.0}
+                luminanceSmoothing={0.9}
+                radius={0.5}
+              />
+            )}
+            
+            {effectsEnabled?.bloom && (
+              <Bloom
+                ref={explosionBloomRef}
+                luminanceThreshold={postProcessingConfig?.bloom?.luminanceThreshold || 0.05}
+                luminanceSmoothing={postProcessingConfig?.bloom?.luminanceSmoothing || 0.9} 
+                intensity={postProcessingConfig?.bloom?.intensity || 1.0} 
+                radius={postProcessingConfig?.bloom?.radius || 1.9} 
+              />
+            )}
+            {effectsEnabled?.chromaticAberration && (
+              <ChromaticAberration
+                offset={postProcessingConfig?.chromaticAberration?.offset || [0.003, 0.003]}
+                radialModulation={postProcessingConfig?.chromaticAberration?.radialModulation !== false}
+                modulationOffset={postProcessingConfig?.chromaticAberration?.modulationOffset || 0.5}
+              />
+            )}
+
+            {/* Sanitize HDR data before any full-screen overlays */}
+            <primitive object={sanitizePass} />
+
+            {/* Ahead of the grain and vignette, so they sit over it like the rest
+                of the image. Reads the camera's explosion clock for the boost
+                into Work, sits out the intro's fade-up, and rests a little
+                higher in the overview. */}
+            {effectsEnabled?.lensDirt && (
+              <LensDirt
+                {...postProcessingConfig?.lensDirt}
+                runtime={heroOverviewRuntime}
+                introRevealRef={introRevealRef}
+                inOverview={inOverview}
+              />
+            )}
+
+            {/* HDR to display range. After everything that works on scene light
+                (bloom, aberration, lens dirt), before the grain and vignette,
+                which are display-space overlays. */}
+            {effectsEnabled?.toneMapping && (
+              <ToneMapping
+                mode={TONE_MAPPING_MODES[postProcessingConfig?.toneMapping?.mode] ?? ToneMappingMode.CINEON}
+              />
+            )}
+
+            {effectsEnabled?.noise && (
+              <Noise
+                opacity={postProcessingConfig?.noise?.opacity || 0.1}
+                blendFunction={BlendFunction.OVERLAY}
+              />
+            )}
+            {effectsEnabled?.vignette && (
+              <EdgeVignette {...postProcessingConfig?.vignette} />
+            )}
+          </>
+  ), [anyEffectEnabled, effectsEnabled, postProcessingConfig, sanitizePass, heroOverviewRuntime, introRevealRef, inOverview]);
+
   // FIXED: Function to get facet refs from crystal scene with proper access
   const initialCameraPosition =
     cameraMergedConfig?.cameraPositions?.intro || config?.camera?.startingPosition || [0, 0, 4.5];
@@ -1273,66 +1348,7 @@ const Fixed3DCanvas = forwardRef(({
             multisampling={ios26 ? 0 : msaaSamples}
             frameBufferType={ios26 ? UnsignedByteType : HalfFloatType}
           >
-            {/* Default minimal bloom when no effects are enabled */}
-            <Bloom 
-              intensity={Object.values(effectsEnabled || {}).some(Boolean) ? 0 : 0.0001}
-              luminanceThreshold={1.0}
-              luminanceSmoothing={0.9}
-              radius={0.5}
-              enabled={!Object.values(effectsEnabled || {}).some(Boolean)}
-            />
-            
-            {effectsEnabled?.bloom && (
-              <Bloom
-                ref={explosionBloomRef}
-                luminanceThreshold={postProcessingConfig?.bloom?.luminanceThreshold || 0.05}
-                luminanceSmoothing={postProcessingConfig?.bloom?.luminanceSmoothing || 0.9} 
-                intensity={postProcessingConfig?.bloom?.intensity || 1.0} 
-                radius={postProcessingConfig?.bloom?.radius || 1.9} 
-              />
-            )}
-            {effectsEnabled?.chromaticAberration && (
-              <ChromaticAberration
-                offset={postProcessingConfig?.chromaticAberration?.offset || [0.003, 0.003]}
-                radialModulation={postProcessingConfig?.chromaticAberration?.radialModulation !== false}
-                modulationOffset={postProcessingConfig?.chromaticAberration?.modulationOffset || 0.5}
-              />
-            )}
-
-            {/* Sanitize HDR data before any full-screen overlays */}
-            <primitive object={sanitizePass} />
-
-            {/* Ahead of the grain and vignette, so they sit over it like the rest
-                of the image. Reads the camera's explosion clock for the boost
-                into Work, sits out the intro's fade-up, and rests a little
-                higher in the overview. */}
-            {effectsEnabled?.lensDirt && (
-              <LensDirt
-                {...postProcessingConfig?.lensDirt}
-                runtime={heroOverviewRuntime}
-                introRevealRef={introRevealRef}
-                inOverview={animationData?.currentZone === 'overview'}
-              />
-            )}
-
-            {/* HDR to display range. After everything that works on scene light
-                (bloom, aberration, lens dirt), before the grain and vignette,
-                which are display-space overlays. */}
-            {effectsEnabled?.toneMapping && (
-              <ToneMapping
-                mode={TONE_MAPPING_MODES[postProcessingConfig?.toneMapping?.mode] ?? ToneMappingMode.CINEON}
-              />
-            )}
-
-            {effectsEnabled?.noise && (
-              <Noise
-                opacity={postProcessingConfig?.noise?.opacity || 0.1}
-                blendFunction={BlendFunction.OVERLAY}
-              />
-            )}
-            {effectsEnabled?.vignette && (
-              <EdgeVignette {...postProcessingConfig?.vignette} />
-            )}
+            {composerChildren}
           </EffectComposer>
 
           {/* Orbit controls - explicitly disabled to prevent camera conflicts */}
