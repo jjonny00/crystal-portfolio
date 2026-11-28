@@ -55,13 +55,25 @@ void main() {
 // the first (quarter-size) level, a 4×4 tent for each halving after it, so a
 // small highlight is never skipped between samples. The first level also keeps
 // only what is above the threshold, per tap.
+//
+// The first level reads the composer's input buffer directly, not the effect
+// chain's colour, so it gets the same guard as Fixed3DCanvas's SanitizeEffect
+// (which runs ahead of this effect in the shared pass): a NaN or runaway value
+// counts as white, and everything is held to 0–4. The later levels read this
+// effect's own buffers, where it is a no-op.
 const downsampleShader = /* glsl */ `
 uniform sampler2D inputBuffer;
 uniform vec2 texelSize;
 uniform float threshold;
 varying vec2 vUv;
 
+bool isInvalidValue(float v) {
+  return (v != v) || abs(v) > 100000.0;
+}
+
 vec3 bright(vec3 c) {
+  if (isInvalidValue(c.r) || isInvalidValue(c.g) || isInvalidValue(c.b)) c = vec3(1.0);
+  c = clamp(c, 0.0, 4.0);
   if (threshold < 0.0) return c;
   float l = dot(c, ${LUMA});
   return c * (max(l - threshold, 0.0) / max(l, 1e-4));
