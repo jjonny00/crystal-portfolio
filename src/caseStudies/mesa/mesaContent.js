@@ -46,7 +46,7 @@ export const mesaContent = {
     metadata: [
       { label: 'Role', values: ['Game concept', 'Systems design', 'Team lead'] },
       { label: 'Prototyping', values: ['Paper prototyping with the UI/UX designer'] },
-      { label: 'Team', values: ['Five people'] },
+      { label: 'Team', values: ['UX Researcher', 'UI Designer', 'Two Senior Developers'] },
       { label: 'Platform', values: ['iOS', 'Asynchronous multiplayer'] },
       { label: 'Released', values: ['July 24, 2014'] },
     ],
