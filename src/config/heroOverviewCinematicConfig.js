@@ -275,7 +275,9 @@ export const HERO_OVERVIEW_CINEMATIC_CONFIG = {
     // The energy motes swarming the orb (OrbEnergyParticles).
     motes: { enabled: true, intensity: 0.45 },
     // The shockwave ring (FractureRingImage) and the crack rays (FractureRays).
-    ring: { enabled: true, intensity: 0.85 },
+    // The ring is off (Nov 2026): under the smoke it no longer read, and off it
+    // isn't mounted, so it costs nothing. `enabled: true` brings it back as it was.
+    ring: { enabled: false, intensity: 0.85 },
     rays: { enabled: true, intensity: 1 },
     // The crystal's own flash as it splits (the swap mask glow).
     // Sharper and brighter than before, but shorter (see the scene's

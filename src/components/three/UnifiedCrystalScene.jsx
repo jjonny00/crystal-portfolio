@@ -51,7 +51,7 @@ import { frameEase } from '../../utils/frameEase'
 import { inspectEdgeWearAttributes, applyEdgeWearMaskDebug, getEdgeWearDebugMode, getEdgeWearDebugOverride, installEdgeWearMaskDebug, setEdgeWearDebugParams } from '../../debug/edgeWearMaskDebug'
 import { HERO_OVERVIEW_CINEMATIC_RESOLVED, HERO_OVERVIEW_EASING, HERO_RETURN_CINEMATIC } from '../../config/heroOverviewCinematicConfig'
 import { easeFragmentTravel, getExplosionMoveSeconds, getFragmentTravelSeconds, startExplosionTime, stopExplosionTime } from '../../lib/explosionTime'
-import { getExplosionLookScale } from '../../lib/explosionLook'
+import { getExplosionLook, getExplosionLookScale } from '../../lib/explosionLook'
 import { markHeroReformStart } from '../../lib/heroReformClock'
 import { getProjectRouteMove, projectRouteProgress } from '../../lib/projectRouteClock'
 import { markScenePrep } from '../../loader/loadProgress'
@@ -5003,8 +5003,10 @@ const UnifiedCrystalScene = forwardRef(({
         ]}
       />
 
-      {/* Fracture expanding ring */}
-      <FractureRingImage
+      {/* Fracture expanding ring. Off in the explosion's look (look.ring) it is
+          not mounted at all: switched off in place it still drew, a quad grown
+          to most of the screen at opacity 0. */}
+      {getExplosionLook('ring').enabled !== false && <FractureRingImage
         {...mergedConfig.fracture.image}
         {...(heroOverviewEffectsManualMode ? {
           duration: heroOverviewRingConfig.duration ?? mergedConfig.fracture.image?.duration,
@@ -5023,7 +5025,7 @@ const UnifiedCrystalScene = forwardRef(({
         simplifiedAnimations={simplifiedAnimations}
         debugMode={import.meta.env.DEV}
         warmup={modelsLoaded}
-      />
+      />}
 
       {/* Crack-aligned energy rays — a short discharge just after the split
           (fracture.rays.mode 'explosion'), or the earlier build-up through the
