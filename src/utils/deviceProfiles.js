@@ -146,6 +146,12 @@ export const PERFORMANCE_PROFILES = {
     // See `explosionParticleScale` on the `high` profile.
     explosionParticleScale: 0.25,
 
+    // Laid over crystalConfig fracture.smoke for the explosion's smoke puff.
+    // Two thirds of high's sprites (54 + 3 at 0.475), each more opaque so the
+    // cloud stacks to the same coverage: measured the same on average, a
+    // little patchier. Its cost is fill, so fewer sprites is the saving.
+    explosionSmoke: { count: 36, lateCount: 2, opacity: 0.7 },
+
     // All tiers now target a 60 FPS baseline
     targetFPS: 60,
     minAcceptableFPS: 55,

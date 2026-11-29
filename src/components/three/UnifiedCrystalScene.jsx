@@ -5110,6 +5110,9 @@ const UnifiedCrystalScene = forwardRef(({
           reducedMotion={simplifiedAnimations}
           position={[0, 0, 0]}
           {...mergedConfig.fracture.smoke}
+          // The tier's share (deviceProfiles explosionSmoke), under the motion
+          // profile's own overrides.
+          {...(performanceProfile?.explosionSmoke || {})}
           {...HERO_OVERVIEW_CINEMATIC_RESOLVED.smoke}
         />
       )}
