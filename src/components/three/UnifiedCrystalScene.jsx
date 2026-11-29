@@ -51,7 +51,7 @@ import { frameEase } from '../../utils/frameEase'
 import { inspectEdgeWearAttributes, applyEdgeWearMaskDebug, getEdgeWearDebugMode, getEdgeWearDebugOverride, installEdgeWearMaskDebug, setEdgeWearDebugParams } from '../../debug/edgeWearMaskDebug'
 import { HERO_OVERVIEW_CINEMATIC_RESOLVED, HERO_OVERVIEW_EASING, HERO_RETURN_CINEMATIC } from '../../config/heroOverviewCinematicConfig'
 import { easeFragmentTravel, getExplosionMoveSeconds, getFragmentTravelSeconds, startExplosionTime, stopExplosionTime } from '../../lib/explosionTime'
-import { getExplosionLookScale } from '../../lib/explosionLook'
+import { getExplosionLook, getExplosionLookScale } from '../../lib/explosionLook'
 import { markHeroReformStart } from '../../lib/heroReformClock'
 import { getProjectRouteMove, projectRouteProgress } from '../../lib/projectRouteClock'
 import { markScenePrep } from '../../loader/loadProgress'
@@ -1359,6 +1359,15 @@ const UnifiedCrystalScene = forwardRef(({
   const focusLeftRef = useRef({ current: null, left: null, at: 0, quat: null });
   if (animationData?.viewMode === 'caseStudy' && animationData?.focusedProject) {
     caseStudyProjectRef.current = animationData.focusedProject;
+  }
+  // When the case study last closed (performance.now ms). Taken here, not in the
+  // frame loop: the canvas is frozen under a case study, so its first frames
+  // back may already see it closed.
+  const caseStudyViewRef = useRef({ open: false, closedAt: null });
+  {
+    const open = animationData?.viewMode === 'caseStudy';
+    if (caseStudyViewRef.current.open && !open) caseStudyViewRef.current.closedAt = performance.now();
+    caseStudyViewRef.current.open = open;
   }
 
   // Track explosion timing so we can implement fracture pause
@@ -3416,6 +3425,10 @@ const UnifiedCrystalScene = forwardRef(({
     // milliseconds to start it). Under reduced motion no move comes, and it
     // keeps its plain chase.
     const FOCUS_LEFT_HOLD_MS = reducedMotion ? 0 : 1000;
+    // How long the fragment a case study was closed on turns home on its own
+    // curve (below); by then it is within 0.0006% of home, and the plain chase
+    // takes over.
+    const CASE_STUDY_EXIT_TURN_S = 2;
     const focusedNow = animationData?.focusedFacet ?? null;
     const focusLeft = focusLeftRef.current;
     if (focusLeft.current !== focusedNow) {
@@ -3440,6 +3453,26 @@ const UnifiedCrystalScene = forwardRef(({
       // finished one stays registered until the next starts) began before the
       // focus left it.
       const moveIsOlder = !routeMove || routeMove.startedAt < focusLeft.at;
+      // Out of a case study with no project taking the focus (Work, About, the
+      // logo), no move comes to pick it up: the camera's way out is its plain
+      // chase. Held, it waited out the whole second and turned home only after
+      // the camera had landed. It turns as the case study closes instead, on
+      // the camera chase's own curve (1 − e^(−6t)) from where it was, so a long
+      // frame as the canvas wakes moves both the same distance rather than
+      // snapping the fragment home in one. (Out of a case study onto another
+      // project the focus moves to that one, and the move that comes turns
+      // this one home: held as usual.)
+      const closedAt = caseStudyViewRef.current.closedAt;
+      const leftCaseStudyForNoProject =
+        focusLeft.current == null &&
+        closedAt != null &&
+        Math.abs(focusLeft.at - closedAt) < FOCUS_LEFT_HOLD_MS;
+      if (!isFocused && facetKey === focusLeft.left && moveIsOlder && leftCaseStudyForNoProject) {
+        const t = (now - focusLeft.at) / 1000;
+        if (t >= CASE_STUDY_EXIT_TURN_S) return null;
+        if (!focusLeft.quat) focusLeft.quat = currentQuat.clone();
+        return focusLeft.quat.clone().slerp(baseQuat, 1 - Math.exp(-6 * Math.max(0, t)));
+      }
       if (
         !isFocused &&
         facetKey === focusLeft.left &&
@@ -4970,8 +5003,10 @@ const UnifiedCrystalScene = forwardRef(({
         ]}
       />
 
-      {/* Fracture expanding ring */}
-      <FractureRingImage
+      {/* Fracture expanding ring. Off in the explosion's look (look.ring) it is
+          not mounted at all: switched off in place it still drew, a quad grown
+          to most of the screen at opacity 0. */}
+      {getExplosionLook('ring').enabled !== false && <FractureRingImage
         {...mergedConfig.fracture.image}
         {...(heroOverviewEffectsManualMode ? {
           duration: heroOverviewRingConfig.duration ?? mergedConfig.fracture.image?.duration,
@@ -4990,7 +5025,7 @@ const UnifiedCrystalScene = forwardRef(({
         simplifiedAnimations={simplifiedAnimations}
         debugMode={import.meta.env.DEV}
         warmup={modelsLoaded}
-      />
+      />}
 
       {/* Crack-aligned energy rays — a short discharge just after the split
           (fracture.rays.mode 'explosion'), or the earlier build-up through the
@@ -5077,6 +5112,9 @@ const UnifiedCrystalScene = forwardRef(({
           reducedMotion={simplifiedAnimations}
           position={[0, 0, 0]}
           {...mergedConfig.fracture.smoke}
+          // The tier's share (deviceProfiles explosionSmoke), under the motion
+          // profile's own overrides.
+          {...(performanceProfile?.explosionSmoke || {})}
           {...HERO_OVERVIEW_CINEMATIC_RESOLVED.smoke}
         />
       )}

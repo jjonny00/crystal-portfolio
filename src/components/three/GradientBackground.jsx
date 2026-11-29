@@ -125,8 +125,9 @@ const GradientBackground = forwardRef(({ backgrounds, initialKey = 'default', ra
 
     uniforms.colorA.value.copy(currentA.current);
     uniforms.colorB.value.copy(currentB.current);
+    // Uniform values only: no needsUpdate, which made three re-check the
+    // material's program every frame for no change.
     uniforms.flash.value = flashValue;
-    materialRef.current.needsUpdate = true;
   });
 
   useImperativeHandle(ref, () => ({

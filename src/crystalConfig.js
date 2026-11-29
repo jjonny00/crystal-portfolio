@@ -62,14 +62,24 @@ export const fracture = {
   // of the blast, thrown out of the fracture, losing its push and thinning as
   // it spreads. The brief bullet-time profile overrides expand, drag and the
   // lift ramp with its own values (explosionMotionProfiles.briefBulletTime.smoke).
+  //
+  // Half the sprites it had (108 + 6), each more opaque, for the same cloud:
+  // the sprites grow to most of the screen, so the smoke was ~15% of the frame
+  // through the explosion on an integrated GPU, and nearly all of it overdraw.
+  // `opacity` is raised so stacked coverage, 1 − (1 − a)^n, matches: measured
+  // over repeated explosions (the smoke rendered alone, read back every few
+  // hundred ms), the mean coverage, brightness and spread of the old cloud are
+  // within its own run-to-run variation. A third of the sprites (36 at 0.70)
+  // matched on average but read patchier and lingered longer. To go back:
+  // count 108, lateCount 6, opacity 0.25.
   smoke: {
     enabled: true,
-    count: 108,            // sprites spawned per explosion (~12-18)
-    // A later wave from the core: 6 more sprites born 0.6–1.6s after the
+    count: 54,             // sprites spawned per explosion
+    // A later wave from the core: 3 more sprites born 0.6–1.0s after the
     // burst, close to the centre and at 0.4× its speed, so once the fragments
     // have opened the smoke is seen coming out of the heart of the explosion
     // (the burst itself launches while the crystal still hides the core).
-    lateCount: 6,
+    lateCount: 3,
     lateStart: 0.6,
     lateEnd: 1.0,
     lateSpread: 0.25,
@@ -96,7 +106,7 @@ export const fracture = {
     // as expanded at once instead of growing through the bullet-time orbit.
     lifetimeMin: 0.9,
     lifetimeMax: 6.5,     // seconds (was 4: the longest-lived now linger past the index's arrival)
-    opacity: 0.25          // peak per-sprite opacity (color comes from the texture itself)
+    opacity: 0.475         // peak per-sprite opacity (color comes from the texture itself)
   },
   emissive: {
     intensity: 2.3,       // Bright glow intensity at fracture

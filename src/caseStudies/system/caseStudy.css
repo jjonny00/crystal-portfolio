@@ -124,6 +124,13 @@
   color: var(--cs-fg);
 }
 
+/* Section headers sit a step heavier than the scale's 600. Scoped under
+   .cs-root so it outranks the type class whatever order the stylesheets
+   load in. */
+.cs-root .cs-heading {
+  font-weight: 700;
+}
+
 .cs-body {
   /* Muted, not faint: at 82% the lighter inks (Forest Giant's coral on indigo)
      lost too much contrast for long reading. */

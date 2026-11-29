@@ -18,6 +18,34 @@ const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 // How long the puff takes to clear once `active` goes false.
 const CLEAR_FADE_S = 0.35;
 
+// The fragment shader discards anything fainter than this. A sprite whose
+// opacity is below it draws nothing, so it is collapsed instead of rasterised.
+const DISCARD_ALPHA = 0.002;
+
+// The sprite's outline, in UVs: the octagon around every texel of
+// wizard-smoke02.webp with any alpha at all, plus a 1.5% margin for the coarser
+// mips. A plain quad is 30% bare corner that every sprite still shaded and
+// blended (each grows to most of the screen); this covers the same pixels with
+// ~70% of the area. Re-derive it if the texture changes.
+const SPRITE_HULL_UV = [
+  [0.3526, 0.9967], [0.6745, 0.9967], [0.9464, 0.7247], [0.9464, 0.3032],
+  [0.6569, 0.0137], [0.3774, 0.0137], [0.0671, 0.3239], [0.0671, 0.7112],
+];
+
+const makeSpriteGeometry = () => {
+  // Positions are centred on the full tile (u, v − 0.5), so the roll and the
+  // scale still pivot on the texture's centre exactly as the quad's did.
+  const positions = new Float32Array(SPRITE_HULL_UV.length * 3);
+  const uvs = new Float32Array(SPRITE_HULL_UV.length * 2);
+  SPRITE_HULL_UV.forEach(([u, v], i) => {
+    positions.set([u - 0.5, v - 0.5, 0], i * 3);
+    uvs.set([u, v], i * 2);
+  });
+  const index = [];
+  for (let i = 1; i < SPRITE_HULL_UV.length - 1; i += 1) index.push(0, i + 1, i);
+  return { positions, uvs, index };
+};
+
 // Fold instance-facing state so we always reuse the same typed arrays across
 // explosions rather than allocating fresh objects each trigger.
 const makeState = (count) => ({
@@ -99,18 +127,17 @@ const FractureSmokePuff = ({
     lateStart, lateEnd, lateSpread, lateSpeedScale]);
 
   const geometry = useMemo(() => {
-    const base = new THREE.PlaneGeometry(1, 1);
+    const sprite = makeSpriteGeometry();
     const g = new THREE.InstancedBufferGeometry();
-    g.index = base.index;
-    g.setAttribute('position', base.attributes.position);
-    g.setAttribute('uv', base.attributes.uv);
+    g.setIndex(sprite.index);
+    g.setAttribute('position', new THREE.BufferAttribute(sprite.positions, 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(sprite.uvs, 2));
     g.setAttribute('aOffset', new THREE.InstancedBufferAttribute(new Float32Array(resolvedCount * 3), 3));
     g.setAttribute('aScale', new THREE.InstancedBufferAttribute(new Float32Array(resolvedCount), 1));
     g.setAttribute('aRotation', new THREE.InstancedBufferAttribute(new Float32Array(resolvedCount), 1));
     g.setAttribute('aOpacity', new THREE.InstancedBufferAttribute(new Float32Array(resolvedCount), 1));
     g.setAttribute('aDissolve', new THREE.InstancedBufferAttribute(new Float32Array(resolvedCount), 1));
     g.instanceCount = resolvedCount;
-    base.dispose();
     return g;
   }, [resolvedCount]);
 
@@ -159,7 +186,7 @@ const FractureSmokePuff = ({
             // so it dissipates raggedly rather than fading as a flat disc.
             float mask = smoothstep(vDissolve, vDissolve + 0.35, density);
             float alpha = density * mask * vOpacity;
-            if (alpha < 0.002) discard;
+            if (alpha < ${DISCARD_ALPHA.toFixed(4)}) discard;
             // No tint — use the texture's own colors; any color treatment lives in the image.
             gl_FragColor = vec4(tex.rgb, alpha);
           }
@@ -335,6 +362,9 @@ const FractureSmokePuff = ({
       const fadeOut = 1 - smoothstep(0.55, 1, t);
       opacities[i] = st.maxOpacity[i] * fadeIn * fadeOut * clearFade * lookScale;
       dissolves[i] = t; // drives the uneven shader erosion
+      // Too faint to pass the shader's discard anywhere: draw nothing rather
+      // than rasterise a near-full-screen sprite that discards every pixel.
+      if (opacities[i] < DISCARD_ALPHA) scales[i] = 0;
     }
 
     activeRef.current = anyAlive;

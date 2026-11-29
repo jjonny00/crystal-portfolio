@@ -292,39 +292,30 @@ const computeSlotUVBounds = (geometry, materialIndex) => {
   };
 };
 
-const rotateImage90Clockwise = (image) => {
-  if (typeof document === 'undefined') return null;
-
-  const canvas = document.createElement('canvas');
-  canvas.width = image.height;
-  canvas.height = image.width;
-
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-
-  ctx.translate(canvas.width, 0);
-  ctx.rotate(Math.PI / 2);
-  ctx.drawImage(image, 0, 0);
-
-  return canvas;
-};
-
 const MAX_OVERLAY_TEXTURE_SIZE = 2048;
 
-const createCoverCanvas = (rotatedCanvas, targetAspect) => {
-  if (!rotatedCanvas || typeof document === 'undefined') return null;
+// The artwork turned 90° clockwise and cropped to cover the face's aspect, at
+// most MAX_OVERLAY_TEXTURE_SIZE on its longer side, in one draw. It used to be
+// turned onto a full-size canvas first and then cropped from that one: a second
+// canvas and a second full-size draw, on the frame the fragments first mount
+// (the explosion into Work). The turned image is image.height × image.width;
+// the crop, scale and centring are worked out on it exactly as before.
+const createCoverCanvas = (image, targetAspect) => {
+  if (!image || typeof document === 'undefined') return null;
 
-  const overlayAspect = rotatedCanvas.width / rotatedCanvas.height;
+  const rotatedWidth = image.height;
+  const rotatedHeight = image.width;
+  const overlayAspect = rotatedWidth / rotatedHeight;
   const aspect = targetAspect > 0 ? targetAspect : overlayAspect;
 
   let canvasWidth;
   let canvasHeight;
 
   if (overlayAspect >= aspect) {
-    canvasHeight = rotatedCanvas.height;
+    canvasHeight = rotatedHeight;
     canvasWidth = Math.max(1, Math.round(canvasHeight * aspect));
   } else {
-    canvasWidth = rotatedCanvas.width;
+    canvasWidth = rotatedWidth;
     canvasHeight = Math.max(1, Math.round(canvasWidth / aspect));
   }
 
@@ -345,15 +336,20 @@ const createCoverCanvas = (rotatedCanvas, targetAspect) => {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   const scale = Math.max(
-    canvas.width / rotatedCanvas.width,
-    canvas.height / rotatedCanvas.height
+    canvas.width / rotatedWidth,
+    canvas.height / rotatedHeight
   );
-  const drawWidth = rotatedCanvas.width * scale;
-  const drawHeight = rotatedCanvas.height * scale;
+  const drawWidth = rotatedWidth * scale;
+  const drawHeight = rotatedHeight * scale;
   const offsetX = (canvas.width - drawWidth) / 2;
   const offsetY = (canvas.height - drawHeight) / 2;
 
-  ctx.drawImage(rotatedCanvas, offsetX, offsetY, drawWidth, drawHeight);
+  // Place the turned image's box (offsetX, offsetY, drawWidth × drawHeight),
+  // then turn: the source's top-left lands at the box's top-right, as the
+  // full-size turn (translate by its width, rotate 90°) put it.
+  ctx.translate(offsetX + drawWidth, offsetY);
+  ctx.rotate(Math.PI / 2);
+  ctx.drawImage(image, 0, 0, drawHeight, drawWidth);
 
   return canvas;
 };
@@ -570,10 +566,7 @@ export const useFacetOverlayGeometry = (facetKeys, { maskPathForFacet = null, ma
       return canvasCacheRef.current.get(cacheKey);
     }
 
-    const rotated = rotateImage90Clockwise(image);
-    if (!rotated) return null;
-
-    const canvas = createCoverCanvas(rotated, aspect);
+    const canvas = createCoverCanvas(image, aspect);
     if (canvas) {
       canvasCacheRef.current.set(cacheKey, canvas);
     }
