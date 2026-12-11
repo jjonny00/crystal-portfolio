@@ -51,6 +51,39 @@ export const msUntilProjectRouteContent = (route, projectId = null) => {
   return Math.max(0, at - performance.now());
 };
 
+// Home from a case study leaves the way Work does for a moment, then hands over
+// to the hero return (App's handleHomeClick), which was tuned on the camera's
+// plain chase out of the close-up. App sets this from the click until the hero
+// has the zone (or the exit is cancelled), and meanwhile the camera takes no
+// timed move out of a case study.
+let caseStudyExitChase = false;
+export const keepCaseStudyExitChase = (on) => {
+  caseStudyExitChase = Boolean(on);
+};
+export const isCaseStudyExitChaseKept = () => caseStudyExitChase;
+
+// The camera's arrival at About, so About's copy comes in as the camera settles
+// into its orbit rather than as the scroll lands (useAboutCopyReady). Published
+// by the camera: `landsAt` (performance.now ms) as a timed move into About
+// starts (projectToAbout, caseStudyToAbout, the hero's orbit to About), and
+// `settled` once it has come to rest there and the orbit has begun, the only
+// word a plain chase into About gives. Null away from About.
+let aboutArrival = null;
+const aboutListeners = new Set();
+
+export const markAboutArrival = (next) => {
+  if (next === aboutArrival) return;
+  aboutArrival = next;
+  aboutListeners.forEach((listener) => listener());
+};
+
+export const getAboutArrival = () => aboutArrival;
+
+export const subscribeAboutArrival = (listener) => {
+  aboutListeners.add(listener);
+  return () => aboutListeners.delete(listener);
+};
+
 /** The running `route`'s dolly progress (0–1, eased), or null if it is not running. */
 export const projectRouteProgress = (route, projectId = null) => {
   const move = matching(route, projectId);

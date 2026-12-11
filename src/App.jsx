@@ -59,6 +59,8 @@ import CaseStudyOverlay, { OVERLAY_Z_INDEX, preloadCaseStudy } from './caseStudi
 import ArtWallLayer from './artWall/ArtWallLayer';
 import { backgroundColorForTone, foregroundColorForTone } from './caseStudies/system/caseStudyTheme';
 import { CASE_STUDY_EXIT_MS, CASE_STUDY_RETURN_EXIT_MS, caseStudyOpaqueAtMs } from './caseStudies/transitionTiming';
+import { keepCaseStudyExitChase } from './lib/projectRouteClock';
+import { useAboutCopyReady } from './hooks/useAboutCopyReady';
 import { PROJECT_ROUTES } from './config/projectRouteTiming';
 import { CATALOG_PROJECT } from './caseStudies/catalog/catalogProject';
 import { getProjectByAnyKey, getProjectIdBySceneFacetKey } from './data/projects';
@@ -586,6 +588,9 @@ function App() {
     settledSection,
     handoff: PHONE_GROUND_HANDOFF,
   });
+  // About's copy, its scrim and the nav's blur over it come in together, as the
+  // camera settles into About's orbit rather than as the scroll lands.
+  const aboutReady = useAboutCopyReady(exitLoader && settledSection === 'about');
   const [perfDebug, setPerfDebug] = useState(false);
   const [snapSpeed, setSnapSpeed] = useState('medium');
   const [config, setConfig] = useState({
@@ -958,8 +963,15 @@ function App() {
       pendingCaseStudyHomeRef.current = null;
     }
     setCaseStudyHomePending(false);
+    keepCaseStudyExitChase(false);
   }, []);
   useEffect(() => cancelPendingCaseStudyHome, [cancelPendingCaseStudyHome]);
+  // The logo's exit holds the camera's chase until it is out of the case study,
+  // however late the canvas's first frame comes; any later case study leaves
+  // by its own timed moves again.
+  useEffect(() => {
+    if (viewMode === 'caseStudy') keepCaseStudyExitChase(false);
+  }, [viewMode]);
 
   // Top-nav destinations live in the portfolio underneath, so any nav click
   // dismisses an open case study before the usual intent runs.
@@ -973,7 +985,9 @@ function App() {
       // camera is clear of the fragments. The return picks up the camera's
       // remaining motion, so the two read as one move. Going straight to the
       // hero cut the case study away at once and dropped the fragment's colour
-      // with the camera still inside the crystal.
+      // with the camera still inside the crystal. The camera keeps its plain
+      // chase for that first part (Work's own exit is a slower timed move).
+      keepCaseStudyExitChase(true);
       closeCaseStudy();
       requestNavigationIntent({
         destination: NAVIGATION_DESTINATIONS.OVERVIEW,
@@ -1557,7 +1571,7 @@ function App() {
           its own scrim. */}
       {!hideAllUI && (
         <NavScrim
-          active={overlayOpen || settledSection === 'about'}
+          active={overlayOpen || aboutReady}
           zIndex={OVERLAY_Z_INDEX + 1}
           scroller={caseStudyOpen ? '.cs-overlay' : '.scroll-container'}
           fadeInDelayMs={overlayOpen ? caseStudyOpaqueAtMs : 0}
@@ -1655,7 +1669,8 @@ function App() {
       )}
 
       {/* About scrim — fixed viewport layer sitting in the band between the 3D
-          canvas and the scrollable content. Fades in/out with the About zone and
+          canvas and the scrollable content. Fades in with About's copy, as the
+          camera settles into About (aboutReady), out as the scroll leaves, and
           never scrolls, so the copy stays legible over the scene without the
           scrim ever appearing to move.
 
@@ -1680,7 +1695,7 @@ function App() {
             inset: 0,
             pointerEvents: 'none',
             background: 'rgba(6, 8, 12, 0.62)',
-            opacity: settledSection === 'about' ? 1 : 0,
+            opacity: aboutReady ? 1 : 0,
             transition: 'opacity 450ms ease'
           }}
         />
@@ -1704,6 +1719,7 @@ function App() {
         onBackToProject={handleBackToProject}
         onSettledSectionChange={setSettledSection}
         onOpenArtWall={openArtWall}
+        aboutReady={aboutReady}
         // Its sections animate in when they become visible; behind the loader
         // that would happen unseen, so they wait for the hand-off.
         revealed={exitLoader}

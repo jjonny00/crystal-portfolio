@@ -11,7 +11,7 @@ import { createCameraDirectorPilotTransition, updateCameraDirectorPilotTransitio
 import { resolveCameraDestination } from '../../camera/destinationResolver';
 import { createProjectRouteMove, sampleProjectRouteMove } from '../../camera/projectRouteMove';
 import { PROJECT_ROUTES, projectRouteBetween } from '../../config/projectRouteTiming';
-import { getProjectRouteMove, markProjectRouteMove } from '../../lib/projectRouteClock';
+import { getAboutArrival, getProjectRouteMove, isCaseStudyExitChaseKept, markAboutArrival, markProjectRouteMove } from '../../lib/projectRouteClock';
 import { ABOUT_ENTRY_CINEMATIC, HERO_OVERVIEW_CINEMATIC_RESOLVED, HERO_OVERVIEW_EASING, HERO_RETURN_CINEMATIC, heroOverviewSpiralShare } from '../../config/heroOverviewCinematicConfig';
 import { getExplosionSplitSeconds, setExplosionMoveDuration } from '../../lib/explosionTime';
 import { getExplosionLookScale } from '../../lib/explosionLook';
@@ -1831,6 +1831,7 @@ const UnifiedCameraController = ({
       parallaxAzimuthRef.current = 0;
       parallaxPolarRef.current = 0;
       parallaxLatchRef.current = false;
+      if (animationData?.cameraState !== 'about') markAboutArrival(null);
       // Same reasoning for the hero drag orbit and sway: re-entering hero starts
       // from the plain auto-orbit rather than wherever a previous visit was left.
       heroDragOrbitRef.current.offset = 0;
@@ -2762,6 +2763,7 @@ const UnifiedCameraController = ({
         startTime: state.clock.elapsedTime,
         cinematic: ABOUT_ENTRY_CINEMATIC,
       });
+      markAboutArrival({ landsAt: performance.now() + heroToAboutMoveRef.current.duration * 1000, settled: false });
     }
     const move = heroToAboutMoveRef.current;
     const progress = writeCameraReturn(move, state.clock.elapsedTime - move.startTime);
@@ -2851,7 +2853,9 @@ const UnifiedCameraController = ({
       // route re-aimed (the next project, or the focused project arriving a
       // frame after the state did); otherwise it is the move between the states.
       const fromState = move ? PROJECT_ROUTES[move.route].to : seen.cameraState;
-      const route = !enabled ? null : (move && cameraState === fromState ? move.route : projectRouteBetween(fromState, cameraState));
+      let route = !enabled ? null : (move && cameraState === fromState ? move.route : projectRouteBetween(fromState, cameraState));
+      // Home from a case study keeps the chase into its hero hand-off.
+      if ((route === 'caseStudyToOverview' || route === 'caseStudyToAbout') && isCaseStudyExitChaseKept()) route = null;
       if (!route) {
         if (move || getProjectRouteMove()) markProjectRouteMove(null);
         projectRouteMoveRef.current = null;
@@ -2895,6 +2899,9 @@ const UnifiedCameraController = ({
       projectRouteMoveRef.current = move;
       if (!correction || getProjectRouteMove()?.projectId !== projectId) {
         markProjectRouteMove({ route, projectId, fromProjectId, startedAt, durationMs });
+      }
+      if (PROJECT_ROUTES[route].to === 'about') {
+        markAboutArrival({ landsAt: startedAt + durationMs, settled: false });
       }
     }
     if (!move) return false;
@@ -9591,6 +9598,11 @@ const UnifiedCameraController = ({
     // with the per-frame settle flag.
     if (cameraSettledRef.current) {
       parallaxLatchRef.current = true;
+      // At rest in About: its orbit starts now. About's copy is waiting on this
+      // when no timed move said when the camera would land.
+      if (animationData?.cameraState === 'about' && !getAboutArrival()?.settled) {
+        markAboutArrival({ landsAt: getAboutArrival()?.landsAt ?? null, settled: true });
+      }
     }
 
     sampleOverviewProjectShadow({
