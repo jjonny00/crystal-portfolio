@@ -10,6 +10,9 @@
 //                     natural for rays that fan out from the crystal center)
 // uGradientInvert flips which end is the bright base.
 // uGradientPower shapes the falloff (1 = linear, >1 = tighter to the base).
+// uBaseBoost / uBaseReach add a glow where the ray leaves the crystal: up to
+// 1 + uBaseBoost times as bright at the base, easing off by uBaseReach of the
+// length (0 = off).
 // uMaxDist normalizes distance mode (auto-set to the geometry's max radius).
 //
 // On top of the length falloff, an optional width mask breaks each plane into a
@@ -27,17 +30,14 @@ const vertexShader = /* glsl */ `
   varying vec2 vUv;
   varying vec3 vLocalPos;
   varying vec3 vViewPos;
-  uniform float uNearFadeStart;
   void main() {
     vUv = uv;
     vLocalPos = position;
     vec4 viewPos = modelViewMatrix * vec4(position, 1.0);
-    // Keep every corner in front of the camera. The hero camera is close
-    // enough that some planes run past it, and a corner at or behind the near
-    // plane was clipped differently from frame to frame. The near fade hides
-    // this end of the ray anyway, so pulling the corner forward changes nothing
-    // visible except removing the pop.
-    viewPos.z = min(viewPos.z, -max(uNearFadeStart, 0.2));
+    // Corners that run past the camera are left where they are: the GPU clips
+    // them exactly. (They were once clamped to just in front of the camera,
+    // which bent those planes out of shape; the near fade below already hides
+    // that end of a ray.)
     vViewPos = viewPos.xyz;
     gl_Position = projectionMatrix * viewPos;
   }
@@ -52,6 +52,8 @@ const fragmentShader = /* glsl */ `
   uniform int uGradientMode;
   uniform float uGradientInvert;
   uniform float uGradientPower;
+  uniform float uBaseBoost;
+  uniform float uBaseReach;
   uniform float uMaxDist;
   uniform float uSubRaysEnabled;
   uniform float uRayCount;
@@ -112,6 +114,8 @@ const fragmentShader = /* glsl */ `
 
     // Bright at the base (lengthT=0) → transparent at the tip (lengthT=1).
     float grad = pow(clamp(1.0 - lengthT, 0.0, 1.0), max(uGradientPower, 0.0001));
+    // Brighter still close to the crystal (see rays.gradient.baseBoost).
+    grad *= 1.0 + uBaseBoost * (1.0 - smoothstep(0.0, max(uBaseReach, 0.0001), clamp(lengthT, 0.0, 1.0)));
 
     // Growth reveal: rays extend from the base out to the growth front (uGrowth),
     // which sweeps 0→1 over the visible window. Soft leading edge.
@@ -198,6 +202,8 @@ export const createFractureRayMaterial = (cfg = {}) => {
       uGradientMode: { value: GRADIENT_MODES[gradient.mode] ?? 1 },
       uGradientInvert: { value: gradient.invert ? 1 : 0 },
       uGradientPower: { value: gradient.power ?? 1 },
+      uBaseBoost: { value: gradient.baseBoost ?? 0 },
+      uBaseReach: { value: gradient.baseReach ?? 0.35 },
       uMaxDist: { value: 1 },
       uSubRaysEnabled: { value: (subRays.enabled ?? true) ? 1 : 0 },
       uRayCount: { value: subRays.count ?? 5 },

@@ -77,7 +77,7 @@ on an empty screen tight to the action first.
 | 17 Superfluous | 18 Pink Smoke | 19 Faces | 20 Private Prancer |
 | 21 Dry Summers | 22 Nightlife | 23 It Ain’t Gonna Save Me | 24 James Lindsey |
 | 25 Blades of the Big Screen | 26 You Dreamt This | 27 Louisville Magazine | 28 Crockett Johnson |
-| 29 January | 30 Red House | 31 Foliage | 32 Tiny Book 1 |
+| 29 January | 30 My Old Kentucky Home | 31 Foliage | 32 Tiny Book 1 |
 
 Sources are `PortfolioProject/about/comicsBadIdeas` and the November 2026
 additions (Mage Wave, Took, Darlings, Of Course Of Course, Covid). Notes:
