@@ -140,6 +140,7 @@ const FractureRays = ({
 
     let opacity = 0;
     let growth = 1;
+    let gradientPower = rays.gradient?.power ?? 1;
 
     // DEV preview: pin the rays visible and loop the growth reveal so the effect
     // can be inspected without scrolling. In the console:
@@ -165,6 +166,9 @@ const FractureRays = ({
         const burst = burstAt(t, rays.burst);
         opacity = Math.max(glint.opacity, burst.opacity);
         growth = burst.opacity > 0 ? Math.max(glint.growth, burst.growth) : glint.growth;
+        // The glint's own, steeper fade (fractureGlint.power) keeps its light
+        // close to the crystal; the burst's flash covers the switch back.
+        if (burst.opacity <= 0 && rays.fractureGlint?.power != null) gradientPower = rays.fractureGlint.power;
       }
     } else {
       const snap = heroOverviewRuntime?.getSnapshot?.();
@@ -186,6 +190,7 @@ const FractureRays = ({
 
     material.uniforms.uOpacity.value = opacity * getExplosionLookScale('rays');
     material.uniforms.uGrowth.value = growth;
+    material.uniforms.uGradientPower.value = gradientPower;
     group.visible = opacity > 0.001;
   });
 

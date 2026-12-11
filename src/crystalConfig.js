@@ -127,11 +127,24 @@ export const fracture = {
       // rays read much further out before fading (the shader applies the
       // falloff to both colour and alpha, so 2 was nearly a 4th-power fade).
       // 1.5 after 1.2 read as too long.
-      power: 1.5
+      power: 1.5,
+      // Extra glow where the ray leaves the crystal: up to 1 + baseBoost times
+      // as bright at the base, easing back to the plain fade by baseReach of
+      // the length (0 = off). Light goes with the square of this, so 0.6 is
+      // ~2.5x the light right at the crystal. The initial glint's stubs only
+      // reach ~0.3 of the way out, so they sit almost wholly inside it and read
+      // brighter overall.
+      baseBoost: 0.6,
+      baseReach: 0.35
     },
     // Split each plane into thin sub-rays across its width.
     subRays: {
-      enabled: true,
+      // Off (Dec 2026): the bands flickered at the bottom of the big wedge
+      // during the initial glint on the user's screen, and only solid rays
+      // (bands off, or jitter 0) stopped it. Solid rays are ~1.4× brighter
+      // (the bands covered ~70% of the light), so the glint and burst peaks
+      // below are scaled by 0.7 to match.
+      enabled: false,
       count: 8,           // number of sub-rays per plane
       thickness: 0.1,    // half-width of each sub-ray
       softness: 0.025,     // edge blur
@@ -191,7 +204,7 @@ export const fracture = {
       onsetMs: 40,
       durationMs: 320,
       growMs: 45,
-      peak: 5.5,
+      peak: 3.85, // 5.5 with sub-rays on
       fade: 'expo',
       decay: 6
     },
@@ -206,10 +219,15 @@ export const fracture = {
     fractureGlint: {
       onsetMs: -370,
       growMs: 50,
-      reach: 0.25,
-      reachEnd: 0.3,
-      peak: 0.12,
-      peakEnd: 0.17
+      // Short, with the light held close to the crystal: its own steeper fade
+      // (`power`, in place of gradient.power while the glint shows; the burst
+      // goes back to gradient.power), shorter than the 0.25 → 0.3 it was, and
+      // brighter to make up for the steeper fade.
+      reach: 0.17,
+      reachEnd: 0.2,
+      power: 4,
+      peak: 0.25,
+      peakEnd: 0.36
     },
     // 'charge' mode: the visibility window as progress (0-1) of the
     // hero→overview sequence.
