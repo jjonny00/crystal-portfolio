@@ -39,6 +39,8 @@ const EMPTY_STATE = { slides: [], index: 0, options: {} };
  */
 export const MediaViewerProvider = ({ children }) => {
   const [state, setState] = useState(EMPTY_STATE);
+  // True from the moment the viewer starts its exit fade until it unmounts.
+  const [closing, setClosing] = useState(false);
   const triggerRef = useRef(null);
 
   const open = useCallback((slides, index = 0, options = {}) => {
@@ -51,6 +53,7 @@ export const MediaViewerProvider = ({ children }) => {
     triggerRef.current =
       typeof document !== 'undefined' ? document.activeElement : null;
 
+    setClosing(false);
     setState({
       slides: usable,
       index: Math.min(Math.max(index, 0), usable.length - 1),
@@ -59,6 +62,7 @@ export const MediaViewerProvider = ({ children }) => {
   }, []);
 
   const close = useCallback(() => {
+    setClosing(false);
     setState(EMPTY_STATE);
     const trigger = triggerRef.current;
     triggerRef.current = null;
@@ -73,15 +77,18 @@ export const MediaViewerProvider = ({ children }) => {
   // inside a case study, and the things that need to know it is open — the site
   // nav, above every layer — are nowhere near it in the tree. An attribute of
   // our own, not the library's classes, so this survives swapping the lightbox.
+  // 'closing' through the viewer's exit fade, so what steps back for it (the
+  // nav's items, the facet map, the frame's scrimmed corners) comes back with
+  // the fade rather than after it.
   useEffect(() => {
     if (!isOpen || typeof document === 'undefined') return undefined;
 
     const root = document.documentElement;
-    root.dataset.mediaViewer = 'open';
+    root.dataset.mediaViewer = closing ? 'closing' : 'open';
     return () => {
       delete root.dataset.mediaViewer;
     };
-  }, [isOpen]);
+  }, [isOpen, closing]);
 
   const value = useMemo(() => ({ open, close, isOpen }), [open, close, isOpen]);
 
@@ -95,6 +102,7 @@ export const MediaViewerProvider = ({ children }) => {
             index={state.index}
             pixelated={Boolean(state.options?.pixelated)}
             onClose={close}
+            onExiting={() => setClosing(true)}
           />
         </Suspense>
       )}

@@ -37,6 +37,11 @@
      The sky's bottom, which is what Safari showed once the app had loaded. */
   --phone-ground: var(--sky-bottom);
 
+  /* The media viewer's (lightbox's) scrim: MediaViewerLightbox.jsx paints it,
+     and the frame's corners (app-frame.css), drawn above it, lay it over
+     themselves while it is open. */
+  --media-viewer-scrim: rgba(0, 4, 6, 0.94);
+
   /* Horizontal page metrics, shared by the portfolio and the case studies so the
      nav, the hero and every case-study section all sit on one content edge.
      Originally the case-study system's own tokens (fluid between a 402px mobile

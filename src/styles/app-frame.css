@@ -27,7 +27,43 @@
   border-radius: var(--app-corner-radius, 0px);
   /* Only needs to reach from the rounded edge out to the viewport corner — a few
      px at these radii. 60 is slack, and the overspill is clipped by the viewport. */
-  box-shadow: 0 0 0 60px var(--page-bg);
+  /* Two notches, stacked: the page's ground, and over it the media viewer's
+     scrim, transparent until a picture is open (below). */
+  box-shadow:
+    0 0 0 60px var(--app-frame-scrim, transparent),
+    0 0 0 60px var(--page-bg);
+}
+
+/* The lightbox's scrim over the corners. The frame is drawn above the media
+   viewer (and everything else), so with a picture open the corners stayed the
+   page's ground colour, four light notches round a dark screen. The frame's
+   top notch takes the scrim's colour then, over the ground, so the corners read
+   as scrim over the page like the rest of the screen. MediaViewer.jsx sets the
+   attribute: 'open', then 'closing' through the lightbox's exit fade, so the
+   corners fade in and out with it (200ms each way).
+
+   On the frame's own shadow, not a pseudo-element or a child: with a ::after
+   inside the frame, the area outside it stopped following the page's ground
+   after the first paint on the user's phone (Dec 2026). Most likely iOS 26
+   Safari again, which colours its bars from fixed elements at the screen's
+   edges (see the .app-rim note below for the first time this frame tripped
+   it). */
+html[data-media-viewer] .app-frame {
+  transition: box-shadow 0.2s ease;
+}
+
+html[data-media-viewer='open'] .app-frame {
+  --app-frame-scrim: var(--media-viewer-scrim, rgba(0, 4, 6, 0.94));
+}
+
+/* The glass rim, also above the viewer, dims to what the scrim leaves of it
+   (1 − 0.94). */
+.app-rim {
+  transition: opacity 0.2s ease;
+}
+
+html[data-media-viewer='open'] .app-rim {
+  opacity: 0.06;
 }
 
 /* iOS-style corner smoothing. `squircle` is the superellipse Apple uses for app
@@ -66,15 +102,25 @@
 }
 
 @media (max-width: 767px) {
-  .app-frame,
-  .app-rim {
-    --app-corner-radius: clamp(24px, 8.2vw, 56px);
+  /* iOS only. The rounded frame answers iOS 26's floating browser UI (the
+     toolbar floats over the page, and the app reads as a pane set into the
+     phone); Android's browsers have nothing like it, so there the screen stays
+     square, like desktop. `-webkit-touch-callout` is supported only by iOS and
+     iPadOS WebKit, which every browser on iOS uses, so this passes in Safari,
+     Chrome and Firefox on an iPhone and nowhere else. Without the radius the
+     frame paints nothing (see the desktop note above), and the rim stays
+     hidden (below). */
+  @supports (-webkit-touch-callout: none) {
+    .app-frame,
+    .app-rim {
+      --app-corner-radius: clamp(24px, 8.2vw, 56px);
+    }
   }
 
   /* A squircle hugs the corner much more tightly than an arc of the same
      radius, so where it is drawn (Chromium, and Safari since it shipped
      corner-shape) the radius doubles to read as round as the arc. */
-  @supports (corner-shape: squircle) {
+  @supports (-webkit-touch-callout: none) and (corner-shape: squircle) {
     .app-frame,
     .app-rim {
       --app-corner-radius: clamp(48px, 16.4vw, 112px);
@@ -119,7 +165,6 @@
      absolute holds still; 100svh is the height the fixed frame gets with the
      browser's toolbars showing, which on this page they always are. */
   .app-rim {
-    display: block;
     position: absolute;
     top: 0;
     left: 0;
@@ -146,6 +191,13 @@
     mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     mask-composite: exclude;
     pointer-events: none;
+  }
+
+  /* With the rounded frame, so iOS only (see the radius above). */
+  @supports (-webkit-touch-callout: none) {
+    .app-rim {
+      display: block;
+    }
   }
 }
 
