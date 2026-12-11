@@ -28,7 +28,7 @@ export const projects = [
     seo: {
       title: 'Second Sentence: Devlog',
       description:
-        'The development log for Second Sentence, a movement-driven third-person action shooter in Unreal Engine, set inside an enormous interstellar prison cell.',
+        'The development log for Second Sentence, a movement-driven third-person action shooter in Unreal Engine about a prisoner fighting for their freedom.',
       image: '/og/secondsentence.jpg'
     },
     facetKey: 'project01',
@@ -38,14 +38,14 @@ export const projects = [
     runtimeModelKey: 'project06',
     title: 'SECOND SENTENCE',
     label: 'Second Sentence',
-    subtitle: 'Third-Person Action · Unreal Engine · In Development',
-    tagline: 'Third-Person Action · Unreal Engine · In Development',
+    subtitle: 'Third-Person Action Shooter · Unreal Engine · Preproduction',
+    tagline: 'Third-Person Action Shooter · Unreal Engine · Preproduction',
     shortTagline: 'Third-Person Action · Unreal',
-    // The stable description: shown on the preview only until the first devlog
-    // entry is published. After that the preview leads with the latest entry
-    // (src/devlog/projectPreview.js), so no entry's copy belongs here.
+    // Evergreen, at both screen sizes: what the game is, whatever the latest
+    // devlog entry covers. The preview never reads entries. A no-break space
+    // keeps "cell." off a line of its own on phones.
     description:
-      'A movement-driven third-person action shooter set inside an enormous interstellar prison cell. The prison offers lethal contracts to reduce your sentence, and instead of letting you leave, it warps bounded sections of distant worlds into the cell. Echo Suits change how movement and combat interact.',
+      'An oppressive galactic superpower uses prisoners as instruments of planetary conquest. In this movement-driven action shooter, you fight for your freedom without ever leaving your cell.',
     cta: 'Explore the Devlog',
     // The case study is the devlog: its archive at /work/secondsentence, each
     // entry at /work/secondsentence/devlog/<slug>. See docs/devlog.md.
@@ -56,14 +56,12 @@ export const projects = [
       a: '#D5E9E7',
       b: '#152C30'
     },
-    // The selected-project preview reads its headline, summary and date from
-    // the latest published devlog entry (src/devlog/projectPreview.js).
+    // The case study has entries: their routes, the feed and the sitemap's
+    // lastmod (routes.js, seoMeta.js). The preview does not read them.
     devlog: true,
     // Only the keys that differ: ProjectFocusSection spreads mobile over the
     // project, so anything left out here keeps its desktop value.
     mobile: {
-      description:
-        'A movement-driven third-person action shooter set inside an enormous interstellar prison cell, where lethal contracts reduce your sentence.',
       secondaryCopy: null,
       metrics: null,
       roles: null
@@ -77,10 +75,17 @@ export const projects = [
     },
     color: '#E3EFEC',
     headlineColor: '#F4F9FF',
-    // The fragment's artwork. Kept from the slot's previous project, since it
-    // is part of the scene rather than of the project's story.
-    imageUrl: '/assets/projects/experimental-interactions.jpg',
-    overlayImage: '/assets/projects/experimental-interactions.jpg'
+    // The fragment's artwork: the provisional wordmark, a placeholder until the
+    // game's own art. A square of the art's navy with the wordmark already
+    // turned so it reads level on the preview (desktop and phone differ by ~8°
+    // of camera roll; it splits them) and clear of the mask's refraction planes.
+    // This fragment's face draws its artwork turned ~196° on the default
+    // export, and mirrored and turned ~35° on the low tier's, whose UVs are its
+    // own, hence the second image. Measured in the scene with a labelled grid;
+    // re-measure if either GLB is re-exported.
+    imageUrl: '/assets/projects/preview-secondsentence.webp',
+    overlayImage: '/assets/projects/preview-secondsentence.webp',
+    overlayImageLow: '/assets/projects/preview-secondsentence-low.webp'
   },
   {
     id: 'project02',
@@ -475,8 +480,13 @@ export const getProjectColorByFacetKey = (facetKey) => {
  */
 export const getProjectByAnyKey = (key) => getProjectByFacetKey(key);
 
-export const getOverlayImageByFacetKey = (facetKey) => {
+/**
+ * A project face's artwork. `tier` picks `overlayImageLow` on the low tier, for
+ * a fragment whose low-tier export maps its face differently (Second Sentence's).
+ */
+export const getOverlayImageByFacetKey = (facetKey, tier = null) => {
   const project = getProjectByFacetKey(facetKey);
+  if (tier === 'low' && project?.overlayImageLow) return project.overlayImageLow;
   return project?.overlayImage || null;
 };
 

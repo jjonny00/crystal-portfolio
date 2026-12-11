@@ -19,7 +19,7 @@ one is adding a file; no application code changes.
    | `slug` | yes | Its URL. Lowercase words and hyphens. Don't change it once published. |
    | `date` | yes | `"YYYY-MM-DD"`, quoted. Decides the order and the latest entry. |
    | `category` | yes | One short label: Systems Design, Movement, Combat... |
-   | `summary` | yes | One or two sentences. Used on the preview, card, search results and share card. |
+   | `summary` | yes | One or two sentences. Used on the card, search results and share card. |
    | `draft` | yes | `true` keeps it off the live site. |
    | `cover` | once published | An image in `public/`, e.g. `/media/devlog/<slug>/cover.webp`. |
    | `coverAlt` | with a cover | What the cover shows. |
@@ -30,14 +30,21 @@ one is adding a file; no application code changes.
 3. **Write it** in Markdown (below).
 4. **Add its media** to `public/media/devlog/<slug>/`.
 5. **Preview it:** `npm run dev`. Drafts and future-dated entries show there,
-   marked *Draft* or *Scheduled*, everywhere they would appear (the project
-   preview, the archive, the entry itself).
+   marked *Draft* or *Scheduled*, everywhere they would appear (the archive,
+   the entry itself).
 6. **Publish:** set `draft: false`, run `npm run build` (it fails and says why
    if anything is wrong), commit, and deploy.
 
-The newest published entry becomes the latest everywhere at once: the project's
-preview (its headline, date and summary), the archive's featured slot, the RSS
-feed and the sitemap. `projects.js` is never touched.
+The newest published entry becomes the latest everywhere at once: the archive's
+featured slot (Latest Entry), the RSS feed and the sitemap. Every other
+published entry is under Earlier Entries, newest first. The project's preview
+does not change: its copy is evergreen (`projects.js`), never an entry's.
+
+**Shelved drafts:** `src/devlog/content/shelved/` keeps drafts that should not
+show anywhere, not even on `npm run dev` or a drafts build, because discovery
+reads only `entries/`. Move a file back into `entries/` to work on it again.
+(Today: the early "Why Third Person Comes First" and "Designing the Remnant
+Suit" samples, written before the premise changed.)
 
 **Updating an entry:** edit the file and deploy. Add `updated` for a
 substantive change. Keep the `slug`; it is the URL.
@@ -113,7 +120,6 @@ Richer media. Every entry has these, with no import:
 ```
 src/devlog/
   entries.js              the one list of entries every surface reads
-  projectPreview.js       the latest entry -> the project's preview copy
   devlog.css              layout on top of the case-study system
   components/             DevlogArchive, DevlogArticle, EntryCard, EntryMeta,
                           ArticleNavigation, GameplayVideo, MediaFigure,
@@ -121,6 +127,7 @@ src/devlog/
   content/
     _template.mdx         the starting point (not an entry: _ files are skipped)
     entries/*.mdx         the entries
+    shelved/*.mdx         drafts kept out of every build and the dev server
 src/caseStudies/secondsentence/
   SecondSentenceCaseStudy.jsx   archive or entry, by the overlay's subpath
   secondSentenceContent.js      the archive's intro, status and About the Game
@@ -138,14 +145,20 @@ feed. Invalid frontmatter fails the build (or shows Vite's overlay in dev).
 `src/devlog/entries.js` is the app's view of that list; nothing else keeps an
 entry's copy.
 
-**The project.** `projects.js` keeps only the project's identity: id
-(`project01`, the fragment's slot), slug, title, descriptor, colours, CTA, the
-stable fallback description, and `devlog: true`. `withLatestDevlogEntry`
-(`projectPreview.js`) lays the latest entry over it for `ProjectFocusSection`
-and the prerendered home copy: a "Latest Entry · date" line and headline under
-the descriptor, and the entry's summary as the description. With nothing
-published, the stable description stands. The scene, facet map and project
-selection never read entries.
+**The project.** `projects.js` keeps the project's identity: id (`project01`,
+the fragment's slot), slug, title, descriptor, colours, CTA, an evergreen
+description (what the game is, at both screen sizes), and `devlog: true` (entry
+routes, the feed, the sitemap's `lastmod`). The selected-project preview
+(`ProjectFocusSection`) and the prerendered home copy show that record as they
+do every project's; they never read entries, and neither do the scene, facet
+map or project selection.
+
+**The archive** (`DevlogArchive`): the intro (title, descriptor, introduction
+and the status rail, from `secondSentenceContent.js`), Latest Entry (the newest,
+featured), Earlier Entries (the rest, newest first, in a two-column grid of
+same-size cards that grows by Load More; a single entry takes the first cell),
+and About the Game. About's terms are a two-column grid beside the opening
+paragraph; an odd last term spans the row, so the section closes on it.
 
 **Routing.** The archive is the project's case study (`registry.js`,
 `entry: 'reveal'`), so the preview's CTA, the fragment click, the camera's push
@@ -204,9 +217,9 @@ curl -sI https://jjonshaw.com/work/secondsentence/feed.xml # 200, application/rs
 
 ## Limits
 
-- The project preview has no image slot (it is copy over the 3D scene), so the
-  latest entry's cover reaches the archive, the entry and its share card, not
-  the preview.
+- An entry's cover reaches the archive, the entry and its share card. The
+  project preview has no image slot (it is copy over the 3D scene); game art
+  for the fragment itself is a separate, scene-side change.
 - No category filtering, search, comments or subscriptions beyond RSS.
 - Scheduled entries need a deploy on or after their date.
 - Same-day entries order by slug; give them different dates to control order.

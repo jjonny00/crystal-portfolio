@@ -468,9 +468,13 @@ export const useFacetOverlayGeometry = (facetKeys, { maskPathForFacet = null, ma
     overlaySlotsRef.current.clear();
 
     const loadImages = async () => {
+      // The tier picks a fragment's low-tier artwork where it has one (its face
+      // maps differently there). Known before the scene mounts, in practice.
+      const tier = await whenPerformanceTierKnown();
+      if (cancelled) return;
       const entries = await Promise.all(
         facetKeys.map(async (facetKey) => {
-          const imagePath = getOverlayImageByFacetKey(facetKey);
+          const imagePath = getOverlayImageByFacetKey(facetKey, tier);
           if (!imagePath) return [facetKey, null];
 
           try {

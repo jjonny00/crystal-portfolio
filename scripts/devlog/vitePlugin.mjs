@@ -71,7 +71,7 @@ export const devlogEntries = () => {
       const isEntryFile = (file) => file.replace(/\\/g, '/').startsWith(dir) && file.endsWith('.mdx');
 
       // An entry added, removed or with new frontmatter changes the list every
-      // surface reads (the preview, the archive, the routes): reload the page
+      // surface reads (the archive, the routes, the head): reload the page
       // with the list rebuilt. A body edit alone leaves the list as it was and
       // hot-updates through MDX.
       const reload = () => {
