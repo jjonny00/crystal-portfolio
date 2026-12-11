@@ -104,7 +104,7 @@ const validateFrontmatter = (data, root) => {
     problems.push(`"draft" must be true or false (got ${JSON.stringify(data.draft)}).`);
   }
 
-  // A published entry is on the preview, the archive and a share card, all of
+  // A published entry is in the archive, its own page and a share card, all of
   // which show its cover. A draft may go without while its media is made.
   if (data.draft === false && !data.cover) {
     problems.push('"cover" is required once an entry is published (draft: false).');

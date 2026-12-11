@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { projects } from '../data/projects';
+import { whenPerformanceTierKnown } from '../hooks/usePerformanceV2';
 
 // The project artwork shown on a focused facet. It isn't needed until a project
 // is focused, so App starts it once the scene's own assets are in; the overlay
@@ -30,11 +31,14 @@ export function loadOverlayImage(url) {
   return imagePromises.get(url);
 }
 
+// The tier's own images: a project with `overlayImageLow` uses it on the low tier.
 export function preloadOverlayImages() {
-  return Promise.allSettled(
-    projects
-      .map((project) => project.overlayImage)
-      .filter(Boolean)
-      .map(loadOverlayImage)
+  return whenPerformanceTierKnown().then((tier) =>
+    Promise.allSettled(
+      projects
+        .map((project) => (tier === 'low' && project.overlayImageLow) || project.overlayImage)
+        .filter(Boolean)
+        .map(loadOverlayImage)
+    )
   );
 }

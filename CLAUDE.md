@@ -88,7 +88,7 @@ The moves between the index, the selected projects, their case studies and About
 
 ### Second Sentence devlog
 
-Second Sentence (`project01`, Slipstream's slot until Nov 2026; `/work/slipstream` redirects) has a devlog as its case study: the archive at `/work/secondsentence`, entries at `/work/secondsentence/devlog/<slug>`, which the overlay renders from its `subpath` (`CaseStudyNavContext`; history depth in `useRouteSync`). Entries are MDX in `src/devlog/content/entries/`, discovered and validated at build time by `scripts/devlog/vitePlugin.mjs` (`virtual:devlog`; drafts and future dates left out of production builds). `src/devlog/entries.js` is the only list; the project's preview takes its latest entry through `projectPreview.js`, so `projects.js` never holds entry copy. `npm run devlog:new -- "Title"` starts one. Read `docs/devlog.md` before changing it.
+Second Sentence (`project01`, Slipstream's slot until Nov 2026; `/work/slipstream` redirects) has a devlog as its case study: the archive at `/work/secondsentence`, entries at `/work/secondsentence/devlog/<slug>`, which the overlay renders from its `subpath` (`CaseStudyNavContext`; history depth in `useRouteSync`). Entries are MDX in `src/devlog/content/entries/`, discovered and validated at build time by `scripts/devlog/vitePlugin.mjs` (`virtual:devlog`; drafts and future dates left out of production builds). `src/devlog/entries.js` is the only list. The project's preview is evergreen copy from `projects.js` and never reads entries; drafts that should not show even in dev are kept in `src/devlog/content/shelved/`. `npm run devlog:new -- "Title"` starts one. Read `docs/devlog.md` before changing it.
 
 ### Facet map
 

@@ -293,6 +293,16 @@
   gap: 0.4em;
 }
 
+/* An odd last term (Zero Day) takes the whole row rather than leaving half of
+   it empty: the section closes on it. Its text keeps the terms' measure. */
+.dl-terms__item:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.dl-terms__item:last-child:nth-child(odd) .dl-terms__text {
+  max-width: var(--dl-measure);
+}
+
 .dl-terms__name {
   color: var(--cs-fg);
   font-weight: 600;

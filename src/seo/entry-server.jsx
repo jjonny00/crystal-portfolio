@@ -37,7 +37,6 @@ import { ART_WALL_PATH, getPrerenderRoutes, getProjectBySlug, projectPath } from
 import { devlogFeedPath, devlogShareImagePath, getRouteMeta, renderHeadTagsHtml } from './seoMeta';
 import { PERSON, SITE_NAME, SITE_URL } from './site';
 import { devlogEntries, getEntryModulePath, preloadEntryBody } from '../devlog/entries';
-import { withLatestDevlogEntry } from '../devlog/projectPreview';
 
 export { SITE_URL, getPrerenderRoutes, getRouteMeta, renderHeadTagsHtml };
 
@@ -48,26 +47,18 @@ const noop = () => {};
 
 const sentenceCase = (lines) => lines.join(' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
 
-// The live preview's copy: a devlog project leads with its latest entry.
-const ProjectSummary = ({ project: record, headingLevel: Heading = 'h2' }) => {
-  const project = withLatestDevlogEntry(record);
-  return (
-    <article>
-      <Heading>
-        <a href={projectPath(project.facetKey || project.id)}>{project.label}</a>
-      </Heading>
-      <p>{project.subtitle}</p>
-      {project.latest && (
-        <p>
-          {project.latest.label}: {project.latest.title}
-        </p>
-      )}
-      <p>{project.description}</p>
-      {project.metrics && <p>{project.metrics}</p>}
-      {project.roles && <p>{project.roles}</p>}
-    </article>
-  );
-};
+// The live preview's copy.
+const ProjectSummary = ({ project, headingLevel: Heading = 'h2' }) => (
+  <article>
+    <Heading>
+      <a href={projectPath(project.facetKey || project.id)}>{project.label}</a>
+    </Heading>
+    <p>{project.subtitle}</p>
+    <p>{project.description}</p>
+    {project.metrics && <p>{project.metrics}</p>}
+    {project.roles && <p>{project.roles}</p>}
+  </article>
+);
 
 const AboutContent = ({ headingLevel: Heading = 'h2' }) => (
   // No id="about": the live page owns that one, and both are in the DOM for a

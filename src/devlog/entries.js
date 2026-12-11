@@ -1,8 +1,8 @@
 // src/devlog/entries.js
 //
 // The devlog's one source of entries. Every surface that shows one reads it
-// from here: the project's preview (projectPreview.js), the archive, the
-// article, the routes, the document head and the prerender. Nothing else
+// from here: the archive, the article, the routes, the document head and the
+// prerender. (The project's preview does not: its copy is evergreen.) Nothing else
 // keeps a copy of an entry's copy or media.
 //
 // The list is built at build time from src/devlog/content/entries/*.mdx by
