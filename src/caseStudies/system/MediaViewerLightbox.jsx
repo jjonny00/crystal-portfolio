@@ -95,7 +95,7 @@ const describe = ({ caption, note }) => {
   );
 };
 
-const MediaViewerLightbox = ({ slides, index, pixelated = false, onClose }) => {
+const MediaViewerLightbox = ({ slides, index, pixelated = false, onClose, onExiting }) => {
   const librarySlides = useMemo(
     () =>
       slides.map((slide) => {
@@ -148,9 +148,11 @@ const MediaViewerLightbox = ({ slides, index, pixelated = false, onClose }) => {
       // Detailed diagrams need real magnification, not a 2x nudge.
       zoom={{ maxZoomPixelRatio: 4, scrollToZoom: true }}
       captions={{ descriptionTextAlign: 'center', showToggle: false, descriptionMaxLines: 4 }}
-      on={{ view: ({ index: viewed }) => setCurrent(viewed) }}
+      on={{ view: ({ index: viewed }) => setCurrent(viewed), exiting: onExiting }}
       styles={{
-        container: { backgroundColor: 'rgba(0, 4, 6, 0.94)' },
+        // index.css's token: the frame's corners, drawn above this layer, lay
+        // the same scrim over themselves while it is open (app-frame.css).
+        container: { backgroundColor: 'var(--media-viewer-scrim, rgba(0, 4, 6, 0.94))' },
         // Padding rather than moving the container, so the backdrop still covers
         // the whole window — including the strip the nav sits in.
         slide: {

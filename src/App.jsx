@@ -1865,7 +1865,7 @@ function App() {
       )}
 
       {/* The loader and the app frame (rounded corners and their glass rim on
-          mobile) come after App in main.jsx, so both are up from the first
+          iPhones) come after App in main.jsx, so both are up from the first
           paint. */}
     </>
   );

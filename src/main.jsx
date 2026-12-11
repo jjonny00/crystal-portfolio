@@ -69,11 +69,11 @@ const Root = ({ appModule, initialApp = null }) => {
         </StrictMode>
       )}
       <LoaderV2 />
-      {/* App frame: rounds the corners on mobile. Last and above every other
+      {/* App frame: rounds the corners on iPhones (app-frame.css). Last and above every other
           layer, including the loader, so the frame is unbroken from the first
           paint. Decorative and pointer-transparent. */}
       <div className="app-frame" aria-hidden="true" />
-      {/* Its glass rim, on mobile. A separate, non-fixed element on purpose: see
+      {/* Its glass rim, on iPhones. A separate, non-fixed element on purpose: see
           .app-rim in app-frame.css. */}
       <div className="app-rim" aria-hidden="true" />
     </>
