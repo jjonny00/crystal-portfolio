@@ -299,7 +299,7 @@ export const projects = [
     // coral at ~5.8:1 as ink where a cream ground could not.
     caseStudySlug: 'forest-giant',
     caseStudyColors: {
-      a: '#fa593d',
+      a: '#ff4f46',
       b: '#150F24'
     },
     mobile: {

@@ -31,12 +31,12 @@ const PHONE_GROUNDS = {
   // hero (index.css). Not darkened.
   hero: null,
   overview: '#2c3051',
-  'project-project01': '#817aba', // Second Sentence
-  'project-project02': '#76846e', // Mesa
-  'project-project03': '#91dfd5', // FundSeeder
+  'project-project01': '#152C30', // Second Sentence
+  'project-project02': '#0072cf', // Mesa
+  'project-project03': '#00caca', // FundSeeder
   'project-project04': '#6c4974', // Flying Axes
   'project-project05': '#7c4d65', // Forest Giant
-  'project-project06': '#164c88', // GE Experience Centers
+  'project-project06': '#c4dfff', // GE Experience Centers
   about: '#363153',
 };
 
