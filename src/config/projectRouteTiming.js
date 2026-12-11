@@ -117,6 +117,28 @@ export const PROJECT_ROUTES = Object.freeze({
     framingEase: glide(2, 3),
     contentAt: 0.6,
   },
+  // Out of a case study to the index or About (the nav's Work and About): the
+  // withdrawal and the move to About from a project, from further in (the
+  // close-up), so a touch longer. The layer fades over the fragment as the
+  // camera draws back. The chase these replace was 90% there in under half a
+  // second. Home from a case study keeps the chase (App's handleHomeClick,
+  // keepCaseStudyExitChase): it hands over to the hero return 150ms in.
+  caseStudyToOverview: {
+    from: 'caseStudy',
+    to: 'overview',
+    durationMs: 1700,
+    dollyEase: glide(2, 3),
+    framingEase: glide(2.4, 2.8),
+    contentAt: 0.6,
+  },
+  caseStudyToAbout: {
+    from: 'caseStudy',
+    to: 'about',
+    durationMs: 1700,
+    dollyEase: glide(2, 3),
+    framingEase: glide(2, 3),
+    contentAt: 0.6,
+  },
   // From About out to the index: the same withdrawal as from a project, a
   // touch longer for the longer way out (About sits inside the fragments).
   // The labels come in once the camera is mostly clear of the cloud.

@@ -38,7 +38,7 @@ const LABEL_REVEAL_STAGGER_MS = 70;
 
 // The camera's withdrawals to the index (config/projectRouteTiming.js), by the
 // camera state they leave: the labels hold for them (see labelHoldMs).
-const WITHDRAWAL_ROUTES = { project: 'projectToOverview', about: 'aboutToOverview' };
+const WITHDRAWAL_ROUTES = { project: 'projectToOverview', caseStudy: 'caseStudyToOverview', about: 'aboutToOverview' };
 
 const LABEL_FADE_IN_MS = 800;
 const LABEL_FADE_OUT_MS = 200;

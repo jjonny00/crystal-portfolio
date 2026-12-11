@@ -27,6 +27,9 @@ const ScrollablePortfolio = ({
   onSettledSectionChange = null,
   // About's link into the art wall (App opens it over the scene).
   onOpenArtWall = null,
+  // The camera has come to About (App's useAboutCopyReady): About's copy waits
+  // for it, as its scrim does.
+  aboutReady = true,
   // The section a deep link lands on (/about, /work/<slug>). Seeded so the first
   // report up is where the reader is arriving rather than a passing 'hero'.
   initialSettledSectionId = 'hero',
@@ -45,6 +48,10 @@ const ScrollablePortfolio = ({
   // navigation/projectSectionsFlow). Rendered once; switched on the DOM after.
   const [initialProjectsInFlow] = useState(() => Boolean(initialSettledSectionId?.startsWith('project-')));
   const overviewInteractionMode = settledSectionId === 'overview';
+  // About's copy waits for the camera to come to About, not just the scroll
+  // (App's aboutReady, which brings its scrim in with it). Gated on this
+  // component's own settle too, so it goes as soon as the scroll leaves.
+  const aboutCopyReady = revealed && settledSectionId === 'about' && aboutReady;
 
   useEffect(() => {
     const timeoutId = setTimeout(() => {
@@ -314,7 +321,7 @@ const ScrollablePortfolio = ({
           }}
         >
           <AboutSection
-            visible={revealed && settledSectionId === 'about'}
+            visible={aboutCopyReady}
             isMobile={isMobileViewport}
             onOpenArtWall={onOpenArtWall}
           />

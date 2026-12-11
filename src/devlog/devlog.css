@@ -33,8 +33,9 @@
 }
 
 /* The first section of each page clears the fixed site nav, as a case study's
-   hero does. */
-.dl-top {
+   hero does. Qualified with .cs-section so it outranks that rule's padding
+   whichever stylesheet the build loads last (they ship in separate chunks). */
+.cs-section.dl-top {
   padding-block-start: max(var(--cs-section-padding-block), var(--cs-nav-clearance));
 }
 
@@ -504,7 +505,7 @@
    Entry: previous / next
    -------------------------------------------------------------------------- */
 
-.dl-pager {
+.cs-section.dl-pager {
   padding-block-start: 0;
 }
 

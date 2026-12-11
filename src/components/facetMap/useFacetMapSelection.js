@@ -36,7 +36,7 @@ import {
 const SETTLE_DELAY_MS = 180;
 
 // Moves that leave the projects behind.
-const AWAY_ROUTES = new Set(['projectToOverview', 'projectToAbout']);
+const AWAY_ROUTES = new Set(['projectToOverview', 'projectToAbout', 'caseStudyToOverview', 'caseStudyToAbout']);
 
 const PROJECT_SECTION_PREFIX = 'project-';
 

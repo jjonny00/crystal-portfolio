@@ -3454,8 +3454,10 @@ const UnifiedCrystalScene = forwardRef(({
       // focus left it.
       const moveIsOlder = !routeMove || routeMove.startedAt < focusLeft.at;
       // Out of a case study with no project taking the focus (Work, About, the
-      // logo), no move comes to pick it up: the camera's way out is its plain
-      // chase. Held, it waited out the whole second and turned home only after
+      // logo), it turns as soon as the case study closes; for Work and About
+      // the camera's timed move picks it up a frame or so later (moveTurnQuat),
+      // but the logo's way out is the camera's plain chase, and no move comes.
+      // Held, it waited out the whole second and turned home only after
       // the camera had landed. It turns as the case study closes instead, on
       // the camera chase's own curve (1 − e^(−6t)) from where it was, so a long
       // frame as the canvas wakes moves both the same distance rather than
@@ -3527,6 +3529,12 @@ const UnifiedCrystalScene = forwardRef(({
       }
       if ((routeMove.route === 'projectToOverview' || routeMove.route === 'projectToAbout') && !isFocused) {
         return selectedQuat.clone().slerp(baseQuat, routeTurnProgress);
+      }
+      // Out of a case study to the index or About: from wherever it is as the
+      // move starts (its case-study angle, or a frame or two into the turn
+      // below that starts as the case study closes).
+      if ((routeMove.route === 'caseStudyToOverview' || routeMove.route === 'caseStudyToAbout') && !isFocused) {
+        return routeStartQuat(facetKey, currentQuat).clone().slerp(baseQuat, routeTurnProgress);
       }
       return null;
     };
