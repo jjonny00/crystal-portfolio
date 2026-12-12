@@ -19,6 +19,7 @@ import { FPSCounter } from '../ui/FpsDisplay';
 // ADDED: Import the debug panels component
 import CrystalDebugPanels from '../ui/CrystalDebugPanels';
 import GradientBackground from '../three/GradientBackground';
+import WebGLContextWatch from '../three/WebGLContextWatch';
 import EdgeVignette from '../three/EdgeVignette';
 import LensDirt from '../three/LensDirt';
 import { projectBackgrounds } from '../../data/projectBackgrounds';
@@ -1139,6 +1140,9 @@ const Fixed3DCanvas = forwardRef(({
           <InitialCameraLookAt target={initialCameraTarget} />
 
           <SceneFreezeGuard storeRef={r3fGetRef} />
+
+          {/* A context lost and never given back hands the reader Simple view. */}
+          <WebGLContextWatch />
 
           {/* Reads the finished frame so the copy over it can pick an ink that
               clears it. Renders nothing; see BackdropInkProbe.jsx. */}

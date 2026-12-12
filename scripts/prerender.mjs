@@ -72,11 +72,46 @@ const entryAssets = collectChunkAssets('index.html');
 // hashed file rather than its source path.
 const findEntryDynamicChunkKey = (name) =>
   (manifest['index.html']?.dynamicImports || []).find((key) => manifest[key]?.name === name);
-const caseStudyShellAssets = ['App', 'CaseStudyOverlay'].reduce((assets, name) => {
+const shellChunkKey = (name) => {
   const key = findEntryDynamicChunkKey(name);
   if (!key) fail(`no "${name}" chunk among src/main.jsx's dynamic imports.`);
-  return collectChunkAssets(key, new Set(), assets);
-}, { css: new Set(), js: new Set() });
+  return key;
+};
+const caseStudyShellAssets = ['App', 'CaseStudyOverlay'].reduce(
+  (assets, name) => collectChunkAssets(shellChunkKey(name), new Set(), assets),
+  { css: new Set(), js: new Set() }
+);
+// The app's code (the scene and everything it brings), which a browser that
+// will boot Simple view instead (src/simple/viewMode.js) never runs.
+const appJs = collectChunkAssets(shellChunkKey('App')).js;
+const overlayJs = collectChunkAssets(shellChunkKey('CaseStudyOverlay')).js;
+
+// The app's own chunks are preloaded only where the scene can run: not without
+// WebGL 2, and not once the reader has chosen Simple view or the scene has failed
+// this session (the keys viewMode.js keeps). The WebGL 2 test is the boot's own
+// (supportsWebGL2), run here instead, early, and left in window.__webgl2Probe for
+// the boot to reuse, so the page still creates one probe context, not two. A
+// check for the API alone is not enough: a browser with its GPU blocklisted, or
+// 3D turned off, still has the API and cannot make a context.
+const conditionalModulepreload = (hrefs) => {
+  if (!hrefs.length) return [];
+  const list = JSON.stringify(hrefs);
+  return [
+    `<script>(function(){var ok=false;try{var g=document.createElement('canvas').getContext('webgl2');ok=!!g;if(g){var x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext()}}catch(e){}window.__webgl2Probe=ok;try{if(!ok||/[?&]view=simple(&|$)/.test(location.search)||localStorage.getItem('crystalView')==='simple'||sessionStorage.getItem('crystalSceneFailed')==='1')return}catch(e){}${list}.forEach(function(h){var l=document.createElement('link');l.rel='modulepreload';l.crossOrigin='';l.href=h;document.head.appendChild(l)})})()</script>`,
+  ];
+};
+
+// A page's modulepreloads: what it will run whichever version boots as links,
+// the app's own chunks behind the check above.
+const modulepreloadLinks = (js, keep = new Set()) => {
+  const hrefs = [...js].filter((href) => !entryAssets.js.has(href));
+  const always = hrefs.filter((href) => !appJs.has(href) || keep.has(href));
+  const sceneOnly = hrefs.filter((href) => appJs.has(href) && !keep.has(href));
+  return [
+    ...always.map((href) => `<link rel="modulepreload" crossorigin href="${href}" />`),
+    ...conditionalModulepreload(sceneOnly),
+  ];
+};
 
 const buildPage = async (route) => {
   const meta = entry.getRouteMeta(route);
@@ -87,7 +122,7 @@ const buildPage = async (route) => {
   if (shell && !caseStudySlug) {
     const links = [
       ...[...caseStudyShellAssets.css].filter((href) => !entryAssets.css.has(href)).map((href) => `<link rel="stylesheet" crossorigin href="${href}" />`),
-      ...[...caseStudyShellAssets.js].filter((href) => !entryAssets.js.has(href)).map((href) => `<link rel="modulepreload" crossorigin href="${href}" />`),
+      ...modulepreloadLinks(caseStudyShellAssets.js, overlayJs),
     ];
     head += `\n    ${links.join('\n    ')}`;
   }
@@ -103,9 +138,12 @@ const buildPage = async (route) => {
       if (!manifest[moduleKey]) fail(`no chunk in the manifest for "${moduleKey}".`);
       collectChunkAssets(moduleKey, new Set(), { css, js });
     });
+    // What the case study itself pulls in is needed by either version.
+    const caseStudyJs = collectChunkAssets(chunkKey).js;
+    modules.forEach((moduleKey) => collectChunkAssets(moduleKey, new Set(), { css: new Set(), js: caseStudyJs }));
     const links = [
       ...[...css].filter((href) => !entryAssets.css.has(href)).map((href) => `<link rel="stylesheet" crossorigin href="${href}" />`),
-      ...[...js].filter((href) => !entryAssets.js.has(href)).map((href) => `<link rel="modulepreload" crossorigin href="${href}" />`),
+      ...modulepreloadLinks(js, new Set([...overlayJs, ...caseStudyJs])),
     ];
     head += `\n    ${links.join('\n    ')}`;
   }

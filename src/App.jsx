@@ -78,6 +78,7 @@ import { ARRIVAL_EXIT_LABEL } from './caseStudies/system/caseStudyExit';
 import { preloadFractureAssets } from './loader/preloadFractureAssets';
 import { preloadOverlayImages } from './loader/preloadOverlayImages';
 import { setProjectSectionsInFlow } from './navigation/projectSectionsFlow';
+import { devShortcutsEnabled, setDevShortcutsRevealed } from './lib/devShortcuts';
 
 const projectKeys = ['empathy', 'narrative', 'craft', 'system', 'leadership', 'exploration'];
 const zoneKeys = ['intro', 'hero', 'overview', 'about'];
@@ -571,9 +572,14 @@ function App() {
   // Whether the development affordances are on screen: the Hide UI button, the
   // FPS counter and its performance alert, the settings gear and its panel, and
   // the keyboard-shortcuts launcher. Off by default so the site presents clean;
-  // revealed by the corner tap target below. The keyboard shortcuts (U, P, K, C)
-  // keep working either way — they are how you reach these dialogs without it.
+  // revealed by the corner tap target below. The single-letter shortcuts (U, P,
+  // L, K, A, C) answer in a dev build, and in production only once this is
+  // revealed: live for every reader they were a WCAG 2.1.4 failure
+  // (lib/devShortcuts.js).
   const [devUiRevealed, setDevUiRevealed] = useState(false);
+  useEffect(() => {
+    setDevShortcutsRevealed(devUiRevealed);
+  }, [devUiRevealed]);
   // Which top-nav item is highlighted, derived from the current scroll zone.
   const [activeNavLabel, setActiveNavLabel] = useState(null);
   // The section the scrollable content has settled on. Drives the About scrim so
@@ -1396,7 +1402,7 @@ function App() {
                           e.target.tagName === 'TEXTAREA' || 
                           e.target.isContentEditable;
       
-      if (isInputField) return;
+      if (isInputField || !devShortcutsEnabled()) return;
       
       if (e.key === 'u' || e.key === 'U') {
         if (!e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {

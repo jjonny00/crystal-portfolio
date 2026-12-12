@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useScrollProgress } from '../../hooks/useScrollProgress';
 import { useUnifiedAnimationController } from '../../hooks/useUnifiedAnimationController';
 import { getSceneFacetKeyByProjectId } from '../../data/projects';
+import { devShortcutsEnabled } from '../../lib/devShortcuts';
 
 /**
  * SIMPLIFIED: Master Animation Coordinator with keyboard-controlled debug
@@ -41,7 +42,7 @@ const MasterAnimationCoordinator = ({
                           e.target.tagName === 'TEXTAREA' || 
                           e.target.isContentEditable;
       
-      if (isInputField) return;
+      if (isInputField || !devShortcutsEnabled()) return;
       
       // Toggle animation debug with 'A' key
       if (e.key === 'a' || e.key === 'A') {
