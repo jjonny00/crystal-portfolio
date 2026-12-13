@@ -56,6 +56,7 @@ import { markHeroReformStart } from '../../lib/heroReformClock'
 import { getProjectRouteMove, projectRouteProgress } from '../../lib/projectRouteClock'
 import { markScenePrep } from '../../loader/loadProgress'
 import { setProjectSectionsInFlow } from '../../navigation/projectSectionsFlow'
+import { devShortcutsEnabled } from '../../lib/devShortcuts'
 
 const PROJECT_DISPLAY_SLOT = 'ProjectDisplay'
 // One glow program for all the debris (CrystalDebris), apart from the facets',
@@ -2362,7 +2363,7 @@ const UnifiedCrystalScene = forwardRef(({
                           e.target.tagName === 'TEXTAREA' || 
                           e.target.isContentEditable;
       
-      if (isInputField) return;
+      if (isInputField || !devShortcutsEnabled()) return;
       
       if (e.key === 'c' || e.key === 'C') {
         if (!e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {

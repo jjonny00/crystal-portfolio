@@ -351,6 +351,24 @@ const FacetLabels = React.memo(function FacetLabels({
     };
   }, []);
 
+  // The labels' layer is on document.body, outside the scene's tree, so it has
+  // to be taken down when this unmounts: the canvas remounting (a renderScale
+  // change, a Restart) or the scene handed over to Simple view. Leaving the
+  // overview fades it out below instead. Deferred, because a root cannot be
+  // unmounted while React is still committing.
+  useEffect(() => () => {
+    clearTimeout(fadeTimeoutRef.current);
+    const root = rootRef.current;
+    const layer = layerRef.current;
+    rootRef.current = null;
+    layerRef.current = null;
+    if (!root && !layer) return;
+    setTimeout(() => {
+      root?.unmount();
+      layer?.remove();
+    }, 0);
+  }, []);
+
   useEffect(() => {
     if (!inActiveOverview) {
       setFadeDurationMs(LABEL_FADE_OUT_MS);

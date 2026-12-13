@@ -7,6 +7,7 @@ import { pathFor } from '../../navigation/routes';
 import { CONTACT_EMAIL } from '../../seo/site';
 import { NAV_DESCRIPTOR } from '../../data/siteCopy';
 import SquircleSurface from './SquircleSurface';
+import KeyboardNavButton from '../../keyboard/KeyboardNavButton';
 
 // Absolute, not fixed, because of iOS 26 Safari. It colours its status bar from
 // a position:fixed bar at the top edge of the page, and a transparent one (this
@@ -243,6 +244,7 @@ const Navigation = ({ activeLabel = null, onHomeClick, onWorkClick, onAboutClick
               activeInk={activeInk}
             />
           ))}
+          <KeyboardNavButton color={color} size={isDesktop ? 26 : 22} />
         </div>
       </div>
     </nav>

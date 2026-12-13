@@ -3,6 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { animated, useSpring } from '@react-spring/web';
+import { devShortcutsEnabled } from '../../lib/devShortcuts';
 
 /**
  * Component to display keyboard controls and accessibility instructions
@@ -43,7 +44,7 @@ const AccessibilityInstructions = ({ visible = true, showLauncher = true }) => {
                           e.target.tagName === 'TEXTAREA' || 
                           e.target.isContentEditable;
       
-      if (isInputField) return;
+      if (isInputField || !devShortcutsEnabled()) return;
       
       // Toggle instructions when 'K' key is pressed (safe browser shortcut)
       if (e.key === 'k' || e.key === 'K') {

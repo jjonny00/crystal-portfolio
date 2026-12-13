@@ -78,6 +78,10 @@ import { ARRIVAL_EXIT_LABEL } from './caseStudies/system/caseStudyExit';
 import { preloadFractureAssets } from './loader/preloadFractureAssets';
 import { preloadOverlayImages } from './loader/preloadOverlayImages';
 import { setProjectSectionsInFlow } from './navigation/projectSectionsFlow';
+import { devShortcutsEnabled, setDevShortcutsRevealed } from './lib/devShortcuts';
+import KeyboardHelp from './keyboard/KeyboardHelp';
+import useSceneKeyboard, { findSectionLanding } from './keyboard/useSceneKeyboard';
+import { focusWhenShown } from './keyboard/keyTargets';
 
 const projectKeys = ['empathy', 'narrative', 'craft', 'system', 'leadership', 'exploration'];
 const zoneKeys = ['intro', 'hero', 'overview', 'about'];
@@ -571,9 +575,14 @@ function App() {
   // Whether the development affordances are on screen: the Hide UI button, the
   // FPS counter and its performance alert, the settings gear and its panel, and
   // the keyboard-shortcuts launcher. Off by default so the site presents clean;
-  // revealed by the corner tap target below. The keyboard shortcuts (U, P, K, C)
-  // keep working either way — they are how you reach these dialogs without it.
+  // revealed by the corner tap target below. The single-letter shortcuts (U, P,
+  // L, K, A, C) answer in a dev build, and in production only once this is
+  // revealed: live for every reader they were a WCAG 2.1.4 failure
+  // (lib/devShortcuts.js).
   const [devUiRevealed, setDevUiRevealed] = useState(false);
+  useEffect(() => {
+    setDevShortcutsRevealed(devUiRevealed);
+  }, [devUiRevealed]);
   // Which top-nav item is highlighted, derived from the current scroll zone.
   const [activeNavLabel, setActiveNavLabel] = useState(null);
   // The section the scrollable content has settled on. Drives the About scrim so
@@ -1220,6 +1229,58 @@ function App() {
     [handleFacetMapProjectSelect, handleWorkClick]
   );
 
+  // ========================================
+  // Keyboard (src/keyboard)
+  // ========================================
+  // The keys move through the same handlers as the nav and the facet map. They
+  // need to know where the reader is: the settled section, or, while a key's
+  // move is still under way, where that key sent them, so a second press
+  // carries on from there.
+  const keyDestinationRef = useRef(null);
+  useEffect(() => {
+    if (settledSection) keyDestinationRef.current = null;
+  }, [settledSection]);
+  const keyboardStateRef = useRef(null);
+  keyboardStateRef.current = { viewMode, artWallOpen, catalogOpen, settledSection };
+  const keysLive = exitLoader || caseStudyOpen || artWallOpen;
+
+  useSceneKeyboard({
+    enabled: keysLive,
+    getState: () => {
+      const current = keyboardStateRef.current;
+      return {
+        viewMode: current.viewMode,
+        artWallOpen: current.artWallOpen,
+        blocked: current.catalogOpen,
+        location: keyDestinationRef.current ?? current.settledSection,
+      };
+    },
+    actions: {
+      goHome: handleHomeClick,
+      goWork: handleWorkClick,
+      goAbout: handleAboutClick,
+      goProject: handleFacetMapProjectSelect,
+      openCaseStudy: handleOpenCaseStudy,
+    },
+    onMove: (sectionId) => {
+      keyDestinationRef.current = sectionId;
+    },
+  });
+
+  // Out of a case study (Escape, its close button, Back), focus goes back to
+  // the project it was opened from, rather than to the top of the page. Only if
+  // focus is at rest: focusWhenShown leaves it alone if the reader moved it.
+  const previousViewModeRef = useRef(viewMode);
+  useEffect(() => {
+    const previous = previousViewModeRef.current;
+    previousViewModeRef.current = viewMode;
+    // Not when a key is taking the reader somewhere else (1-6 from a case
+    // study): that move's own focus stands.
+    if (previous === 'caseStudy' && viewMode === 'project' && activeProjectId && !keyDestinationRef.current) {
+      focusWhenShown(() => findSectionLanding(`project-${activeProjectId}`));
+    }
+  }, [viewMode, activeProjectId]);
+
   const routePath = useRouteSync({
     initialRoute,
     preSceneRoute,
@@ -1396,7 +1457,7 @@ function App() {
                           e.target.tagName === 'TEXTAREA' || 
                           e.target.isContentEditable;
       
-      if (isInputField) return;
+      if (isInputField || !devShortcutsEnabled()) return;
       
       if (e.key === 'u' || e.key === 'U') {
         if (!e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {
@@ -1843,6 +1904,9 @@ function App() {
         </TabbedControlPanel>
       )}
       
+      {/* The shortcuts list: the nav's keyboard button, or `?`. */}
+      <KeyboardHelp mode="scene" />
+
       {/* Stays mounted with its launcher hidden, rather than gated out entirely —
           that is what keeps K working as the way to conjure the shortcuts panel
           while the dev affordances are off screen. */}
