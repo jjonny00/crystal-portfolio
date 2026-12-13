@@ -1,0 +1,73 @@
+---
+title: "Getting Back on My Feet"
+slug: "getting-back-on-my-feet"
+date: "2026-12-12"
+category: "Movement"
+summary: "Getting into a power-slide was easy. Getting the mannequin to ease into a crouch walk took a little more work."
+cover: "/media/devlog/getting-back-on-my-feet/cover.webp"
+coverAlt: "A grey Unreal mannequin mid power-slide across a tiled grey floor, one hand trailing on the ground, while a second mannequin stands on a ramp in the distance beside bright green blockout shapes."
+draft: false
+---
+
+I’ve spent a surprising amount of time this week watching the last half second of a power-slide.
+
+I’ve got the first pass at movement working in *Second Sentence*. I can walk, run, sprint, crouch, power-slide, jump, double-jump, dash and air-dash.
+
+<GameplayVideo
+  src="/media/devlog/getting-back-on-my-feet/movement.mp4"
+  poster="/media/devlog/getting-back-on-my-feet/movement.webp"
+  title="Movement overview: walking, running, sprinting, crouching, power-sliding, jumping, double-jumping, dashing and air-dashing around a blockout level"
+  caption="Movement overview."
+/>
+
+*For now, I’m using animations from Unreal’s Third Person Template and Game Animation Sample Project for walking, running, crouching and sliding. Some of these may change. My priority right now is getting to a playable combat prototype as quickly as possible.*
+
+I wanted to be able to get out of the way without losing sight of whoever’s trying to kill me.
+
+That’s why I put a second mannequin in the room.
+
+I can dash sideways or backward while keeping him in view. I can do the same thing in the air, but I only get one air-dash before I have to land.
+
+<GameplayVideo
+  src="/media/devlog/getting-back-on-my-feet/dash.mp4"
+  poster="/media/devlog/getting-back-on-my-feet/dash.webp"
+  title="Dashing sideways and backward, on the ground and in the air, while keeping a second mannequin in view"
+  caption="Directional dash and air-dash."
+  loop
+/>
+
+Then there’s the power-slide.
+
+I didn’t want to dedicate another button to sliding, so I’m using the crouch button. Normally, tapping it toggles crouch. If I’m sprinting, that same tap sends me into a slide.
+
+<MediaFigure
+  src="/media/devlog/getting-back-on-my-feet/crouch-input.webp"
+  alt="Unreal Blueprint graph titled Crouch Input: Toggle Crouch or Initiate Power-Slide. The crouch input checks Is Sliding, then Is Crouched. If crouched, it uncrouches; if not, and the character is sprinting while moving on the ground, it starts a slide; otherwise it stops sprinting and crouches."
+  caption="Crouch Input: toggle crouch or initiate a power-slide. Click to enlarge."
+/>
+
+Getting into the slide was pretty straightforward. Getting back on my feet was where things got weird.
+
+In both clips, I go from a power-slide into a crouch walk. Watch the mannequin’s hips on the left. He starts to come up into the crouch walk, dips back down, then starts all over again.
+
+On the right, he makes that transition in one smooth motion.
+
+<GameplayVideo
+  src="/media/devlog/getting-back-on-my-feet/power-slide-exit.mp4"
+  poster="/media/devlog/getting-back-on-my-feet/power-slide-exit.webp"
+  title="Side-by-side comparison of a power-slide into a crouch walk: on the left, a 0.1 second blend out; on the right, a 0.5 second blend out"
+  caption="Power-slide exit. Left: 0.1 s blend out. Right: 0.5 s."
+  loop
+/>
+
+I slowed the game down and tried changing the start point and playback speed of the slide animation. What finally worked was giving the mannequin a little more time to transition out of the slide.
+
+In the Power-Slide Override on the right side of the graph below, I changed `False Blend Time` from 0.1 to 0.5 seconds.
+
+<MediaFigure
+  src="/media/devlog/getting-back-on-my-feet/anim-graph.webp"
+  alt="Unreal Animation Blueprint graph in three groups: Crouch Locomotion (idle and movement), Crouch Override, and Power-Slide Override. In the Power-Slide Override, a Blend Poses by bool node switches on Is Sliding, with True Blend Time 0.1 and False Blend Time 0.5."
+  caption="ABP_Unarmed AnimGraph. Click to enlarge."
+/>
+
+So far the other mannequin in the room has been pretty accommodating. I’m curious how much of this I’ll actually use once he starts shooting back.
