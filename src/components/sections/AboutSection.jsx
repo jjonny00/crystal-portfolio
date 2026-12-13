@@ -56,7 +56,9 @@ const AboutSection = ({
   });
 
   return (
-    <div className="about-section">
+    // Inert while hidden: the copy fades out but stays in place, and Tab or a
+    // screen reader would still find its links there.
+    <div className="about-section" inert={visible ? undefined : ''}>
       <div className="about-section__inner">
         {/* One spring for the whole block. The other sections carry theirs on
             each line, because a line that blends against the scene has to be the

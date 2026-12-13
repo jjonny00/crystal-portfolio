@@ -17,6 +17,12 @@
 //                given back (WebGLContextWatch). The app is swapped out in place.
 //   chosen       the reader asked for it: `?view=simple`, remembered in
 //                localStorage until `?view=3d`.
+//   reducedMotion  the reader's device asks for reduced motion, and they have
+//                not chosen either version. The scene is motion throughout
+//                (the intro's flight, the explosion, the camera's moves, the
+//                fragments' drift), and calming it is not done yet, so they get
+//                the site without it. The notice says why and offers the scene;
+//                taking it is remembered (`?view=3d` too).
 //
 // main.jsx reads this once at boot (resolveInitialView) and renders whichever
 // it says, then follows it (useView) for a later failure.
@@ -33,8 +39,11 @@ export const SIMPLE_REASON = {
   UNSUPPORTED: 'unsupported',
   FAILED: 'failed',
   CHOSEN: 'chosen',
+  REDUCED_MOTION: 'reducedMotion',
 };
 
+// The reader's choice: 'simple', 'scene' (asked for the 3D version, which
+// stands over reduced motion), or nothing.
 const STORAGE_KEY = 'crystalView';
 // A failure is remembered for the session: Simple view's links load real pages,
 // and each would otherwise boot the scene again, show the loader, and fail again.
@@ -66,7 +75,16 @@ export const supportsWebGL2 = () => {
 
 const readChoice = () => {
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === VIEW_SIMPLE;
+    const value = window.localStorage.getItem(STORAGE_KEY);
+    return value === VIEW_SIMPLE || value === VIEW_SCENE ? value : null;
+  } catch {
+    return null;
+  }
+};
+
+const prefersReducedMotion = () => {
+  try {
+    return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   } catch {
     return false;
   }
@@ -80,10 +98,10 @@ const readFailedThisSession = () => {
   }
 };
 
-/** Remember (true) or forget (false) the reader's choice of Simple view. */
-export const setSimpleViewChoice = (on) => {
+/** Remember the reader's choice: VIEW_SIMPLE, VIEW_SCENE, or null to forget it. */
+export const setViewChoice = (choice) => {
   try {
-    if (on) window.localStorage.setItem(STORAGE_KEY, VIEW_SIMPLE);
+    if (choice === VIEW_SIMPLE || choice === VIEW_SCENE) window.localStorage.setItem(STORAGE_KEY, choice);
     else window.localStorage.removeItem(STORAGE_KEY);
   } catch {
     // Storage blocked: the choice lasts this page only.
@@ -96,9 +114,9 @@ const takeQueryChoice = () => {
   const params = new URLSearchParams(window.location.search);
   const value = params.get(QUERY_KEY);
   if (value == null) return null;
-  if (value === VIEW_SIMPLE) setSimpleViewChoice(true);
+  if (value === VIEW_SIMPLE) setViewChoice(VIEW_SIMPLE);
   else if (value === '3d' || value === VIEW_SCENE) {
-    setSimpleViewChoice(false);
+    setViewChoice(VIEW_SCENE);
     try {
       window.sessionStorage.removeItem(FAILED_SESSION_KEY);
     } catch {
@@ -131,10 +149,12 @@ export const resolveInitialView = () => {
     view = { mode: VIEW_SIMPLE, reason: SIMPLE_REASON.UNSUPPORTED };
   } else if (readFailedThisSession()) {
     view = { mode: VIEW_SIMPLE, reason: SIMPLE_REASON.FAILED };
-  } else if (readChoice()) {
-    view = { mode: VIEW_SIMPLE, reason: SIMPLE_REASON.CHOSEN };
   } else {
-    view = { mode: VIEW_SCENE, reason: null };
+    const choice = readChoice();
+    if (choice === VIEW_SIMPLE) view = { mode: VIEW_SIMPLE, reason: SIMPLE_REASON.CHOSEN };
+    else if (choice !== VIEW_SCENE && prefersReducedMotion()) {
+      view = { mode: VIEW_SIMPLE, reason: SIMPLE_REASON.REDUCED_MOTION };
+    } else view = { mode: VIEW_SCENE, reason: null };
   }
   return view;
 };
@@ -174,9 +194,9 @@ export const subscribeView = (listener) => {
 /** `{ mode, reason }`, following a later failure. */
 export const useView = () => useSyncExternalStore(subscribeView, getView, getView);
 
-/** Back to the scene: forget the choice and load the page again. */
+/** Back to the scene, by choice (remembered, over reduced motion too): load the page again. */
 export const leaveSimpleView = () => {
-  setSimpleViewChoice(false);
+  setViewChoice(VIEW_SCENE);
   window.location.reload();
 };
 

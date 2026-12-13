@@ -252,6 +252,15 @@ export const setExplosionMoveDuration = (seconds) => {
 /** How long the camera's move that this explosion is laid over takes (seconds). */
 export const getExplosionMoveSeconds = () => (run ? run.moveSeconds : DEFAULT_MOVE_SECONDS);
 
+/**
+ * Milliseconds until the camera's hero → overview move ends: 0 outside a run
+ * and once it has. Until then that move has the camera, and a project chosen
+ * meanwhile turns its fragment but leaves the camera on the overview (the
+ * keyboard waits on this: keyboard/useSceneKeyboard.js).
+ */
+export const msUntilExplosionMoveEnds = (nowMs = performance.now()) =>
+  run ? Math.max(0, run.startMs + run.moveSeconds * 1000 - nowMs) : 0;
+
 /** The crystal exploded at `startMs` (performance.now time; it splits HOLD later). */
 export const startExplosionTime = (startMs) => {
   const paired = reportedMove && Math.abs(startMs - reportedMove.at) < PAIRING_WINDOW_MS;

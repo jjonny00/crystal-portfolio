@@ -79,6 +79,9 @@ import { preloadFractureAssets } from './loader/preloadFractureAssets';
 import { preloadOverlayImages } from './loader/preloadOverlayImages';
 import { setProjectSectionsInFlow } from './navigation/projectSectionsFlow';
 import { devShortcutsEnabled, setDevShortcutsRevealed } from './lib/devShortcuts';
+import KeyboardHelp from './keyboard/KeyboardHelp';
+import useSceneKeyboard, { findSectionLanding } from './keyboard/useSceneKeyboard';
+import { focusWhenShown } from './keyboard/keyTargets';
 
 const projectKeys = ['empathy', 'narrative', 'craft', 'system', 'leadership', 'exploration'];
 const zoneKeys = ['intro', 'hero', 'overview', 'about'];
@@ -1226,6 +1229,58 @@ function App() {
     [handleFacetMapProjectSelect, handleWorkClick]
   );
 
+  // ========================================
+  // Keyboard (src/keyboard)
+  // ========================================
+  // The keys move through the same handlers as the nav and the facet map. They
+  // need to know where the reader is: the settled section, or, while a key's
+  // move is still under way, where that key sent them, so a second press
+  // carries on from there.
+  const keyDestinationRef = useRef(null);
+  useEffect(() => {
+    if (settledSection) keyDestinationRef.current = null;
+  }, [settledSection]);
+  const keyboardStateRef = useRef(null);
+  keyboardStateRef.current = { viewMode, artWallOpen, catalogOpen, settledSection };
+  const keysLive = exitLoader || caseStudyOpen || artWallOpen;
+
+  useSceneKeyboard({
+    enabled: keysLive,
+    getState: () => {
+      const current = keyboardStateRef.current;
+      return {
+        viewMode: current.viewMode,
+        artWallOpen: current.artWallOpen,
+        blocked: current.catalogOpen,
+        location: keyDestinationRef.current ?? current.settledSection,
+      };
+    },
+    actions: {
+      goHome: handleHomeClick,
+      goWork: handleWorkClick,
+      goAbout: handleAboutClick,
+      goProject: handleFacetMapProjectSelect,
+      openCaseStudy: handleOpenCaseStudy,
+    },
+    onMove: (sectionId) => {
+      keyDestinationRef.current = sectionId;
+    },
+  });
+
+  // Out of a case study (Escape, its close button, Back), focus goes back to
+  // the project it was opened from, rather than to the top of the page. Only if
+  // focus is at rest: focusWhenShown leaves it alone if the reader moved it.
+  const previousViewModeRef = useRef(viewMode);
+  useEffect(() => {
+    const previous = previousViewModeRef.current;
+    previousViewModeRef.current = viewMode;
+    // Not when a key is taking the reader somewhere else (1-6 from a case
+    // study): that move's own focus stands.
+    if (previous === 'caseStudy' && viewMode === 'project' && activeProjectId && !keyDestinationRef.current) {
+      focusWhenShown(() => findSectionLanding(`project-${activeProjectId}`));
+    }
+  }, [viewMode, activeProjectId]);
+
   const routePath = useRouteSync({
     initialRoute,
     preSceneRoute,
@@ -1849,6 +1904,9 @@ function App() {
         </TabbedControlPanel>
       )}
       
+      {/* The shortcuts list: the nav's keyboard button, or `?`. */}
+      <KeyboardHelp mode="scene" />
+
       {/* Stays mounted with its launcher hidden, rather than gated out entirely —
           that is what keeps K working as the way to conjure the shortcuts panel
           while the dev affordances are off screen. */}

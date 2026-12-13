@@ -179,7 +179,9 @@ const HeroSection = ({
   );
 
   return (
-    <div className="hero-section">
+    // Inert while it is not the section on screen: its copy fades out but stays
+    // in place, and Tab or a screen reader would still find it there.
+    <div className="hero-section" inert={visible ? undefined : ''}>
       <div className="hero-section__content">
         <div className="hero-section__headline-block">
           {/* Block, not Headline's default inline-block: the lines are sized to

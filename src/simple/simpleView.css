@@ -38,7 +38,25 @@ html.simple-view.simple-view body {
   position: relative;
   min-height: 100vh;
   color: var(--simple-ink);
-  background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom) 100vh, var(--sky-bottom));
+}
+
+/* Its own stacking context, so the backdrop below (z-index -1) paints above the
+   body's background rather than under it. */
+div.simple-view {
+  isolation: isolate;
+}
+
+/* The crystal under the night sky, held still behind the page as it scrolls (a
+   fixed layer, since background-attachment: fixed does nothing on iOS). Its
+   crystal sits left of centre, clear of the hero's right-hand column; on a
+   phone the crop keeps its peak in view above the copy. */
+div.simple-view::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--sky-bottom) url('./assets/simple-bg.jpg') 40% 50% / cover no-repeat;
+  pointer-events: none;
 }
 
 /* Headings that take focus from a nav click only to move the reading position:
@@ -60,23 +78,26 @@ html.simple-view.simple-view body {
 
 /* ---- Hero ---- */
 
+/* The scene's hero layout (hero-section.css): the copy in the right-hand column
+   of a 1.2 : 1 split, anchored to the bottom of the first screen. The left
+   column stays empty for the backdrop's crystal. */
 .simple-hero {
-  /* The width the headline's two lines fill (as the scene's hero, sized the
-     same way: hero-section.css). */
-  --simple-hero-fill: min(100%, 640px);
-
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: clamp(2rem, 6vw, 6rem);
-  min-height: min(100svh, 960px);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-content: end;
+  column-gap: clamp(1.5rem, 4vw, 5rem);
+  min-height: 100svh;
   box-sizing: border-box;
-  padding: calc(var(--page-nav-bottom) + clamp(3rem, 8svh, 6rem)) var(--page-edge) clamp(3rem, 8svh, 5rem);
+  padding: calc(var(--page-nav-bottom) + clamp(3rem, 8svh, 6rem)) var(--page-edge) clamp(2.5rem, 14.7svh, 10.25rem);
 }
 
 .simple-hero__copy {
+  grid-column: 2;
   container-type: inline-size;
   max-width: 640px;
+  /* The copy crosses the backdrop's crystal, pale facets included: a soft shade
+     under each letter keeps it legible there without dimming the picture. */
+  text-shadow: 0 1px 14px rgba(4, 6, 22, 0.6), 0 0 3px rgba(4, 6, 22, 0.45);
 }
 
 .simple-hero__title {
@@ -131,12 +152,6 @@ html.simple-view.simple-view body {
   height: 0.9em;
 }
 
-.simple-hero__map {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-
 /* ---- Notice ---- */
 
 .simple-notice {
@@ -185,7 +200,9 @@ html.simple-view.simple-view body {
 
 .simple-work__list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  /* Three across, two rows for the six projects; two across on a tablet, one on
+     a phone (below). */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(1rem, 2.5vw, 2rem);
   margin: 0;
   padding: 0;
@@ -202,24 +219,12 @@ html.simple-view.simple-view body {
   color: var(--card-fg);
 }
 
-.simple-card__map {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem 1.5rem 0.5rem;
-}
-
-.simple-card__map svg {
-  max-width: 100%;
-  height: auto;
-}
-
 .simple-card__body {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: 0.6rem;
-  padding: 1.25rem 1.5rem 1.5rem;
+  padding: 1.75rem 1.5rem 1.5rem;
 }
 
 .simple-card__title,
@@ -285,18 +290,52 @@ html.simple-view.simple-view body {
 
 .simple-about .about-section__inner {
   min-height: 0;
+  padding-top: 0;
+}
+
+/* Its copy, portrait and metrics on a card, as the work above is, rather than
+   loose over the backdrop: the backdrop's own night blue, nearly opaque, with
+   the work cards' corners. */
+.simple-about .about-section__content {
+  box-sizing: border-box;
+  padding: clamp(1.75rem, 4vw, 3.5rem);
+  border-radius: 16px;
+  background-color: rgba(9, 11, 32, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(255, 252, 238, 0.08);
+}
+
+/* ---- Tablets ---- */
+
+/* A squarer or upright screen crops the backdrop to less of its width, which
+   brings the crystal under the hero's copy: take the crop further right so the
+   crystal stays in the left column (its peak still in view). */
+@media (min-width: 768px) and (max-aspect-ratio: 4/3) {
+  div.simple-view::before {
+    background-position: 52% 50%;
+  }
+}
+
+@media (max-width: 1099px) {
+  .simple-work__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* ---- Phones ---- */
 
 @media (max-width: 767px) {
-  .simple-hero {
+  .simple-work__list {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 2.5rem;
-    min-height: 0;
   }
 
-  .simple-hero__map {
-    justify-self: center;
+  /* One column on a phone, still at the foot of the first screen, so the
+     crystal's peak shows above the headline. */
+  .simple-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: clamp(2.5rem, 8svh, 4rem);
+  }
+
+  .simple-hero__copy {
+    grid-column: 1;
   }
 }

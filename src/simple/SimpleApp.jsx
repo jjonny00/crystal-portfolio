@@ -22,7 +22,6 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import './simpleView.css';
 import Navigation from '../components/ui/Navigation';
 import AboutSection from '../components/sections/AboutSection';
-import FacetMapGlyph from '../components/facetMap/FacetMapGlyph';
 import { FACET_MAP_ORDER } from '../components/facetMap/facetMapData';
 import Arrow from '../components/ui/Arrow';
 import ArtWallLayer from '../artWall/ArtWallLayer';
@@ -46,6 +45,9 @@ import { getProjectBySlug, parsePath, pathFor, projectPath } from '../navigation
 import { getPrerenderedScrollTop, removePrerenderedContent } from '../seo/prerenderedContent';
 import { useDocumentHead } from '../seo/useDocumentHead';
 import { SIMPLE_REASON, leaveSimpleView, retrySceneAfterFailure } from './viewMode';
+import KeyboardHelp from '../keyboard/KeyboardHelp';
+import { isHelpKey, isKeyClaimedElsewhere, projectNumberKey } from '../keyboard/keyTargets';
+import { setKeyboardHelpOpen } from '../keyboard/shortcutPrefs';
 
 const WORK_PATH = pathFor(NAVIGATION_DESTINATIONS.OVERVIEW);
 const ABOUT_PATH = pathFor(NAVIGATION_DESTINATIONS.ABOUT);
@@ -74,11 +76,14 @@ const NOTICE_COPY = {
   [SIMPLE_REASON.FAILED]:
     'The 3D scene stopped working, so you’re seeing the simple version: the same work, without the crystal.',
   [SIMPLE_REASON.CHOSEN]: 'You’re seeing the simple version of the site, without the 3D scene.',
+  [SIMPLE_REASON.REDUCED_MOTION]:
+    'Your device is set to reduce motion, and the 3D version moves a lot, so you’re seeing the simple version: the same work, without the crystal.',
 };
 
 const NOTICE_ACTION = {
   [SIMPLE_REASON.FAILED]: { label: 'Try the 3D version again', onClick: retrySceneAfterFailure },
   [SIMPLE_REASON.CHOSEN]: { label: 'Switch to the 3D version', onClick: leaveSimpleView },
+  [SIMPLE_REASON.REDUCED_MOTION]: { label: 'Switch to the 3D version', onClick: leaveSimpleView },
 };
 
 const SimpleNotice = ({ reason }) => {
@@ -113,19 +118,6 @@ const ProjectCard = ({ project }) => {
   const { bg, fg } = projectCardColors(project);
   return (
     <li className="simple-card" id={`simple-project-${id}`} style={{ '--card-bg': bg, '--card-fg': fg }}>
-      {/* The project's place among the six fragments, as the end of a case study
-          shows the next one (NextProjectSection). Not the scene's preview art:
-          those are textures cut for the fragments, turned and mirrored. */}
-      <div className="simple-card__map">
-        <FacetMapGlyph
-          currentId={id}
-          variant="ink"
-          ink="currentColor"
-          currentOutline="var(--card-bg)"
-          glow={false}
-          height={120}
-        />
-      </div>
       <div className="simple-card__body">
         <h2 className="type-headline-sm simple-card__title">
           {/* The card's one link, stretched over the whole card (simpleView.css). */}
@@ -226,6 +218,24 @@ const SimpleHome = ({ route, reason }) => {
     [reducedMotion]
   );
 
+  // 1-6: a project's card, in the map's order, as the scene's keys go to its
+  // preview. The card's link takes focus, so Enter opens it.
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (isKeyClaimedElsewhere(event)) return;
+      const number = projectNumberKey(event, projects.length);
+      if (!number) return;
+      const project = projects[number - 1];
+      const card = document.getElementById(`simple-project-${project.facetKey || project.id}`);
+      if (!card) return;
+      event.preventDefault();
+      card.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
+      card.querySelector('.simple-card__link')?.focus({ preventScroll: true });
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [projects, reducedMotion]);
+
   // About's heading is the section's own; give it a focus target.
   useEffect(() => {
     const heading = document.querySelector('#simple-about .about-section__title');
@@ -267,9 +277,6 @@ const SimpleHome = ({ route, reason }) => {
               <Arrow direction="down" className="simple-hero__cta-arrow" />
             </a>
           </div>
-          {/* The crystal's six fragments, flat: the scene's one image that needs
-              no WebGL. A picture only (aria-hidden in the glyph). */}
-          <FacetMapGlyph className="simple-hero__map" variant="color" glow={false} height={isMobile ? 160 : 320} />
         </section>
 
         <SimpleNotice reason={reason} />
@@ -346,9 +353,29 @@ const SimpleApp = ({ reason }) => {
     return () => root.classList.remove('simple-view');
   }, []);
 
-  if (route?.destination === NAVIGATION_DESTINATIONS.CASE_STUDY) return <SimpleCaseStudy route={route} />;
-  if (route?.artWall) return <SimpleArtWall />;
-  return <SimpleHome route={route} reason={reason} />;
+  // `?`: the shortcuts list, on every page. Movement is the browser's own
+  // scrolling here; the list says so (KeyboardHelp's simple mode).
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (isKeyClaimedElsewhere(event) || !isHelpKey(event)) return;
+      event.preventDefault();
+      setKeyboardHelpOpen(true);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  let page;
+  if (route?.destination === NAVIGATION_DESTINATIONS.CASE_STUDY) page = <SimpleCaseStudy route={route} />;
+  else if (route?.artWall) page = <SimpleArtWall />;
+  else page = <SimpleHome route={route} reason={reason} />;
+
+  return (
+    <>
+      {page}
+      <KeyboardHelp mode="simple" />
+    </>
+  );
 };
 
 export default SimpleApp;

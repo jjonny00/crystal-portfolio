@@ -1,0 +1,202 @@
+/* src/keyboard/keyboard.css
+ *
+ * The nav's keyboard button and the shortcuts dialog (KeyboardNavButton.jsx,
+ * KeyboardHelp.jsx), on the scene and in Simple view alike.
+ */
+
+/* A heading focused by a keyboard move marks the reading position; it doesn't
+   act, so it takes no ring (keyTargets.js's focusWhenShown). */
+[data-key-landing]:focus {
+  outline: none;
+}
+
+/* ---- The nav's button (KeyboardNavButton.jsx) ------------------------- */
+
+/* After CONTACT, in the labels' ink (the nav sets it, or a case study's palette
+   through the button's own color), at their resting and hover opacities. */
+.site-nav__keys {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #FEFFDE;
+  opacity: 0.7;
+  cursor: pointer;
+  transition: opacity 0.3s ease, color 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.site-nav__keys:hover,
+.site-nav__keys:focus-visible {
+  opacity: 1;
+}
+
+.site-nav__keys:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* Nothing but touch: no keyboard to help with. `?` still opens the list. */
+@media not (any-pointer: fine) {
+  .site-nav__keys {
+    display: none;
+  }
+}
+
+/* ---- The dialog ---------------------------------------------------------- */
+
+.kbd-help {
+  inline-size: min(600px, calc(100vw - 32px));
+  max-block-size: calc(100svh - 48px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background-color: rgb(12 10 30 / 0.97);
+  color: #fffcee;
+  box-shadow: inset 0 0 0 1px rgb(255 252 238 / 0.1), 0 24px 64px rgb(0 0 0 / 0.45);
+  overflow: auto;
+}
+
+.kbd-help::backdrop {
+  background-color: rgb(4 4 14 / 0.55);
+}
+
+.kbd-help__inner {
+  padding: clamp(1.5rem, 4vw, 2.25rem);
+}
+
+.kbd-help__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.kbd-help__title {
+  margin: 0;
+}
+
+.kbd-help__close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 0;
+  border: 1px solid rgb(255 252 238 / 0.3);
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.kbd-help__close:hover {
+  background-color: rgb(255 252 238 / 0.1);
+}
+
+.kbd-help :focus-visible {
+  outline: 2px solid #64ffda;
+  outline-offset: 2px;
+}
+
+.kbd-help__group + .kbd-help__group {
+  margin-top: 1rem;
+}
+
+.kbd-help__group-title {
+  margin: 0 0 0.5rem;
+  color: rgb(255 252 238 / 0.65);
+}
+
+.kbd-help__list {
+  margin: 0;
+}
+
+.kbd-help__row {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.35rem 1.25rem;
+  padding: 0.4rem 0;
+  border-top: 1px solid rgb(255 252 238 / 0.1);
+}
+
+.kbd-help__row dt,
+.kbd-help__row dd {
+  margin: 0;
+}
+
+.kbd-help__row dd {
+  color: rgb(255 252 238 / 0.85);
+}
+
+.kbd-help__row[data-off] {
+  opacity: 0.5;
+}
+
+.kbd-help__keys {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.kbd-help__key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.9em;
+  block-size: 1.9em;
+  padding: 0 0.5em;
+  box-sizing: border-box;
+  border: 1px solid rgb(255 252 238 / 0.35);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.kbd-help__joiner,
+.kbd-help__or {
+  font-size: 0.875rem;
+  color: rgb(255 252 238 / 0.65);
+}
+
+.kbd-help__setting {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgb(255 252 238 / 0.18);
+}
+
+.kbd-help__setting input {
+  flex: none;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  margin: 0.2rem 0 0;
+  accent-color: #64ffda;
+}
+
+.kbd-help__setting-label {
+  display: block;
+  cursor: pointer;
+}
+
+.kbd-help__setting-hint {
+  margin: 0.25rem 0 0;
+  color: rgb(255 252 238 / 0.65);
+}
+
+@media (max-width: 559.98px) {
+  .kbd-help__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

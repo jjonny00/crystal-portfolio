@@ -87,8 +87,9 @@ const appJs = collectChunkAssets(shellChunkKey('App')).js;
 const overlayJs = collectChunkAssets(shellChunkKey('CaseStudyOverlay')).js;
 
 // The app's own chunks are preloaded only where the scene can run: not without
-// WebGL 2, and not once the reader has chosen Simple view or the scene has failed
-// this session (the keys viewMode.js keeps). The WebGL 2 test is the boot's own
+// WebGL 2, not once the reader has chosen Simple view or the scene has failed
+// this session, and not for a device set to reduce motion unless its reader has
+// chosen the 3D version (the keys and the rule viewMode.js keeps). The WebGL 2 test is the boot's own
 // (supportsWebGL2), run here instead, early, and left in window.__webgl2Probe for
 // the boot to reuse, so the page still creates one probe context, not two. A
 // check for the API alone is not enough: a browser with its GPU blocklisted, or
@@ -97,7 +98,7 @@ const conditionalModulepreload = (hrefs) => {
   if (!hrefs.length) return [];
   const list = JSON.stringify(hrefs);
   return [
-    `<script>(function(){var ok=false;try{var g=document.createElement('canvas').getContext('webgl2');ok=!!g;if(g){var x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext()}}catch(e){}window.__webgl2Probe=ok;try{if(!ok||/[?&]view=simple(&|$)/.test(location.search)||localStorage.getItem('crystalView')==='simple'||sessionStorage.getItem('crystalSceneFailed')==='1')return}catch(e){}${list}.forEach(function(h){var l=document.createElement('link');l.rel='modulepreload';l.crossOrigin='';l.href=h;document.head.appendChild(l)})})()</script>`,
+    `<script>(function(){var ok=false;try{var g=document.createElement('canvas').getContext('webgl2');ok=!!g;if(g){var x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext()}}catch(e){}window.__webgl2Probe=ok;try{var q=location.search,v=localStorage.getItem('crystalView');if(!ok||/[?&]view=simple(&|$)/.test(q)||v==='simple'||sessionStorage.getItem('crystalSceneFailed')==='1'||(v!=='scene'&&!/[?&]view=(3d|scene)(&|$)/.test(q)&&window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return}catch(e){}${list}.forEach(function(h){var l=document.createElement('link');l.rel='modulepreload';l.crossOrigin='';l.href=h;document.head.appendChild(l)})})()</script>`,
   ];
 };
 
