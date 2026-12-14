@@ -9,6 +9,7 @@
 //   ↓ Page Down Space      next section, in the scroll's order: the hero, Work,
 //                          the projects (while one is up), About
 //   ↑ Page Up Shift+Space  the one before
+//   J / K                  the same, as in a case study (sectionJump.js)
 //   ← →                    previous or next project (from Work: last or first)
 //   Home / End             the hero / About
 //   1-6                    a project, in the map's order (character keys: off
@@ -16,9 +17,12 @@
 //   Enter                  the project's case study
 //   Escape                 project to Work, Work to the hero (a case study and
 //                          the art wall close on their own Escape)
+//
+// In a case study (or the devlog) the page scrolls itself: 1-6 still choose a
+// project, and J / K move between its sections (sectionJump.js).
 //   ?                      the help dialog
 //
-// See KeyboardHelp.jsx for the list as the reader sees it.
+// See AccessibilityDialog.jsx for the list as the reader sees it.
 
 import { useEffect, useRef } from 'react';
 import { FACET_MAP_ORDER } from '../components/facetMap/facetMapData';
@@ -31,7 +35,8 @@ import {
   isOnControl,
   projectNumberKey,
 } from './keyTargets';
-import { setKeyboardHelpOpen } from './shortcutPrefs';
+import { setAccessibilityDialogOpen } from './shortcutPrefs';
+import { jumpSection, sectionJumpKey } from './sectionJump';
 
 const PROJECT_PREFIX = 'project-';
 const projectSection = (projectId) => `${PROJECT_PREFIX}${projectId}`;
@@ -108,7 +113,7 @@ const useSceneKeyboard = ({ enabled, getState, actions, onMove }) => {
 
       if (isHelpKey(event)) {
         event.preventDefault();
-        setKeyboardHelpOpen(true);
+        setAccessibilityDialogOpen(true);
         return;
       }
       if (state.artWallOpen) return;
@@ -166,8 +171,15 @@ const useSceneKeyboard = ({ enabled, getState, actions, onMove }) => {
         return;
       }
 
-      // A case study scrolls itself and closes on its own Escape.
-      if (state.viewMode === 'caseStudy') return;
+      // J / K: next and previous section.
+      const jump = sectionJumpKey(event);
+
+      // A case study scrolls itself and closes on its own Escape; J and K move
+      // through its sections.
+      if (state.viewMode === 'caseStudy') {
+        if (jump && jumpSection(jump)) event.preventDefault();
+        return;
+      }
       const location = state.location;
       if (!location) return;
 
@@ -178,8 +190,10 @@ const useSceneKeyboard = ({ enabled, getState, actions, onMove }) => {
       const space = event.key === ' ' || event.key === 'Spacebar';
       if (space && isOnControl(event)) return;
 
-      const forward = (space && !event.shiftKey) || (!event.shiftKey && (event.key === 'ArrowDown' || event.key === 'PageDown'));
-      const back = (space && event.shiftKey) || (!event.shiftKey && (event.key === 'ArrowUp' || event.key === 'PageUp'));
+      const forward =
+        jump > 0 || (space && !event.shiftKey) || (!event.shiftKey && (event.key === 'ArrowDown' || event.key === 'PageDown'));
+      const back =
+        jump < 0 || (space && event.shiftKey) || (!event.shiftKey && (event.key === 'ArrowUp' || event.key === 'PageUp'));
       const page = event.key !== 'ArrowDown' && event.key !== 'ArrowUp';
 
       if (forward) {

@@ -39,7 +39,6 @@ import CrystalControls from './components/ui/CrystalControls';
 import MaterialSelector from './components/ui/MaterialSelector';
 import PostProcessingControls from './components/ui/PostProcessingControls';
 import PerformanceControls from './components/ui/PerformanceControls';
-import AccessibilityInstructions from './components/ui/AccessibilityInstructions';
 import FpsDisplay, { PerformanceAlert } from './components/ui/FpsDisplay';
 import VerticalEnergyLine from './components/ui/VerticalEnergyLine';
 import NavScrim from './components/ui/NavScrim';
@@ -79,7 +78,7 @@ import { preloadFractureAssets } from './loader/preloadFractureAssets';
 import { preloadOverlayImages } from './loader/preloadOverlayImages';
 import { setProjectSectionsInFlow } from './navigation/projectSectionsFlow';
 import { devShortcutsEnabled, setDevShortcutsRevealed } from './lib/devShortcuts';
-import KeyboardHelp from './keyboard/KeyboardHelp';
+import AccessibilityDialog from './keyboard/AccessibilityDialog';
 import useSceneKeyboard, { findSectionLanding } from './keyboard/useSceneKeyboard';
 import { focusWhenShown } from './keyboard/keyTargets';
 
@@ -1904,15 +1903,9 @@ function App() {
         </TabbedControlPanel>
       )}
       
-      {/* The shortcuts list: the nav's keyboard button, or `?`. */}
-      <KeyboardHelp mode="scene" />
-
-      {/* Stays mounted with its launcher hidden, rather than gated out entirely —
-          that is what keeps K working as the way to conjure the shortcuts panel
-          while the dev affordances are off screen. */}
-      {!hideAllUI && (
-        <AccessibilityInstructions visible={true} showLauncher={devUiRevealed} />
-      )}
+      {/* The accessibility dialog: the nav's button, or `?`. Its shortcut list
+          is for where the reader is (and names the dev keys while they answer). */}
+      <AccessibilityDialog mode={artWallOpen ? 'artWall' : caseStudyOpen ? 'caseStudy' : 'scene'} />
 
       {/* UPDATED: Enhanced Debug Panel with V2 performance system info */}
       {perfDebug && (

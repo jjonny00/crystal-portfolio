@@ -15,8 +15,9 @@
 //                app (SceneErrorBoundary, which is how a renderer that cannot get
 //                a context reports itself), or a WebGL context lost and never
 //                given back (WebGLContextWatch). The app is swapped out in place.
-//   chosen       the reader asked for it: `?view=simple`, remembered in
-//                localStorage until `?view=3d`.
+//   chosen       the reader asked for it: the accessibility dialog's Simple
+//                view switch, or `?view=simple`, remembered in localStorage
+//                until they switch back (or `?view=3d`).
 //   reducedMotion  the reader's device asks for reduced motion, and they have
 //                not chosen either version. The scene is motion throughout
 //                (the intro's flight, the explosion, the camera's moves, the
@@ -82,7 +83,7 @@ const readChoice = () => {
   }
 };
 
-const prefersReducedMotion = () => {
+export const prefersReducedMotion = () => {
   try {
     return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   } catch {
@@ -194,9 +195,23 @@ export const subscribeView = (listener) => {
 /** `{ mode, reason }`, following a later failure. */
 export const useView = () => useSyncExternalStore(subscribeView, getView, getView);
 
-/** Back to the scene, by choice (remembered, over reduced motion too): load the page again. */
+/**
+ * Back to the scene, by choice (remembered, over reduced motion too, and
+ * forgetting a failure earlier this session): load the page again.
+ */
 export const leaveSimpleView = () => {
   setViewChoice(VIEW_SCENE);
+  try {
+    window.sessionStorage.removeItem(FAILED_SESSION_KEY);
+  } catch {
+    // Nothing remembered.
+  }
+  window.location.reload();
+};
+
+/** To Simple view, by choice (the accessibility dialog): remembered, then load the page again. */
+export const chooseSimpleView = () => {
+  setViewChoice(VIEW_SIMPLE);
   window.location.reload();
 };
 

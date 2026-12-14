@@ -1,0 +1,269 @@
+/* src/keyboard/accessibility.css
+ *
+ * The nav's accessibility button and the accessibility dialog
+ * (AccessibilityNavButton.jsx, AccessibilityDialog.jsx), on the scene and in
+ * Simple view alike, and the reading position a keyboard move leaves.
+ */
+
+/* A heading focused by a keyboard move marks the reading position; it doesn't
+   act, so it takes no ring (keyTargets.js's focusWhenShown). */
+[data-key-landing]:focus {
+  outline: none;
+}
+
+/* ---- The nav's button (AccessibilityNavButton.jsx) -------------------- */
+
+/* After CONTACT, in the labels' ink (the nav sets it, or a case study's palette
+   through the button's own color), at their resting and hover opacities. */
+.site-nav__a11y {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #FEFFDE;
+  opacity: 0.7;
+  cursor: pointer;
+  transition: opacity 0.3s ease, color 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.site-nav__a11y:hover,
+.site-nav__a11y:focus-visible {
+  opacity: 1;
+}
+
+.site-nav__a11y:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* ---- The dialog ---------------------------------------------------------- */
+
+.a11y-dialog {
+  inline-size: min(600px, calc(100vw - 32px));
+  max-block-size: calc(100svh - 48px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background-color: rgb(12 10 30 / 0.97);
+  color: #fffcee;
+  box-shadow: inset 0 0 0 1px rgb(255 252 238 / 0.1), 0 24px 64px rgb(0 0 0 / 0.45);
+  overflow: auto;
+}
+
+.a11y-dialog::backdrop {
+  background-color: rgb(4 4 14 / 0.55);
+}
+
+.a11y-dialog__inner {
+  padding: clamp(1.5rem, 4vw, 2.25rem);
+}
+
+.a11y-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.a11y-dialog__title {
+  margin: 0;
+}
+
+.a11y-dialog__close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 0;
+  border: 1px solid rgb(255 252 238 / 0.3);
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.a11y-dialog__close:hover {
+  background-color: rgb(255 252 238 / 0.1);
+}
+
+.a11y-dialog :focus-visible {
+  outline: 2px solid #64ffda;
+  outline-offset: 2px;
+}
+
+.a11y-dialog__group + .a11y-dialog__group {
+  margin-top: 1rem;
+}
+
+.a11y-dialog__group-title {
+  margin: 0 0 0.5rem;
+  color: rgb(255 252 238 / 0.65);
+}
+
+.a11y-dialog__list {
+  margin: 0;
+}
+
+.a11y-dialog__row {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.35rem 1.25rem;
+  padding: 0.4rem 0;
+  border-top: 1px solid rgb(255 252 238 / 0.1);
+}
+
+.a11y-dialog__row dt,
+.a11y-dialog__row dd {
+  margin: 0;
+}
+
+.a11y-dialog__row dd {
+  color: rgb(255 252 238 / 0.85);
+}
+
+.a11y-dialog__row[data-off] {
+  opacity: 0.5;
+}
+
+.a11y-dialog__keys {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.a11y-dialog__key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.9em;
+  block-size: 1.9em;
+  padding: 0 0.5em;
+  box-sizing: border-box;
+  border: 1px solid rgb(255 252 238 / 0.35);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.a11y-dialog__joiner,
+.a11y-dialog__or {
+  font-size: 0.875rem;
+  color: rgb(255 252 238 / 0.65);
+}
+
+/* Settings: label and hint, a switch at the end of the row. */
+.a11y-dialog__settings {
+  margin-bottom: 1.5rem;
+}
+
+.a11y-dialog__setting {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid rgb(255 252 238 / 0.1);
+}
+
+.a11y-dialog__setting-label {
+  display: block;
+  cursor: pointer;
+}
+
+.a11y-dialog__setting-hint {
+  margin: 0.25rem 0 0;
+  color: rgb(255 252 238 / 0.65);
+}
+
+/* A checkbox drawn as a switch (role="switch"): a track and a thumb. */
+.a11y-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  inline-size: 44px;
+  block-size: 26px;
+  margin: 0.1rem 0 0;
+  border: 1px solid rgb(255 252 238 / 0.45);
+  border-radius: 13px;
+  background-color: rgb(255 252 238 / 0.08);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.a11y-switch::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: 50%;
+  background-color: #fffcee;
+  transition: transform 0.2s ease;
+}
+
+.a11y-switch:checked {
+  border-color: #64ffda;
+  background-color: #64ffda;
+}
+
+.a11y-switch:checked::before {
+  background-color: rgb(12 10 30);
+  transform: translateX(18px);
+}
+
+.a11y-switch:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .a11y-switch,
+  .a11y-switch::before {
+    transition: none;
+  }
+}
+
+/* Forced colours (Windows High Contrast): the track's fill is gone, so the
+   thumb carries the state in the system's own colours. */
+@media (forced-colors: active) {
+  .a11y-switch {
+    border-color: ButtonText;
+  }
+
+  .a11y-switch::before {
+    background-color: ButtonText;
+  }
+
+  .a11y-switch:checked::before {
+    background-color: Highlight;
+  }
+}
+
+.a11y-dialog__shortcuts-title {
+  margin: 0 0 0.75rem;
+}
+
+/* The developer keys: a reminder, as small as it gets. */
+.a11y-dialog__dev {
+  margin: 1rem 0 0;
+  color: rgb(255 252 238 / 0.45);
+}
+
+@media (max-width: 559.98px) {
+  .a11y-dialog__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

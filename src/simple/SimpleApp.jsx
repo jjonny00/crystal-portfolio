@@ -45,9 +45,10 @@ import { getProjectBySlug, parsePath, pathFor, projectPath } from '../navigation
 import { getPrerenderedScrollTop, removePrerenderedContent } from '../seo/prerenderedContent';
 import { useDocumentHead } from '../seo/useDocumentHead';
 import { SIMPLE_REASON, leaveSimpleView, retrySceneAfterFailure } from './viewMode';
-import KeyboardHelp from '../keyboard/KeyboardHelp';
+import AccessibilityDialog from '../keyboard/AccessibilityDialog';
 import { isHelpKey, isKeyClaimedElsewhere, projectNumberKey } from '../keyboard/keyTargets';
-import { setKeyboardHelpOpen } from '../keyboard/shortcutPrefs';
+import { setAccessibilityDialogOpen } from '../keyboard/shortcutPrefs';
+import { jumpSection, sectionJumpKey } from '../keyboard/sectionJump';
 
 const WORK_PATH = pathFor(NAVIGATION_DESTINATIONS.OVERVIEW);
 const ABOUT_PATH = pathFor(NAVIGATION_DESTINATIONS.ABOUT);
@@ -353,13 +354,19 @@ const SimpleApp = ({ reason }) => {
     return () => root.classList.remove('simple-view');
   }, []);
 
-  // `?`: the shortcuts list, on every page. Movement is the browser's own
-  // scrolling here; the list says so (KeyboardHelp's simple mode).
+  // `?`: the accessibility dialog and its shortcut list, on every page. Movement is the browser's own
+  // scrolling here, with J / K for the next and previous section
+  // (sectionJump.js); the list says so (AccessibilityDialog's simple mode).
   useEffect(() => {
     const onKeyDown = (event) => {
-      if (isKeyClaimedElsewhere(event) || !isHelpKey(event)) return;
-      event.preventDefault();
-      setKeyboardHelpOpen(true);
+      if (isKeyClaimedElsewhere(event)) return;
+      if (isHelpKey(event)) {
+        event.preventDefault();
+        setAccessibilityDialogOpen(true);
+        return;
+      }
+      const jump = sectionJumpKey(event);
+      if (jump && jumpSection(jump)) event.preventDefault();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -373,7 +380,7 @@ const SimpleApp = ({ reason }) => {
   return (
     <>
       {page}
-      <KeyboardHelp mode="simple" />
+      <AccessibilityDialog mode="simple" />
     </>
   );
 };

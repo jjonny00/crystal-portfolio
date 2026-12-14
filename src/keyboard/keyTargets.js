@@ -3,7 +3,7 @@
 // Who a key press belongs to, and where focus lands after a keyboard move.
 // Shared by the scene (useSceneKeyboard) and Simple view.
 
-import { characterKeysEnabled, isKeyboardHelpOpen } from './shortcutPrefs';
+import { characterKeysEnabled, isAccessibilityDialogOpen } from './shortcutPrefs';
 
 // Typing, and widgets with arrow keys of their own.
 const OWNS_ITS_KEYS =
@@ -17,7 +17,7 @@ const ACTIVATES = 'a[href], button, summary, label, [role="button"], [role="link
 /** A press the page's shortcuts must not take, whatever the key. */
 export const isKeyClaimedElsewhere = (event) => {
   if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return true;
-  if (isKeyboardHelpOpen()) return true;
+  if (isAccessibilityDialogOpen()) return true;
   const root = document.documentElement;
   // The case studies' lightbox has the screen (and its own arrows).
   if (root.dataset.mediaViewer === 'open') return true;
@@ -63,7 +63,7 @@ let cancelPending = null;
 /**
  * After a keyboard move, focus the destination's heading (or list) once it is
  * on screen: the scene brings copy in on the camera's beat, and hidden copy
- * cannot take focus. The heading gets tabindex -1 and no ring (keyboard.css):
+ * cannot take focus. The heading gets tabindex -1 and no ring (accessibility.css):
  * it marks the reading position, it doesn't act. Gives up if the reader moves
  * focus somewhere themselves first, or after a few seconds; a newer move
  * replaces an older one.
