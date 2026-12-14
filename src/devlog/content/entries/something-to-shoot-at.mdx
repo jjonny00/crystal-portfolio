@@ -1,0 +1,67 @@
+---
+title: "Something to Shoot At"
+slug: "something-to-shoot-at"
+date: "2026-12-13"
+category: "Combat"
+summary: "An over-the-shoulder camera, a line trace for every shot and a little shooting gallery of red boxes that flash, break and respawn."
+cover: "/media/devlog/something-to-shoot-at/cover.webp"
+coverAlt: "Over the shoulder of a grey Unreal mannequin running across a blockout level of grey tiles and bright green shapes, toward a small white target and two red boxes on a ledge."
+draft: false
+---
+
+With the first pass at movement in place, I wanted to start shooting things. The first thing I needed to do was get myself out of the way.
+
+<GameplayVideo
+  src="/media/devlog/something-to-shoot-at/camera-offset.mp4"
+  poster="/media/devlog/something-to-shoot-at/camera-offset.webp"
+  title="Side-by-side comparison of the camera: on the left, centred behind the character; on the right, raised and offset over the right shoulder"
+  caption="Camera offset."
+  loop
+/>
+
+I moved the camera up and over the right shoulder of the character and added a small crosshair to the center of the screen.
+
+For now, I’m using a line trace to determine what I’ve hit. The red lines in the video below are a handy way to visualize what’s happening each time I pull the trigger.
+
+<GameplayVideo
+  src="/media/devlog/something-to-shoot-at/line-trace.mp4"
+  poster="/media/devlog/something-to-shoot-at/line-trace.webp"
+  title="Firing at the level with debug line traces drawn as red lines from the character to whatever each shot hits"
+  caption="Line trace debugging."
+  loop
+/>
+
+Next, I needed something to shoot at.
+
+Each of these red boxes has its own health, flashes when hit and respawns a few seconds after being destroyed.
+
+<GameplayVideo
+  src="/media/devlog/something-to-shoot-at/damage.mp4"
+  poster="/media/devlog/something-to-shoot-at/damage.webp"
+  title="Shooting red box targets: each flashes white when hit, disappears when destroyed and respawns a few seconds later"
+  caption="Damage and hit feedback."
+  loop
+/>
+
+I also gave myself the ability to define a start point, end point and movement speed for each target. A few strategically placed boxes later and I had a little shooting gallery.
+
+<GameplayVideo
+  src="/media/devlog/something-to-shoot-at/shooting-gallery.mp4"
+  poster="/media/devlog/something-to-shoot-at/shooting-gallery.webp"
+  title="Red box targets sliding back and forth along their own paths and speeds around the blockout level"
+  caption="Shooting gallery."
+  loop
+/>
+
+One of the things I want to get right in *Second Sentence* is how it feels to shoot while moving. Having targets I can easily reposition and adjust the speed of gives me a way to start testing that.
+
+<GameplayVideo
+  src="/media/devlog/something-to-shoot-at/target-practice.mp4"
+  poster="/media/devlog/something-to-shoot-at/target-practice.webp"
+  title="Running, sliding and jumping around the level while shooting the moving targets"
+  caption="Target practice."
+/>
+
+There’s still very little incentive to actually move, though. I can stand in the middle of the room and pick these things off all day.
+
+I think it’s time something started shooting back.
