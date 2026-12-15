@@ -60,7 +60,7 @@ import { backgroundColorForTone, foregroundColorForTone } from './caseStudies/sy
 import { CASE_STUDY_EXIT_MS, CASE_STUDY_RETURN_EXIT_MS, caseStudyOpaqueAtMs } from './caseStudies/transitionTiming';
 import { keepCaseStudyExitChase } from './lib/projectRouteClock';
 import { useAboutCopyReady } from './hooks/useAboutCopyReady';
-import { PROJECT_ROUTES } from './config/projectRouteTiming';
+import { PROJECT_ROUTES, RETROSPECTIVE_TO_DEVLOG_HOLD_MS } from './config/projectRouteTiming';
 import { CATALOG_PROJECT } from './caseStudies/catalog/catalogProject';
 import {
   DEVLOG_PROJECT_ID,
@@ -1185,12 +1185,20 @@ function App() {
   // Puts the scene on a project the way a facet click does: jump the content
   // layer to the project's section, then hold the camera on its facet.
   const landProjectInScene = useCallback((projectId) => {
-    // The project sections are in the scroll only while a project is up.
-    setProjectSectionsInFlow(true);
-    const section = document.getElementById(`project-${projectId}`);
     const scrollContainer = document.querySelector('.scroll-container');
+    const scrollBefore = scrollContainer?.scrollTop ?? 0;
+    // The project sections are in the scroll only while a project is up.
+    const flowChanged = setProjectSectionsInFlow(true);
+    const section = document.getElementById(`project-${projectId}`);
     if (section && scrollContainer) {
       scrollContainer.scrollTo({ top: section.offsetTop, behavior: 'instant' });
+      // From About, the first project opens where About was (the sections come
+      // back in above it), so the scroll ends where it started and no scroll
+      // event comes: the content layer would stay settled on About, its copy
+      // and scrim up over the project. Tell it the page moved under it.
+      if (flowChanged && Math.abs(scrollContainer.scrollTop - scrollBefore) < 1) {
+        scrollContainer.dispatchEvent(new Event('scroll'));
+      }
     }
     fixedCanvasRef.current?.directSelectProject?.(projectId);
   }, []);
@@ -1277,10 +1285,19 @@ function App() {
   );
 
   // To the devlog's archive: the one under the page if it was opened from
-  // there, otherwise opened now, on the scene's Second Sentence (or queued for
-  // the scene to land on, before it is up), as its fragment would open it.
+  // there, otherwise opened on the scene's Second Sentence (or queued for the
+  // scene to land on, before it is up), as its fragment would open it. With the
+  // scene up, the page fades off and the camera turns on to Second Sentence
+  // before the devlog comes in (RETROSPECTIVE_TO_DEVLOG_HOLD_MS); it opens then
+  // only if the reader is still there.
+  const devlogHoldRef = useRef(null);
+  useEffect(() => () => clearTimeout(devlogHoldRef.current), []);
+  // Second Sentence's preview copy stays down while the camera passes through.
+  const [heldProjectId, setHeldProjectId] = useState(null);
   const openDevlogFromRetrospective = useCallback(() => {
     if (!DEVLOG_PROJECT_ID) return;
+    clearTimeout(devlogHoldRef.current);
+    setHeldProjectId(null);
     if (devlogUnderRetrospective()) {
       closeRetrospective();
       setCaseStudySubpath(null);
@@ -1289,12 +1306,26 @@ function App() {
     cancelPendingCaseStudyHome();
     closeArtWall();
     closeRetrospective();
-    if (sceneMountedRef.current) {
-      landProjectInScene(DEVLOG_PROJECT_ID);
-    } else {
+    if (!sceneMountedRef.current) {
       queueLanding(parsePath(pathFor(NAVIGATION_DESTINATIONS.CASE_STUDY, DEVLOG_PROJECT_ID)));
+      handleOpenCaseStudy(DEVLOG_PROJECT_ID);
+      return;
     }
-    handleOpenCaseStudy(DEVLOG_PROJECT_ID);
+    landProjectInScene(DEVLOG_PROJECT_ID);
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      handleOpenCaseStudy(DEVLOG_PROJECT_ID);
+      return;
+    }
+    setHeldProjectId(DEVLOG_PROJECT_ID);
+    devlogHoldRef.current = setTimeout(() => {
+      devlogHoldRef.current = null;
+      setHeldProjectId(null);
+      const section = document.getElementById(`project-${DEVLOG_PROJECT_ID}`);
+      const scrollContainer = document.querySelector('.scroll-container');
+      const stillThere =
+        section && scrollContainer && Math.abs(scrollContainer.scrollTop - section.offsetTop) < 2;
+      if (stillThere && viewModeRef.current !== 'caseStudy') handleOpenCaseStudy(DEVLOG_PROJECT_ID);
+    }, RETROSPECTIVE_TO_DEVLOG_HOLD_MS);
   }, [
     devlogUnderRetrospective,
     cancelPendingCaseStudyHome,
@@ -1982,6 +2013,7 @@ function App() {
         onSettledSectionChange={setSettledSection}
         onOpenArtWall={openArtWall}
         onOpenRetrospective={openRetrospectiveFromAbout}
+        heldProjectId={heldProjectId}
         aboutReady={aboutReady}
         // Its sections animate in when they become visible; behind the loader
         // that would happen unseen, so they wait for the hand-off.

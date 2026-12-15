@@ -28,7 +28,12 @@ it until it opens.
 
 Follow Development, at the end, always goes to the devlog's archive, from its
 top: the one underneath if it was opened from there, otherwise the devlog's
-case study opened on the scene's Second Sentence fragment.
+case study opened on the scene's Second Sentence fragment. That way the page
+fades off, the camera turns on to Second Sentence with its preview copy held
+down (`heldProjectId`), and the devlog opens `RETROSPECTIVE_TO_DEVLOG_HOLD_MS`
+later (`projectRouteTiming.js`) with the usual push into the fragment; at once
+under reduced motion. Its history is a project's: Back from the devlog goes to
+Second Sentence's preview.
 
 ## How it is hosted
 

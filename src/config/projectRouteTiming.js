@@ -152,6 +152,14 @@ export const PROJECT_ROUTES = Object.freeze({
   },
 });
 
+// Learning to Make Games' Follow Development, from anywhere but over the
+// devlog (About, most often): the page fades off, the scene turns from where it
+// was on to Second Sentence, and only then does the devlog open, with the push
+// into the fragment its own link gets (projectToCaseStudy). How long the scene
+// has the screen first. Opening the devlog at once hid the whole move under its
+// colour wash.
+export const RETROSPECTIVE_TO_DEVLOG_HOLD_MS = 800;
+
 /** The route between two camera states, or null if the move is not one of these. */
 export const projectRouteBetween = (fromState, toState) => {
   for (const [route, timing] of Object.entries(PROJECT_ROUTES)) {

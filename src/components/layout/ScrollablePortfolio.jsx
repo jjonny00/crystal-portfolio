@@ -28,6 +28,10 @@ const ScrollablePortfolio = ({
   // About's link into the art wall (App opens it over the scene).
   onOpenArtWall = null,
   onOpenRetrospective = null,
+  // A project whose preview copy stays down though its section is settled: the
+  // camera is passing through it on the way into its case study (App's
+  // Follow Development from Learning to Make Games).
+  heldProjectId = null,
   // The camera has come to About (App's useAboutCopyReady): About's copy waits
   // for it, as its scrim does.
   aboutReady = true,
@@ -292,7 +296,11 @@ const ScrollablePortfolio = ({
               <ProjectFocusSection
                 project={project}
                 isMobile={isMobileViewport}
-                visible={revealed && settledSectionId === sectionId}
+                visible={
+                  revealed &&
+                  settledSectionId === sectionId &&
+                  heldProjectId !== (project.facetKey || project.id)
+                }
                 viewMode={viewMode}
                 isActiveProject={activeProjectId === (project.facetKey || project.id)}
                 onOpenCaseStudy={onOpenCaseStudy}
