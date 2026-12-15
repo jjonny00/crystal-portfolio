@@ -39,7 +39,7 @@ export const forestGiantContent = {
     },
     metadata: [
       { label: 'Role', values: ['Co-Founder', 'Chief Creative Officer'] },
-      { label: 'Time', values: ['15 years across Visual Scientists and Forest Giant'] },
+      { label: 'Time', values: ['15+ years'] },
       {
         label: 'Contributions',
         values: [
