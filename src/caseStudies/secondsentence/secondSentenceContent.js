@@ -12,6 +12,13 @@ export const secondSentenceContent = {
     'Second Sentence is a movement-driven action shooter about a prisoner fighting for their freedom aboard a ship designed for planetary conquest. This devlog follows the game’s development and the systems-design decisions behind it.',
   ],
 
+  // A line under the introduction, outside the entries: the story before this
+  // one (Learning to Make Games). `link` is the linked part, after `text`.
+  story: {
+    text: 'Before Second Sentence, I spent four years teaching myself game development.',
+    link: 'Read the story',
+  },
+
   // CaseStudyMetadata's { label, values }.
   status: [
     { label: 'Status', values: ['Preproduction'] },

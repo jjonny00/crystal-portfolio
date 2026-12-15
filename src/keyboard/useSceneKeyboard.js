@@ -92,8 +92,8 @@ const scrollAbout = (direction, page) => {
 
 /**
  * @param {boolean} enabled  the scene is up for the reader (not behind the loader)
- * @param {() => {viewMode: string, artWallOpen: boolean, blocked: boolean,
- *   location: string|null}} getState  read on each press. `location` is the
+ * @param {() => {viewMode: string, artWallOpen: boolean, retrospectiveOpen: boolean,
+ *   blocked: boolean, location: string|null}} getState  read on each press. `location` is the
  *   section the reader is on or headed to ('hero', 'overview',
  *   'project-project02', 'about'); null mid-scroll.
  * @param {{goHome, goWork, goAbout, goProject, openCaseStudy}} actions
@@ -117,6 +117,15 @@ const useSceneKeyboard = ({ enabled, getState, actions, onMove }) => {
         return;
       }
       if (state.artWallOpen) return;
+
+      // Learning to Make Games reads like a case study but is no project's, so
+      // the project keys stay out of it (its way out is its own Back); J and K
+      // move through its sections.
+      if (state.retrospectiveOpen) {
+        const jump = sectionJumpKey(event);
+        if (jump && jumpSection(jump)) event.preventDefault();
+        return;
+      }
 
       const order = FACET_MAP_ORDER;
       const goTo = (sectionId) => {

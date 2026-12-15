@@ -6,7 +6,7 @@ import '../../styles/about-section.css';
 import SquircleSurface from '../ui/SquircleSurface';
 import { ctaTypeStyle } from '../ui/ctaType';
 import { inPageLinkHandler } from '../../navigation/linkClick';
-import { ART_WALL_PATH } from '../../navigation/routes';
+import { ART_WALL_PATH, RETROSPECTIVE_PATH } from '../../navigation/routes';
 import {
   ABOUT_BLUESKY,
   ABOUT_PARAGRAPHS as PARAGRAPHS,
@@ -14,6 +14,7 @@ import {
   ABOUT_STATS as STATS,
   ABOUT_TITLE,
   ART_WALL_TITLE,
+  RETROSPECTIVE_TITLE,
 } from '../../data/siteCopy';
 import portrait from '../../assets/about/portrait.webp';
 import comicTeaser from '../../assets/about/space-strip.webp';
@@ -29,7 +30,7 @@ const BlueskyMark = () => (
 );
 
 /**
- * About: the bio, the résumé and Bluesky, the portrait with the way into the art
+ * About: the bio, the résumé, Learning to Make Games and Bluesky, the portrait with the way into the art
  * wall beneath it, and three metric rows.
  *
  * Desktop is two columns over the scene: heading, bio, links and metrics on the
@@ -44,6 +45,8 @@ const AboutSection = ({
   // Opens the art wall over the scene (App). The link is a real href, so a
   // modified click opens the wall's own URL in a new tab.
   onOpenArtWall = null,
+  // Opens Learning to Make Games over the scene (App), the same way.
+  onOpenRetrospective = null,
 }) => {
   const contentSpring = useSpring({
     from: { opacity: 0, transform: 'translateY(28px)' },
@@ -76,16 +79,29 @@ const AboutSection = ({
             ))}
 
             <div className="about-section__actions">
-              <a
-                className="about-section__resume"
-                href={ABOUT_RESUME.href}
-                target="_blank"
-                rel="noopener"
-                style={ctaTypeStyle(isMobile)}
-              >
-                <SquircleSurface />
-                {ABOUT_RESUME.label}
-              </a>
+              {/* The résumé and the story of how it got here, as a pair: the
+                  second is the outlined button, and they wrap together. */}
+              <div className="about-section__buttons">
+                <a
+                  className="about-section__resume"
+                  href={ABOUT_RESUME.href}
+                  target="_blank"
+                  rel="noopener"
+                  style={ctaTypeStyle(isMobile)}
+                >
+                  <SquircleSurface />
+                  {ABOUT_RESUME.label}
+                </a>
+                <a
+                  className="about-section__resume about-section__retrospective"
+                  href={RETROSPECTIVE_PATH}
+                  onClick={onOpenRetrospective ? inPageLinkHandler(onOpenRetrospective) : undefined}
+                  style={ctaTypeStyle(isMobile)}
+                >
+                  <SquircleSurface />
+                  {RETROSPECTIVE_TITLE}
+                </a>
+              </div>
               <a
                 className="type-body-sm about-section__bluesky"
                 href={ABOUT_BLUESKY.href}

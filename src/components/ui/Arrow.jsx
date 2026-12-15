@@ -14,7 +14,8 @@ import React from 'react';
 const DOWN_PATH = 'M1.0625 10.3394L10.5601 19.8388M17.9413 10.3395L8.44279 19.838M9.50194 0V19';
 
 // Turned about the middle of a square box, so it fits pointing any way.
-const ROTATION = { down: 0, left: 90, up: 180, right: -90 };
+// 'up-right' is the ↗ of a link that leads on to another page.
+const ROTATION = { down: 0, left: 90, up: 180, right: -90, 'up-right': -135 };
 
 const Arrow = ({ direction = 'right', className, style }) => (
   <svg

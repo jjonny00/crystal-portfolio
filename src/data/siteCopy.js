@@ -42,6 +42,19 @@ export const ABOUT_STATS = [
 // link is a 404.
 export const ABOUT_RESUME = { label: 'View Résumé (PDF)', href: '/jon-shaw-resume.pdf' };
 
+// Learning to Make Games (src/caseStudies/learning-to-make-games): a personal
+// retrospective, opened from the button beside the résumé and from the
+// devlog's introduction. Its way back names where the reader came from.
+// Buttons and the way back are in title case, as every button on the site is.
+export const RETROSPECTIVE_TITLE = 'Learning to Make Games';
+// Its hero's subtitle, which is also its description for search and sharing.
+export const RETROSPECTIVE_SUBTITLE =
+  'Four years of rediscovering what made me fall in love with interactive design.';
+export const RETROSPECTIVE_BACK_LABELS = Object.freeze({
+  about: 'Back to About',
+  devlog: 'Back to Devlog',
+});
+
 export const ABOUT_BLUESKY = {
   label: 'Bluesky',
   href: 'https://bsky.app/profile/jjonshaw.bsky.social',

@@ -2,24 +2,33 @@
 //
 // Shared text primitives. Content files stay plain data: a body is a string, an
 // array of strings, or arbitrary React nodes when a paragraph needs something
-// the data shape cannot express. `**bold**` is the only inline markup — enough
-// for the emphasis the designs use, without pulling in a markdown dependency.
+// the data shape cannot express. `**bold**` and `*italic*` (titles of games,
+// a stressed word) are the only inline markup — enough for the emphasis the
+// copy uses, without pulling in a markdown dependency.
 
 import React, { Fragment, isValidElement } from 'react';
 
-const BOLD_PATTERN = /\*\*([^*]+)\*\*/g;
+// Bold first, so its double asterisks are never read as two italics. An italic
+// opens on a non-space, so a lone asterisk in prose stays an asterisk.
+const INLINE_PATTERN = /\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*/g;
 
 const renderInline = (text, keyPrefix) => {
   const nodes = [];
   let lastIndex = 0;
   let match;
 
-  BOLD_PATTERN.lastIndex = 0;
-  while ((match = BOLD_PATTERN.exec(text)) !== null) {
+  INLINE_PATTERN.lastIndex = 0;
+  while ((match = INLINE_PATTERN.exec(text)) !== null) {
     if (match.index > lastIndex) {
       nodes.push(text.slice(lastIndex, match.index));
     }
-    nodes.push(<strong key={`${keyPrefix}-b${match.index}`}>{match[1]}</strong>);
+    nodes.push(
+      match[1] !== undefined ? (
+        <strong key={`${keyPrefix}-b${match.index}`}>{match[1]}</strong>
+      ) : (
+        <em key={`${keyPrefix}-i${match.index}`}>{match[2]}</em>
+      )
+    );
     lastIndex = match.index + match[0].length;
   }
 
@@ -30,7 +39,7 @@ const renderInline = (text, keyPrefix) => {
   return nodes.length ? nodes : text;
 };
 
-/** Renders a single string with inline `**bold**` support. */
+/** Renders a single string with inline `**bold**` and `*italic*` support. */
 export const CaseStudyInline = ({ text, keyPrefix = 'inline' }) => {
   if (typeof text !== 'string') return <Fragment>{text}</Fragment>;
   return <Fragment>{renderInline(text, keyPrefix)}</Fragment>;

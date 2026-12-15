@@ -124,6 +124,11 @@ const CaseStudyOverlay = ({
    * through CaseStudyNavContext; `navigation.onNavigateSubpath` moves it.
    */
   subpath = null,
+  /**
+   * Another layer is open over this one (Learning to Make Games over the
+   * devlog): it stays mounted, where the reader left it, but inert.
+   */
+  covered = false,
 }) => {
   const scrollRef = useRef(null);
   const slug = project?.caseStudySlug || null;
@@ -290,6 +295,7 @@ const CaseStudyOverlay = ({
       data-phase={phase}
       data-entry={entryMode}
       data-instant={instant ? '' : undefined}
+      inert={covered ? '' : undefined}
       style={{
         position: 'fixed',
         inset: 0,

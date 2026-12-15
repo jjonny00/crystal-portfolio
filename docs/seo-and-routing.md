@@ -14,6 +14,7 @@ previews, and deep links that land in place.
 | `/work/secondsentence/feed.xml` | the devlog's RSS feed (a static file) | n/a |
 | `/about` | About, after the loader, no intro | canonical → `/` |
 | `/about/comics` | the art wall (Comics & Other Bad Ideas), readable immediately; the scene loads behind it onto About, as the case-study fast path does | yes |
+| `/about/learning-to-make-games` | Learning to Make Games, readable immediately, the same way (see `docs/learning-to-make-games.md`) | yes |
 | `/work` | overview, after the loader, no intro | canonical → `/` |
 | anything else | `404.html` (static, no app), served with a 404 status by Netlify | no |
 
@@ -114,7 +115,9 @@ never runs on a deep link.)
   section (`requestNavigationIntent` for zones, the facet path for projects).
 
 Each entry carries `{ caseStudy: projectId | null }`, because a case study and
-its project share a URL. `useDocumentHead` keeps title, description, canonical
+its project share a URL. Learning to Make Games' entry also carries
+`retrospective` (where it was opened from), and the devlog under it when it
+was opened from there (`docs/learning-to-make-games.md`). `useDocumentHead` keeps title, description, canonical
 and JSON-LD in step with the current path.
 
 ## Links

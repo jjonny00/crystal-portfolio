@@ -185,6 +185,35 @@
   color: color-mix(in srgb, var(--cs-fg) 84%, transparent);
 }
 
+/* A section heading with its chapter around it (SectionHeading): a small
+   caps label over the title, a quieter line under it. The group takes the
+   heading's place in the section's grid; the h2 inside keeps .cs-heading.
+   Both lines in the metadata label's muted ink, which holds on every case
+   study colour. */
+.cs-eyebrow,
+.cs-subheading {
+  color: color-mix(in srgb, var(--cs-fg) 78%, transparent);
+}
+
+.cs-eyebrow {
+  margin-bottom: clamp(10px, 1.1vw, 18px);
+}
+
+.cs-subheading {
+  margin-top: clamp(10px, 1.1vw, 18px);
+}
+
+/* A chapter carried across two sections (CaseStudySection's `continues`):
+   the same tone, so the seam is invisible, and one block's space between them
+   rather than two sections' padding. */
+.cs-section[data-continues] {
+  padding-block-start: 0;
+}
+
+.cs-section:has(+ .cs-section[data-continues]) {
+  padding-block-end: clamp(20px, 2.6vw, 44px);
+}
+
 /* --------------------------------------------------------------------------
    Media
    -------------------------------------------------------------------------- */
@@ -626,6 +655,15 @@
   width: auto;
   height: var(--cs-rail-height, clamp(320px, 34vw, 680px));
   aspect-ratio: var(--cs-frame-ratio, 3 / 4);
+}
+
+/* A loop (LoopVideo) fills its frame absolutely, so it has no size to give the
+   frame; the frame takes the rail's height and the item's declared ratio
+   instead, as a placeholder does. Swapping a placeholder for a loop is then a
+   content change. */
+.cs-rail__item .cs-media__frame:has(> .cs-loop) {
+  height: var(--cs-rail-height, clamp(320px, 34vw, 680px));
+  aspect-ratio: var(--cs-frame-ratio, 16 / 9);
 }
 
 /* An item's own caption (a step label) wraps to the picture's width rather
@@ -1099,6 +1137,62 @@
   opacity: 0.75;
 }
 
+/* A case study's own call to action (CaseStudyCta): the same button, filled
+   with the section's ink, the label in its ground. Inline in the copy it sits
+   in, a paragraph's space below the text before it. (a.cs-cta: in body copy,
+   it has to outrank .cs-body a.) */
+a.cs-cta {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  box-sizing: border-box;
+  min-block-size: var(--button-height, 49px);
+  padding: 0 var(--button-padding-inline, 24px) 0.09em;
+  border-radius: var(--button-radius, 10px);
+  --squircle-radius: var(--button-radius, 10px);
+  --squircle-fill: var(--cs-fg);
+  color: var(--cs-bg);
+  font-family: var(--cs-font-sans);
+  font-stretch: 87.5%;
+  --wdth: 87.5;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 200ms ease;
+}
+
+.cs-cta:hover {
+  opacity: 0.82;
+}
+
+.cs-body > * + .cs-cta {
+  margin-top: var(--cs-paragraph-gap);
+}
+
+/* The site's arrow, about the capitals' height, nudged on along its own
+   direction on hover. */
+.cs-cta__arrow {
+  flex: none;
+  inline-size: 0.62em;
+  block-size: 0.62em;
+  margin-block-start: 0.09em;
+  transition: transform 200ms ease;
+}
+
+.cs-cta[data-arrow='right']:hover .cs-cta__arrow {
+  transform: translateX(0.12em);
+}
+
+.cs-cta[data-arrow='up-right']:hover .cs-cta__arrow {
+  transform: translate(0.08em, -0.08em);
+}
+
 /* The button's small bottom padding lifts its content box to centre the
    label's capitals; a top margin of the same amount puts the cross back on the
    button's own centre (a flex item's margins move it by half). */
@@ -1475,6 +1569,11 @@
     display: none;
   }
 
+  /* The CTA's phone step (ctaType.js), as the back button's. */
+  .cs-cta {
+    font-size: 21px;
+  }
+
   /* Hero: project name, case study title, media, then intro copy. */
   .cs-hero__inner {
     grid-template-columns: minmax(0, 1fr);
@@ -1537,7 +1636,8 @@
   }
 
   .cs-rail__item .cs-media__img,
-  .cs-rail__item .cs-placeholder {
+  .cs-rail__item .cs-placeholder,
+  .cs-rail__item .cs-media__frame:has(> .cs-loop) {
     height: var(--cs-rail-height-mobile, clamp(300px, 96vw, 520px));
   }
 

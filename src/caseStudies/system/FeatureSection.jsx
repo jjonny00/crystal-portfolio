@@ -14,10 +14,15 @@
 import React, { useId } from 'react';
 import CaseStudySection from './CaseStudySection';
 import CaseStudyBody from './CaseStudyText';
+import SectionHeading from './SectionHeading';
 import CaseStudyMedia, { renderMedia } from './CaseStudyMedia';
 
 const FeatureSection = ({
   title,
+  /** A small label over the title (a chapter: "Year 03"). See SectionHeading. */
+  eyebrow = null,
+  /** A quieter line under the title. See SectionHeading. */
+  subheading = null,
   intro = null,
   media = null,
   caption = null,
@@ -31,6 +36,8 @@ const FeatureSection = ({
    * agrees and the space either side of the stage is equal.
    */
   align = 'center',
+  /** Carries on the section before it. See CaseStudySection. */
+  continues = false,
   id = null,
   children = null,
 }) => {
@@ -40,17 +47,20 @@ const FeatureSection = ({
     <CaseStudySection
       tone={tone}
       background={background}
+      continues={continues}
       id={id}
       className="cs-feature"
       innerClassName="cs-feature__inner"
-      aria-labelledby={headingId}
+      aria-labelledby={title ? headingId : null}
       data-align={align === 'start' ? 'start' : undefined}
     >
-      {title && (
-        <h2 className="type-headline-sm cs-heading cs-feature__heading" id={headingId}>
-          {title}
-        </h2>
-      )}
+      <SectionHeading
+        id={headingId}
+        title={title}
+        eyebrow={eyebrow}
+        subheading={subheading}
+        className="cs-feature__heading"
+      />
 
       {intro && <CaseStudyBody content={intro} className="cs-feature__intro" />}
 

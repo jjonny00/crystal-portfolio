@@ -13,6 +13,8 @@ export { default as FeatureSection } from './FeatureSection';
 export { default as ConclusionSection } from './ConclusionSection';
 
 export { default as CaseStudySection } from './CaseStudySection';
+export { default as SectionHeading } from './SectionHeading';
+export { default as CaseStudyCta } from './CaseStudyCta';
 export { default as CaseStudyMedia, renderMedia } from './CaseStudyMedia';
 export { default as MediaGallery, GALLERY_LAYOUTS } from './MediaGallery';
 export { default as FeaturedGallery } from './FeaturedGallery';

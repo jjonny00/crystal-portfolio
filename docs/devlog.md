@@ -130,7 +130,9 @@ src/devlog/
     shelved/*.mdx         drafts kept out of every build and the dev server
 src/caseStudies/secondsentence/
   SecondSentenceCaseStudy.jsx   archive or entry, by the overlay's subpath
-  secondSentenceContent.js      the archive's intro, status and About the Game
+  secondSentenceContent.js      the archive's intro, status and About the Game,
+                                and the line under the intro to Learning to
+                                Make Games (`story`; docs/learning-to-make-games.md)
 scripts/devlog/
   entries.mjs             discovery and validation (build time, Node)
   vitePlugin.mjs          `virtual:devlog`, and media measuring for MDX bodies

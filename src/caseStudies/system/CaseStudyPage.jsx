@@ -11,25 +11,28 @@ import { buildCaseStudyThemeStyle } from './caseStudyTheme';
 import { CaseStudyExitContext } from './caseStudyExit';
 import SquircleSurface from '../../components/ui/SquircleSurface';
 import NextProjectSection from './NextProjectSection';
+import Arrow from '../../components/ui/Arrow';
 import './caseStudy.css';
 
 const MAIN_ID = 'case-study-main';
 
 // Escape belongs to the enlarged media while it is open — the lightbox closes
-// itself and the reader stays in the case study.
-const EscapeToClose = ({ onClose }) => {
+// itself and the reader stays in the case study. A page with another layer
+// over it (Learning to Make Games, opened from the devlog) is inert, and the
+// layer on top takes the key.
+const EscapeToClose = ({ onClose, rootRef }) => {
   const { isOpen: viewerIsOpen } = useMediaViewer();
 
   useEffect(() => {
     if (!onClose || viewerIsOpen) return undefined;
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape' && !event.defaultPrevented) {
-        onClose();
-      }
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (rootRef?.current?.closest('[inert]')) return;
+      onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose, viewerIsOpen]);
+  }, [onClose, viewerIsOpen, rootRef]);
 
   return null;
 };
@@ -49,6 +52,15 @@ const CaseStudyPage = ({
   backLabel = 'Close',
   /** Its accessible name, which a phone's cross alone has to carry. */
   backName = 'Close case study',
+  /**
+   * The way out's mark: 'close' (the cross; on a phone, the cross alone in a
+   * disc) or 'back' (the site's arrow, pointing left, with its label at every
+   * size), for a page that returns the reader to where they came from rather
+   * than closing over a project (Learning to Make Games: Back to About).
+   */
+  backIcon = 'close',
+  /** The main element's id, which the skip link targets. Unique per page on screen. */
+  mainId = MAIN_ID,
   children,
 }) => {
   const rootRef = useRef(null);
@@ -57,6 +69,8 @@ const CaseStudyPage = ({
   const exitOverride = useContext(CaseStudyExitContext);
   const exitLabel = exitOverride?.label ?? backLabel;
   const onExit = exitOverride?.onExit ?? onClose;
+  // A host's exit keeps its words alone; otherwise the page's own mark.
+  const exitMark = exitOverride ? null : backIcon === 'back' ? 'back' : 'close';
 
   // Move focus into the case study when it opens so keyboard and screen-reader
   // users start at the top of the new content rather than wherever they were.
@@ -66,14 +80,14 @@ const CaseStudyPage = ({
 
   return (
     <div ref={rootRef} className="cs-root" style={buildCaseStudyThemeStyle(colors)} tabIndex={-1}>
-      <a className="cs-skip-link" href={`#${MAIN_ID}`}>
+      <a className="cs-skip-link" href={`#${mainId}`}>
         Skip to case study content
       </a>
 
       <MediaViewerProvider>
-        <EscapeToClose onClose={onExit} />
+        <EscapeToClose onClose={onExit} rootRef={rootRef} />
 
-        <main id={MAIN_ID} aria-label={label}>
+        <main id={mainId} aria-label={label}>
           {children}
           <NextProjectSection />
         </main>
@@ -81,15 +95,19 @@ const CaseStudyPage = ({
         {onExit && (
           <button
             type="button"
-            className={exitOverride ? 'cs-back' : 'cs-back cs-back--close'}
-            aria-label={exitOverride ? undefined : backName}
+            className={exitMark ? `cs-back cs-back--${exitMark}` : 'cs-back'}
+            // The cross alone on a phone needs its name on the button; a
+            // labelled exit is named by its label.
+            aria-label={exitMark === 'close' ? backName : undefined}
             onClick={onExit}
           >
             <SquircleSurface />
             {/* The cross says "close", as the project index's does. A
                 host-supplied exit leads somewhere new (caseStudyExit.js), so
-                it keeps its words and goes without. */}
-            {!exitOverride && (
+                it keeps its words and goes without. A way back to where the
+                reader came from points there. */}
+            {exitMark === 'back' && <Arrow direction="left" className="cs-back__icon cs-back__arrow" />}
+            {exitMark === 'close' && (
               <svg className="cs-back__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
                 <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
               </svg>

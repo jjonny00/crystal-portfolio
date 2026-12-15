@@ -18,6 +18,13 @@
 //   /about/comics     the art wall ("Comics & Other Bad Ideas"), a layer over
 //                     About: the scene lands on About underneath it, the way
 //                     /about does, and the route carries `artWall: true`.
+//   /about/learning-to-make-games
+//                     Learning to Make Games, a personal retrospective told in
+//                     the case studies' components. A layer over About (or over
+//                     the devlog, when opened from there); on arrival the scene
+//                     lands on About underneath, and the route carries
+//                     `retrospective: true`. Not a project: no fragment, no slot
+//                     in the work's order.
 //
 // A project's `legacySlugs` (an earlier project in its slot) resolve to it, with
 // its own path as the canonical one; netlify.toml redirects them on the host.
@@ -40,6 +47,9 @@ const WORK_PREFIX = '/work';
 
 /** The art wall's URL (src/artWall). */
 export const ART_WALL_PATH = '/about/comics';
+
+/** Learning to Make Games' URL (src/caseStudies/learning-to-make-games). */
+export const RETROSPECTIVE_PATH = '/about/learning-to-make-games';
 
 const projectBySlug = new Map(projects.map((project) => [project.slug, project]));
 const projectByLegacySlug = new Map(
@@ -88,6 +98,9 @@ export const parsePath = (pathname) => {
   if (path === '/about') return { destination: NAVIGATION_DESTINATIONS.ABOUT, path };
   if (path === ART_WALL_PATH) {
     return { destination: NAVIGATION_DESTINATIONS.ABOUT, artWall: true, path };
+  }
+  if (path === RETROSPECTIVE_PATH) {
+    return { destination: NAVIGATION_DESTINATIONS.ABOUT, retrospective: true, path };
   }
 
   if (path.startsWith(`${WORK_PREFIX}/`)) {
@@ -164,6 +177,7 @@ export const getPrerenderRoutes = () => [
   { ...parsePath('/work'), file: 'work.html', indexable: false },
   { ...parsePath('/about'), file: 'about.html', indexable: false },
   { ...parsePath(ART_WALL_PATH), file: 'about/comics.html', indexable: true },
+  { ...parsePath(RETROSPECTIVE_PATH), file: 'about/learning-to-make-games.html', indexable: true },
   ...projects.map((project) => ({
     ...parsePath(`${WORK_PREFIX}/${project.slug}`),
     file: `work/${project.slug}.html`,

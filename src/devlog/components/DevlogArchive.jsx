@@ -4,6 +4,7 @@
 //
 //   Intro         the project, its descriptor, a short introduction and its
 //                 current status. On the scene, like every case study's hero.
+//                 Under the introduction, a line to Learning to Make Games.
 //   Latest Entry  the newest published entry, largest.
 //   Earlier       every other entry, newest first, a grid that grows with
 //                 Load More rather than all at once.
@@ -12,17 +13,42 @@
 // Before the first entry is published the latest slot says so, and the page is
 // the intro and About.
 
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useContext, useEffect, useId, useRef, useState } from 'react';
 import CaseStudySection from '../../caseStudies/system/CaseStudySection';
 import CaseStudyBody from '../../caseStudies/system/CaseStudyText';
 import CaseStudyMetadata from '../../caseStudies/system/CaseStudyMetadata';
+import { CaseStudyNavContext } from '../../caseStudies/system/caseStudyNav';
+import Arrow from '../../components/ui/Arrow';
+import { inPageLinkHandler } from '../../navigation/linkClick';
+import { RETROSPECTIVE_PATH } from '../../navigation/routes';
 import { devlogEntries } from '../entries';
 import EntryCard from './EntryCard';
 
 // Earlier entries shown at first, and added by each Load More.
 export const ARCHIVE_PAGE_SIZE = 6;
 
-const Intro = ({ project, intro, status, headingRef }) => (
+// The story before this one: a quiet line, not an entry. Opened over the devlog
+// by the host when it can (the scene), otherwise a plain link to its page.
+const Story = ({ story }) => {
+  const nav = useContext(CaseStudyNavContext);
+  if (!story) return null;
+  const open = nav?.onOpenRetrospective;
+  return (
+    <p className="type-body-sm dl-enter dl-intro__story">
+      {story.text}{' '}
+      <a
+        className="dl-story__link"
+        href={RETROSPECTIVE_PATH}
+        onClick={open ? inPageLinkHandler(open) : undefined}
+      >
+        {story.link}
+        <Arrow direction="up-right" className="dl-story__arrow" />
+      </a>
+    </p>
+  );
+};
+
+const Intro = ({ project, intro, story, status, headingRef }) => (
   <CaseStudySection
     tone="a"
     background="none"
@@ -40,6 +66,7 @@ const Intro = ({ project, intro, status, headingRef }) => (
     </h1>
     <p className="type-subhead-sm dl-enter dl-intro__descriptor">{project.subtitle}</p>
     <CaseStudyBody className="dl-enter dl-intro__body" content={intro} />
+    <Story story={story} />
     <CaseStudyMetadata className="dl-enter dl-intro__status" metadata={status} title="Status" />
   </CaseStudySection>
 );
@@ -135,7 +162,13 @@ const DevlogArchive = ({ project, content, headingRef = null }) => {
   const [latest, ...earlier] = devlogEntries;
   return (
     <>
-      <Intro project={project} intro={content.intro} status={content.status} headingRef={headingRef} />
+      <Intro
+        project={project}
+        intro={content.intro}
+        story={content.story}
+        status={content.status}
+        headingRef={headingRef}
+      />
       <Latest entry={latest || null} emptyMessage={content.emptyMessage} />
       <Earlier entries={earlier} />
       <AboutTheGame about={content.about} />
