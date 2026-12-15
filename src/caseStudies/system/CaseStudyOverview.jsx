@@ -11,14 +11,21 @@
 import React, { useId } from 'react';
 import CaseStudySection from './CaseStudySection';
 import CaseStudyBody from './CaseStudyText';
+import SectionHeading from './SectionHeading';
 import { renderMedia } from './CaseStudyMedia';
 
 const CaseStudyOverview = ({
   title,
+  /** A small label over the title. See SectionHeading. */
+  eyebrow = null,
+  /** A quieter line under the title. See SectionHeading. */
+  subheading = null,
   body = null,
   media = null,
   aside = null,
   tone = 'b',
+  /** Carries on the section before it. See CaseStudySection. */
+  continues = false,
   id = null,
   children = null,
 }) => {
@@ -27,16 +34,19 @@ const CaseStudyOverview = ({
   return (
     <CaseStudySection
       tone={tone}
+      continues={continues}
       id={id}
       className={aside ? 'cs-overview cs-overview--aside' : 'cs-overview'}
       innerClassName="cs-overview__inner"
-      aria-labelledby={headingId}
+      aria-labelledby={title ? headingId : null}
     >
-      {title && (
-        <h2 className="type-headline-sm cs-heading cs-overview__heading" id={headingId}>
-          {title}
-        </h2>
-      )}
+      <SectionHeading
+        id={headingId}
+        title={title}
+        eyebrow={eyebrow}
+        subheading={subheading}
+        className="cs-overview__heading"
+      />
 
       <div className="cs-overview__content">
         <CaseStudyBody content={body} />

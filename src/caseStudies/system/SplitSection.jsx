@@ -10,12 +10,17 @@
 import React, { useId } from 'react';
 import CaseStudySection from './CaseStudySection';
 import CaseStudyBody from './CaseStudyText';
+import SectionHeading from './SectionHeading';
 import { renderMedia } from './CaseStudyMedia';
 
 export const SPLIT_DIRECTIONS = ['text-left', 'text-right'];
 
 const SplitSection = ({
   title,
+  /** A small label over the title (a chapter: "Year 02"). See SectionHeading. */
+  eyebrow = null,
+  /** A quieter line under the title. See SectionHeading. */
+  subheading = null,
   direction = 'text-left',
   media = null,
   tone = 'b',
@@ -24,6 +29,8 @@ const SplitSection = ({
   body = null,
   /** Closing line under the text column, as SequenceSection and FeatureSection have. */
   takeaway = null,
+  /** Carries on the section before it. See CaseStudySection. */
+  continues = false,
   id = null,
   children = null,
 }) => {
@@ -34,17 +41,20 @@ const SplitSection = ({
     <CaseStudySection
       tone={tone}
       background={background}
+      continues={continues}
       id={id}
       className="cs-split"
       innerClassName="cs-split__inner"
-      aria-labelledby={headingId}
+      aria-labelledby={title ? headingId : null}
       data-direction={usableDirection}
     >
-      {title && (
-        <h2 className="type-headline-sm cs-heading cs-split__heading" id={headingId}>
-          {title}
-        </h2>
-      )}
+      <SectionHeading
+        id={headingId}
+        title={title}
+        eyebrow={eyebrow}
+        subheading={subheading}
+        className="cs-split__heading"
+      />
 
       <div className="cs-split__body">
         <CaseStudyBody content={body} />

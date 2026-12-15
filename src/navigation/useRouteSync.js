@@ -17,6 +17,15 @@
 //   The art wall                 the same as a case study, one page deep: opening
 //                                it pushes /about/comics, closing it from the page
 //                                steps back off that entry, and Back closes it.
+//   Learning to Make Games       the same again, over whatever it was opened
+//                                from: About, or the devlog's case study, which
+//                                stays open underneath it. Its entry records
+//                                that case study (so Back and Forward know it is
+//                                still there) and the origin, About or devlog,
+//                                which names the way back and survives a reload.
+//                                Closing it from the page steps back off its one
+//                                entry; leaving both at once (the nav) steps
+//                                back off the case study's entries too.
 //
 // Each case-study entry records its `depth`: how many entries this visit to the
 // case study has pushed, up to and including it. The entry a reader arrived on
@@ -27,7 +36,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { NAVIGATION_DESTINATIONS } from './navigationIntent';
-import { ART_WALL_PATH, parsePath, pathFor } from './routes';
+import { ART_WALL_PATH, RETROSPECTIVE_PATH, parsePath, pathFor } from './routes';
 
 /** The URL for a settled scroll section id ('hero', 'project-project02', ...). */
 export const settledSectionToPath = (sectionId) => {
@@ -56,16 +65,20 @@ export const routeToSectionId = (route) => {
   }
 };
 
-const historyState = (caseStudyProjectId, depth = 0, artWall = false) => ({
+// `retrospective`: Learning to Make Games' origin ('about' | 'devlog') on its
+// own entries, null everywhere else. `caseStudy` beside it is the case study
+// open underneath it (the devlog), if any.
+const historyState = (caseStudyProjectId, depth = 0, artWall = false, retrospective = null) => ({
   crystalRoute: true,
   caseStudy: caseStudyProjectId || null,
   artWall: Boolean(artWall),
-  depth: caseStudyProjectId || artWall ? depth : 0,
+  retrospective: retrospective || null,
+  depth: caseStudyProjectId || artWall || retrospective ? depth : 0,
 });
 
 /** How many entries back the layer's open began. Entries written before depth was recorded count as one. */
 const entryDepth = (state) => {
-  if (!state?.caseStudy && !state?.artWall) return 0;
+  if (!state?.caseStudy && !state?.artWall && !state?.retrospective) return 0;
   return Number.isInteger(state.depth) ? state.depth : 1;
 };
 
@@ -90,6 +103,12 @@ export const useRouteSync = ({
   artWallOpen = false,
   onOpenArtWall,
   onCloseArtWall,
+  // Learning to Make Games: open, where it was opened from, and how to open
+  // (with that origin) or close it from a popped entry.
+  retrospectiveOpen = false,
+  retrospectiveOrigin = 'about',
+  onOpenRetrospective,
+  onCloseRetrospective,
   onNavigate,
 }) => {
   const [routePath, setRoutePath] = useState(initialRoute.path);
@@ -108,6 +127,10 @@ export const useRouteSync = ({
   const artWallOpenRef = useRef(artWallOpen);
   artWallOpenRef.current = artWallOpen;
   const artWallFromHistoryRef = useRef(false);
+  const lastRetrospectiveOpenRef = useRef(retrospectiveOpen);
+  const retrospectiveOpenRef = useRef(retrospectiveOpen);
+  retrospectiveOpenRef.current = retrospectiveOpen;
+  const retrospectiveFromHistoryRef = useRef(false);
 
   const callbacksRef = useRef({
     onOpenCaseStudy,
@@ -115,6 +138,8 @@ export const useRouteSync = ({
     onCaseStudySubpathChange,
     onOpenArtWall,
     onCloseArtWall,
+    onOpenRetrospective,
+    onCloseRetrospective,
     onNavigate,
   });
   callbacksRef.current = {
@@ -123,6 +148,8 @@ export const useRouteSync = ({
     onCaseStudySubpathChange,
     onOpenArtWall,
     onCloseArtWall,
+    onOpenRetrospective,
+    onCloseRetrospective,
     onNavigate,
   };
 
@@ -133,7 +160,12 @@ export const useRouteSync = ({
     // Tag the entry the reader arrived on, so returning to it with Forward/Back
     // knows whether it was a case study.
     window.history.replaceState(
-      historyState(caseStudyOpen ? activeProjectId : null, 0, artWallOpen),
+      historyState(
+        caseStudyOpen ? activeProjectId : null,
+        0,
+        artWallOpen,
+        retrospectiveOpen ? retrospectiveOrigin : null
+      ),
       '',
       window.location.pathname
     );
@@ -145,18 +177,66 @@ export const useRouteSync = ({
   // they have since asked to go; after, the settled section says. Mid-scroll
   // (null) holds the last URL.
   const subpath = caseStudyOpen ? caseStudySubpath || null : null;
-  const derivedPath = artWallOpen
-    ? ART_WALL_PATH
-    : caseStudyOpen && activeProjectId
-      ? pathFor(NAVIGATION_DESTINATIONS.CASE_STUDY, activeProjectId, subpath)
-      : sceneMounted
-        ? settledSectionToPath(settledSection)
-        : preSceneRoute.path === ART_WALL_PATH
-          ? pathFor(NAVIGATION_DESTINATIONS.ABOUT)
-          : preSceneRoute.path;
+  const derivedPath = retrospectiveOpen
+    ? RETROSPECTIVE_PATH
+    : artWallOpen
+      ? ART_WALL_PATH
+      : caseStudyOpen && activeProjectId
+        ? pathFor(NAVIGATION_DESTINATIONS.CASE_STUDY, activeProjectId, subpath)
+        : sceneMounted
+          ? settledSectionToPath(settledSection)
+          : preSceneRoute.path === ART_WALL_PATH || preSceneRoute.path === RETROSPECTIVE_PATH
+            ? pathFor(NAVIGATION_DESTINATIONS.ABOUT)
+            : preSceneRoute.path;
 
   useEffect(() => {
     if (awaitingPopRef.current) return;
+
+    // Learning to Make Games: pushed over whatever it was opened from (the
+    // case study under it keeps its own entries, and this one counts them, so
+    // leaving both at once steps back off all of them), stepped back off when
+    // closed from the page. A popped entry is already where it should be.
+    const retrospectiveWasOpen = lastRetrospectiveOpenRef.current;
+    lastRetrospectiveOpenRef.current = retrospectiveOpen;
+    if (retrospectiveOpen && !retrospectiveWasOpen) {
+      if (retrospectiveFromHistoryRef.current) {
+        retrospectiveFromHistoryRef.current = false;
+      } else {
+        const beneath = caseStudyOpen ? activeProjectId : null;
+        const beneathDepth = beneath ? entryDepth(window.history.state) : 0;
+        window.history.pushState(
+          historyState(beneath, beneathDepth + 1, false, retrospectiveOrigin),
+          '',
+          RETROSPECTIVE_PATH
+        );
+      }
+      if (RETROSPECTIVE_PATH !== routePathRef.current) {
+        routePathRef.current = RETROSPECTIVE_PATH;
+        setRoutePath(RETROSPECTIVE_PATH);
+      }
+    }
+    if (retrospectiveOpen) {
+      // Held while it is up: the case study under it (if any) is already on
+      // the entry, and the scene settling under a direct visit changes nothing.
+      lastCaseStudyOpenRef.current = caseStudyOpen;
+      lastSubpathRef.current = subpath;
+      openedFromHistoryRef.current = false;
+      return;
+    }
+    if (retrospectiveWasOpen) {
+      const state = window.history.state;
+      if (state?.retrospective) {
+        const depth = entryDepth(state);
+        // The case study under it closed in the same move (a nav link): off
+        // its entries as well. Otherwise just this page's one.
+        const steps = state.caseStudy && !caseStudyOpen ? depth : Math.min(depth, 1);
+        if (steps > 0) {
+          awaitingPopRef.current = true;
+          window.history.go(-steps);
+          return;
+        }
+      }
+    }
 
     // The art wall: pushed when opened from the page, stepped back off when
     // closed from it. A popped entry is already where it should be.
@@ -226,7 +306,16 @@ export const useRouteSync = ({
       routePathRef.current = derivedPath;
       setRoutePath(derivedPath);
     }
-  }, [derivedPath, caseStudyOpen, activeProjectId, subpath, artWallOpen, historyTick]);
+  }, [
+    derivedPath,
+    caseStudyOpen,
+    activeProjectId,
+    subpath,
+    artWallOpen,
+    retrospectiveOpen,
+    retrospectiveOrigin,
+    historyTick,
+  ]);
 
   const handlePopState = useCallback((event) => {
     if (awaitingPopRef.current) {
@@ -237,6 +326,42 @@ export const useRouteSync = ({
 
     const route = parsePath(window.location.pathname);
     const caseStudyProjectId = event.state?.caseStudy || null;
+
+    if (event.state?.retrospective || route?.retrospective) {
+      // Forward onto Learning to Make Games, or Back onto it from the devlog
+      // its button opened. The case study the entry records is under it.
+      if (caseStudyProjectId && !caseStudyOpenRef.current) {
+        openedFromHistoryRef.current = true;
+        lastSubpathRef.current = null;
+        callbacksRef.current.onOpenCaseStudy?.(caseStudyProjectId, null);
+      } else if (caseStudyProjectId) {
+        callbacksRef.current.onCaseStudySubpathChange?.(null);
+      } else if (caseStudyOpenRef.current) {
+        lastCaseStudyOpenRef.current = false;
+        lastSubpathRef.current = null;
+        callbacksRef.current.onCloseCaseStudy?.();
+      }
+      if (!retrospectiveOpenRef.current) {
+        retrospectiveFromHistoryRef.current = true;
+        callbacksRef.current.onOpenRetrospective?.(event.state?.retrospective || null);
+      }
+      return;
+    }
+
+    if (retrospectiveOpenRef.current) {
+      // Back off it, onto About or the devlog underneath.
+      lastRetrospectiveOpenRef.current = false;
+      callbacksRef.current.onCloseRetrospective?.();
+      if (
+        !caseStudyProjectId &&
+        !caseStudyOpenRef.current &&
+        route?.destination === NAVIGATION_DESTINATIONS.ABOUT
+      ) {
+        routePathRef.current = route.path;
+        setRoutePath(route.path);
+        return;
+      }
+    }
 
     if (event.state?.artWall || route?.artWall) {
       // Forward onto the art wall (or Back onto it from a page it opened).

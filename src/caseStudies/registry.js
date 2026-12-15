@@ -54,6 +54,14 @@ const CASE_STUDY_MODULES = {
     // the way in.
     entry: 'reveal',
   },
+  // Not a project either. Learning to Make Games, the personal retrospective at
+  // /about/learning-to-make-games (learning-to-make-games/learningToMakeGames.js),
+  // rendered through the same overlay over About or the devlog. Its hero paints
+  // its own ground: there is no fragment behind it to show, so it washes in.
+  'learning-to-make-games': {
+    load: () => import('./learning-to-make-games/LearningToMakeGamesPage.jsx'),
+    entry: 'wash',
+  },
   // Not a project. A catalogue of every section component and variation, opened
   // from the hidden dev menu rather than linked from the site — see
   // CATALOG_PROJECT in App.jsx. Its own chunk, so it never ships to a reader.

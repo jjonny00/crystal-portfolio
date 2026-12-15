@@ -62,6 +62,14 @@ import { keepCaseStudyExitChase } from './lib/projectRouteClock';
 import { useAboutCopyReady } from './hooks/useAboutCopyReady';
 import { PROJECT_ROUTES } from './config/projectRouteTiming';
 import { CATALOG_PROJECT } from './caseStudies/catalog/catalogProject';
+import {
+  DEVLOG_PROJECT_ID,
+  LEARNING_TO_MAKE_GAMES,
+  RETROSPECTIVE_ORIGINS,
+  RETROSPECTIVE_SLUG,
+  normalizeRetrospectiveOrigin,
+  readArrivalOrigin,
+} from './caseStudies/learning-to-make-games/learningToMakeGames';
 import { getProjectByAnyKey, getProjectIdBySceneFacetKey } from './data/projects';
 
 import { isMobileDevice } from './utils/isMobileDevice.js';
@@ -461,6 +469,8 @@ function App() {
   // /about/comics: the art wall, prerendered and on screen from the first paint,
   // with the scene loading behind it onto About (the same fast path).
   const artWallDeepLink = Boolean(initialRoute.artWall);
+  // /about/learning-to-make-games: the same, for Learning to Make Games.
+  const retrospectiveDeepLink = Boolean(initialRoute.retrospective);
   // Where the scene lands once it is up. Cleared when used.
   const pendingLandingRef = useRef(
     initialRoute.destination === NAVIGATION_DESTINATIONS.HERO ? null : initialRoute
@@ -665,18 +675,35 @@ function App() {
   const [artWallOpen, setArtWallOpen] = useState(artWallDeepLink);
   const openArtWall = useCallback(() => setArtWallOpen(true), []);
   const closeArtWall = useCallback(() => setArtWallOpen(false), []);
+
+  // Learning to Make Games (src/caseStudies/learning-to-make-games): a
+  // case-study layer of its own, over About or over the devlog's case study,
+  // which stays open (and inert) underneath it. Not a project and outside
+  // viewMode; every nav destination closes it. `origin` is where it was opened
+  // from, which its Back returns to.
+  const [retrospectiveOpen, setRetrospectiveOpen] = useState(retrospectiveDeepLink);
+  const [retrospectiveOrigin, setRetrospectiveOrigin] = useState(() =>
+    retrospectiveDeepLink ? readArrivalOrigin() : RETROSPECTIVE_ORIGINS.ABOUT
+  );
+  const openRetrospective = useCallback((origin) => {
+    setRetrospectiveOrigin(normalizeRetrospectiveOrigin(origin));
+    setRetrospectiveOpen(true);
+  }, []);
+  const closeRetrospective = useCallback(() => setRetrospectiveOpen(false), []);
+  const [retrospectiveNavTone, setRetrospectiveNavTone] = useState(null);
   // Tone of the case-study section currently under the fixed top nav; null once
   // the overlay has finished fading out. Driven by the overlay rather than by
   // `caseStudyOpen` so the nav keeps its case-study colour through the exit.
   const [caseStudyNavTone, setCaseStudyNavTone] = useState(null);
-  const navColor = caseStudyNavTone
-    ? foregroundColorForTone(caseStudyNavTone, overlayProject?.caseStudyColors)
-    : null;
+  // Learning to Make Games, when up, is the top layer, so its tone wins.
+  const navTone = retrospectiveNavTone || caseStudyNavTone;
+  const navColors = retrospectiveNavTone
+    ? LEARNING_TO_MAKE_GAMES.caseStudyColors
+    : overlayProject?.caseStudyColors;
+  const navColor = navTone ? foregroundColorForTone(navTone, navColors) : null;
   // The active nav item sits on a pill in navColor, so its label takes the
   // section's own background.
-  const navActiveInk = caseStudyNavTone
-    ? backgroundColorForTone(caseStudyNavTone, overlayProject?.caseStudyColors)
-    : null;
+  const navActiveInk = navTone ? backgroundColorForTone(navTone, navColors) : null;
 
   // The facet map (components/facetMap): which project it marks, derived from
   // the state above rather than tracked on its own.
@@ -685,7 +712,7 @@ function App() {
     activeProjectId,
     settledSection,
     revealed: exitLoader,
-    suppressed: hideAllUI || catalogOpen,
+    suppressed: hideAllUI || catalogOpen || retrospectiveOpen,
   });
 
   // Leaving a case study returns to the project view it was opened from; the
@@ -729,8 +756,20 @@ function App() {
     const timeoutId = setTimeout(() => setArtWallCovering(true), 420);
     return () => clearTimeout(timeoutId);
   }, [artWallOpen]);
+  // Learning to Make Games paints its own ground throughout, so the same.
+  const [retrospectiveCovering, setRetrospectiveCovering] = useState(false);
+  useEffect(() => {
+    if (!retrospectiveOpen) {
+      setRetrospectiveCovering(false);
+      return undefined;
+    }
+    const timeoutId = setTimeout(() => setRetrospectiveCovering(true), SCENE_FREEZE_DELAY_MS);
+    return () => clearTimeout(timeoutId);
+  }, [retrospectiveOpen]);
   const sceneFrozen =
-    (overlayOpen && caseStudyEntranceSettled && !caseStudySceneNeeded) || artWallCovering;
+    (overlayOpen && caseStudyEntranceSettled && !caseStudySceneNeeded) ||
+    artWallCovering ||
+    retrospectiveCovering;
 
   useEffect(() => {
     if (!overlayOpen) {
@@ -986,6 +1025,7 @@ function App() {
   const handleHomeClick = useCallback(() => {
     cancelPendingCaseStudyHome();
     closeArtWall();
+    closeRetrospective();
     if (viewModeRef.current === 'caseStudy') {
       // Out of a case study, leave exactly as Work does (the layer fades over
       // the fragment it was the background of while the camera draws back out
@@ -1024,11 +1064,12 @@ function App() {
       behavior: 'auto',
       legacyAction: 'directSelectZone+scrollToSection',
     });
-  }, [cancelPendingCaseStudyHome, closeArtWall, closeCaseStudy, requestNavigationIntent]);
+  }, [cancelPendingCaseStudyHome, closeArtWall, closeRetrospective, closeCaseStudy, requestNavigationIntent]);
 
   const handleWorkClick = useCallback(() => {
     cancelPendingCaseStudyHome();
     closeArtWall();
+    closeRetrospective();
     closeCaseStudy();
     requestNavigationIntent({
       destination: NAVIGATION_DESTINATIONS.OVERVIEW,
@@ -1036,11 +1077,12 @@ function App() {
       behavior: 'auto',
       legacyAction: 'directSelectZone+scrollToSection',
     });
-  }, [cancelPendingCaseStudyHome, closeArtWall, closeCaseStudy, requestNavigationIntent]);
+  }, [cancelPendingCaseStudyHome, closeArtWall, closeRetrospective, closeCaseStudy, requestNavigationIntent]);
 
   const handleAboutClick = useCallback(() => {
     cancelPendingCaseStudyHome();
     closeArtWall();
+    closeRetrospective();
     closeCaseStudy();
     requestNavigationIntent({
       destination: NAVIGATION_DESTINATIONS.ABOUT,
@@ -1048,7 +1090,7 @@ function App() {
       behavior: 'auto',
       legacyAction: 'directSelectZone+scrollToSection',
     });
-  }, [cancelPendingCaseStudyHome, closeArtWall, closeCaseStudy, requestNavigationIntent]);
+  }, [cancelPendingCaseStudyHome, closeArtWall, closeRetrospective, closeCaseStudy, requestNavigationIntent]);
 
   const handleContactClick = useCallback(() => {}, []);
 
@@ -1157,8 +1199,10 @@ function App() {
   // Ahead of the landing below: the prerendered home page carries the same
   // section headings, and nothing should be found in it by mistake.
   useLayoutEffect(() => {
-    if (caseStudyDeepLink || artWallDeepLink || sceneMounted) removePrerenderedContent();
-  }, [caseStudyDeepLink, artWallDeepLink, sceneMounted]);
+    if (caseStudyDeepLink || artWallDeepLink || retrospectiveDeepLink || sceneMounted) {
+      removePrerenderedContent();
+    }
+  }, [caseStudyDeepLink, artWallDeepLink, retrospectiveDeepLink, sceneMounted]);
 
   // Arriving on /work, /about or /work/<slug>: land there directly, with no intro
   // and no hero -> overview cinematic. Both are keyed off the controller being in
@@ -1212,9 +1256,151 @@ function App() {
   // moves on from under it. (Before the scene exists, the landing is queued.)
   const handleFacetMapProjectSelect = useCallback((projectId) => {
     cancelPendingCaseStudyHome();
+    closeRetrospective();
     closeCaseStudy();
     navigateFromHistory({ destination: NAVIGATION_DESTINATIONS.PROJECT, projectId });
-  }, [cancelPendingCaseStudyHome, closeCaseStudy, navigateFromHistory]);
+  }, [cancelPendingCaseStudyHome, closeRetrospective, closeCaseStudy, navigateFromHistory]);
+
+  // ----------------------------------------
+  // Learning to Make Games: its ways out
+  // ----------------------------------------
+  const activeProjectIdRef = useRef(activeProjectId);
+  activeProjectIdRef.current = activeProjectId;
+  const settledSectionRef = useRef(settledSection);
+  settledSectionRef.current = settledSection;
+  // How the page last closed, for where focus goes: 'follow' (the devlog's
+  // own top), anything else the control it was opened by.
+  const retrospectiveExitRef = useRef(null);
+  const devlogUnderRetrospective = useCallback(
+    () => viewModeRef.current === 'caseStudy' && activeProjectIdRef.current === DEVLOG_PROJECT_ID,
+    []
+  );
+
+  // To the devlog's archive: the one under the page if it was opened from
+  // there, otherwise opened now, on the scene's Second Sentence (or queued for
+  // the scene to land on, before it is up), as its fragment would open it.
+  const openDevlogFromRetrospective = useCallback(() => {
+    if (!DEVLOG_PROJECT_ID) return;
+    if (devlogUnderRetrospective()) {
+      closeRetrospective();
+      setCaseStudySubpath(null);
+      return;
+    }
+    cancelPendingCaseStudyHome();
+    closeArtWall();
+    closeRetrospective();
+    if (sceneMountedRef.current) {
+      landProjectInScene(DEVLOG_PROJECT_ID);
+    } else {
+      queueLanding(parsePath(pathFor(NAVIGATION_DESTINATIONS.CASE_STUDY, DEVLOG_PROJECT_ID)));
+    }
+    handleOpenCaseStudy(DEVLOG_PROJECT_ID);
+  }, [
+    devlogUnderRetrospective,
+    cancelPendingCaseStudyHome,
+    closeArtWall,
+    closeRetrospective,
+    landProjectInScene,
+    queueLanding,
+    handleOpenCaseStudy,
+  ]);
+
+  // Its Back: to the devlog it was opened over, as it was left, or to About.
+  const handleRetrospectiveBack = useCallback(() => {
+    retrospectiveExitRef.current = 'back';
+    if (retrospectiveOrigin === RETROSPECTIVE_ORIGINS.DEVLOG) {
+      openDevlogFromRetrospective();
+      return;
+    }
+    closeRetrospective();
+    if (devlogUnderRetrospective()) closeCaseStudy();
+    // Arrived on the page's own URL, the scene is already landing on About.
+    if (!sceneMountedRef.current || pendingLandingRef.current) return;
+    if (settledSectionRef.current !== 'about') {
+      requestNavigationIntent({
+        destination: NAVIGATION_DESTINATIONS.ABOUT,
+        source: 'retrospective-back',
+        behavior: 'auto',
+        legacyAction: 'directSelectZone+scrollToSection',
+      });
+    }
+  }, [
+    retrospectiveOrigin,
+    devlogUnderRetrospective,
+    openDevlogFromRetrospective,
+    closeRetrospective,
+    closeCaseStudy,
+    requestNavigationIntent,
+  ]);
+
+  // Follow Development: always the devlog's archive, from the top.
+  const handleFollowDevelopment = useCallback(() => {
+    retrospectiveExitRef.current = 'follow';
+    const beneath = devlogUnderRetrospective();
+    openDevlogFromRetrospective();
+    if (beneath) {
+      document
+        .querySelector(`.cs-overlay:not([data-case-study="${RETROSPECTIVE_SLUG}"])`)
+        ?.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [devlogUnderRetrospective, openDevlogFromRetrospective]);
+
+  const retrospectiveNavigation = useMemo(
+    () => ({ origin: retrospectiveOrigin, onFollowDevelopment: handleFollowDevelopment }),
+    [retrospectiveOrigin, handleFollowDevelopment]
+  );
+  const openRetrospectiveFromAbout = useCallback(
+    () => openRetrospective(RETROSPECTIVE_ORIGINS.ABOUT),
+    [openRetrospective]
+  );
+  const openRetrospectiveFromDevlog = useCallback(
+    () => openRetrospective(RETROSPECTIVE_ORIGINS.DEVLOG),
+    [openRetrospective]
+  );
+  const openRetrospectiveFromHistory = useCallback(
+    (origin) => openRetrospective(origin || readArrivalOrigin()),
+    [openRetrospective]
+  );
+
+  // While it is up, what it covers is out of reach of the keyboard and
+  // assistive tech (the devlog under it goes inert through its overlay's
+  // `covered`). On the way out, focus goes back to the control it was opened
+  // by, or to the top of the devlog for Follow Development.
+  useEffect(() => {
+    if (!retrospectiveOpen) return undefined;
+    const portfolio = document.querySelector('.scroll-container');
+    if (!portfolio) return undefined;
+    portfolio.setAttribute('inert', '');
+    return () => portfolio.removeAttribute('inert');
+  }, [retrospectiveOpen, sceneMounted]);
+  const retrospectiveWasOpenRef = useRef(retrospectiveOpen);
+  useEffect(() => {
+    const wasOpen = retrospectiveWasOpenRef.current;
+    retrospectiveWasOpenRef.current = retrospectiveOpen;
+    if (retrospectiveOpen || !wasOpen) return undefined;
+    const exit = retrospectiveExitRef.current;
+    retrospectiveExitRef.current = null;
+    if (viewModeRef.current === 'caseStudy') {
+      if (activeProjectIdRef.current !== DEVLOG_PROJECT_ID) return undefined;
+      // Over the devlog's archive: its link, or the top of the page. A devlog
+      // opened just now focuses itself.
+      if (retrospectiveOrigin !== RETROSPECTIVE_ORIGINS.DEVLOG && exit === 'follow') return undefined;
+      const devlog = document.querySelector(`.cs-overlay:not([data-case-study="${RETROSPECTIVE_SLUG}"])`);
+      const target = devlog?.querySelector(exit === 'follow' ? '.cs-root' : '.dl-story__link');
+      target?.focus({ preventScroll: true });
+      return undefined;
+    }
+    // Back on About, its button. Not when a nav link took the reader on from
+    // here (About is no longer settled by then, and its copy is inert).
+    if (retrospectiveOrigin !== RETROSPECTIVE_ORIGINS.ABOUT) return undefined;
+    const timeoutId = setTimeout(() => {
+      const button = document.querySelector('.about-section__retrospective');
+      if (settledSectionRef.current === 'about' && button && !button.closest('[inert]')) {
+        button.focus({ preventScroll: true });
+      }
+    }, 80);
+    return () => clearTimeout(timeoutId);
+  }, [retrospectiveOpen, retrospectiveOrigin]);
 
   // The way on from the end of a case study (NextProjectSection): a project's
   // preview, as the facet map's index goes, or All Work, as the nav's Work.
@@ -1224,8 +1410,10 @@ function App() {
       onSelectProject: handleFacetMapProjectSelect,
       onViewAllWork: handleWorkClick,
       onNavigateSubpath: setCaseStudySubpath,
+      // The devlog's "Read the story": Learning to Make Games, over it.
+      onOpenRetrospective: openRetrospectiveFromDevlog,
     }),
-    [handleFacetMapProjectSelect, handleWorkClick]
+    [handleFacetMapProjectSelect, handleWorkClick, openRetrospectiveFromDevlog]
   );
 
   // ========================================
@@ -1240,8 +1428,8 @@ function App() {
     if (settledSection) keyDestinationRef.current = null;
   }, [settledSection]);
   const keyboardStateRef = useRef(null);
-  keyboardStateRef.current = { viewMode, artWallOpen, catalogOpen, settledSection };
-  const keysLive = exitLoader || caseStudyOpen || artWallOpen;
+  keyboardStateRef.current = { viewMode, artWallOpen, retrospectiveOpen, catalogOpen, settledSection };
+  const keysLive = exitLoader || caseStudyOpen || artWallOpen || retrospectiveOpen;
 
   useSceneKeyboard({
     enabled: keysLive,
@@ -1250,6 +1438,7 @@ function App() {
       return {
         viewMode: current.viewMode,
         artWallOpen: current.artWallOpen,
+        retrospectiveOpen: current.retrospectiveOpen,
         blocked: current.catalogOpen,
         location: keyDestinationRef.current ?? current.settledSection,
       };
@@ -1294,6 +1483,10 @@ function App() {
     artWallOpen,
     onOpenArtWall: openArtWall,
     onCloseArtWall: closeArtWall,
+    retrospectiveOpen,
+    retrospectiveOrigin,
+    onOpenRetrospective: openRetrospectiveFromHistory,
+    onCloseRetrospective: closeRetrospective,
     onNavigate: navigateFromHistory,
   });
 
@@ -1531,7 +1724,10 @@ function App() {
   // they close the case study before the scene is ready, and then hands off
   // exactly as it would on a normal arrival.
   const loaderShown =
-    showLoader && !(caseStudyDeepLink && caseStudyOpen) && !(artWallDeepLink && artWallOpen);
+    showLoader &&
+    !(caseStudyDeepLink && caseStudyOpen) &&
+    !(artWallDeepLink && artWallOpen) &&
+    !(retrospectiveDeepLink && retrospectiveOpen);
   useLayoutEffect(() => {
     setLoaderPresentation({ shown: loaderShown, exiting: exitLoader });
   }, [loaderShown, exitLoader]);
@@ -1540,7 +1736,7 @@ function App() {
   // has to keep one place in it, or it would remount, and lose its scroll, the
   // moment the scene arrives), with the scene's own layers held back until it
   // has loaded. Every other arrival keeps the loader-only first screen.
-  if (!sceneMounted && !caseStudyDeepLink && !artWallDeepLink) return null;
+  if (!sceneMounted && !caseStudyDeepLink && !artWallDeepLink && !retrospectiveDeepLink) return null;
 
   return (
     <>
@@ -1631,10 +1827,16 @@ function App() {
           its own scrim. */}
       {!hideAllUI && (
         <NavScrim
-          active={overlayOpen || aboutReady}
+          active={overlayOpen || retrospectiveOpen || aboutReady}
           zIndex={OVERLAY_Z_INDEX + 1}
-          scroller={caseStudyOpen ? '.cs-overlay' : '.scroll-container'}
-          fadeInDelayMs={overlayOpen ? caseStudyOpaqueAtMs : 0}
+          scroller={
+            retrospectiveOpen
+              ? `.cs-overlay[data-case-study="${RETROSPECTIVE_SLUG}"]`
+              : caseStudyOpen
+                ? '.cs-overlay'
+                : '.scroll-container'
+          }
+          fadeInDelayMs={overlayOpen || retrospectiveOpen ? caseStudyOpaqueAtMs : 0}
         />
       )}
 
@@ -1651,7 +1853,7 @@ function App() {
           // Not while a case study is up: that layer paints its own ground and
           // hands the nav a colour picked against it, so there is nothing for a
           // blend to adapt to and it would only fight the palette.
-          blend={blendMode && !overlayOpen}
+          blend={blendMode && !overlayOpen && !retrospectiveOpen}
         />
       )}
 
@@ -1779,6 +1981,7 @@ function App() {
         onBackToProject={handleBackToProject}
         onSettledSectionChange={setSettledSection}
         onOpenArtWall={openArtWall}
+        onOpenRetrospective={openRetrospectiveFromAbout}
         aboutReady={aboutReady}
         // Its sections animate in when they become visible; behind the loader
         // that would happen unseen, so they wait for the hand-off.
@@ -1800,6 +2003,19 @@ function App() {
         exitMs={overlayExitMs}
         navigation={caseStudyNavigation}
         subpath={catalogOpen ? null : caseStudySubpath}
+        covered={retrospectiveOpen}
+      />
+
+      {/* Learning to Make Games — the same kind of layer, over About or over
+          the devlog above. Its Back returns to whichever it was opened from. */}
+      <CaseStudyOverlay
+        project={LEARNING_TO_MAKE_GAMES}
+        open={retrospectiveOpen}
+        onClose={handleRetrospectiveBack}
+        onToneChange={setRetrospectiveNavTone}
+        initiallyOpen={retrospectiveDeepLink}
+        initialScrollTop={retrospectiveDeepLink ? getPrerenderedScrollTop() : 0}
+        navigation={retrospectiveNavigation}
       />
 
       {/* The art wall — Comics & Other Bad Ideas — over About. Back to About,
@@ -1905,7 +2121,17 @@ function App() {
       
       {/* The accessibility dialog: the nav's button, or `?`. Its shortcut list
           is for where the reader is (and names the dev keys while they answer). */}
-      <AccessibilityDialog mode={artWallOpen ? 'artWall' : caseStudyOpen ? 'caseStudy' : 'scene'} />
+      <AccessibilityDialog
+        mode={
+          artWallOpen
+            ? 'artWall'
+            : retrospectiveOpen
+              ? 'retrospective'
+              : caseStudyOpen
+                ? 'caseStudy'
+                : 'scene'
+        }
+      />
 
       {/* UPDATED: Enhanced Debug Panel with V2 performance system info */}
       {perfDebug && (

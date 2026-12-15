@@ -148,6 +148,22 @@ async function boot() {
     return;
   }
 
+  // Learning to Make Games (/about/learning-to-make-games): a case-study page
+  // over About, on screen from the prerendered HTML as a case study is.
+  if (route?.retrospective) {
+    setLoaderPresentation({ shown: false });
+    try {
+      const { preloadCaseStudy } = await import('./caseStudies/CaseStudyOverlay');
+      await preloadCaseStudy('learning-to-make-games');
+    } catch (e) {
+      console.warn('Learning to Make Games preload failed:', e);
+    }
+    const { default: App } = await appModule;
+    capturePrerenderedScroll();
+    root.render(<Root appModule={appModule} initialApp={App} />);
+    return;
+  }
+
   if (route?.destination !== NAVIGATION_DESTINATIONS.CASE_STUDY) {
     root.render(<Root appModule={appModule} />);
     return;

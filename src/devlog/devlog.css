@@ -90,7 +90,11 @@
   grid-template-areas:
     'title title'
     'descriptor descriptor'
-    'body status';
+    'body status'
+    'story status';
+  /* The story's row is the flexible one, so a status rail taller than the
+     introduction runs on beside it instead of pushing it down. */
+  grid-template-rows: auto auto auto 1fr;
   column-gap: clamp(32px, 12.4vw, 214px);
   align-items: start;
 }
@@ -114,6 +118,41 @@
 .dl-intro__status {
   grid-area: status;
   min-width: 0;
+}
+
+/* Learning to Make Games: under the introduction, quieter than it. */
+.dl-intro__story {
+  grid-area: story;
+  max-width: var(--dl-measure);
+  margin: clamp(20px, 2.2vw, 36px) 0 0;
+  color: var(--dl-ink-secondary);
+}
+
+.dl-story__link {
+  color: var(--cs-fg);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  white-space: nowrap;
+  transition: opacity 200ms ease;
+}
+
+.dl-story__link:hover {
+  opacity: 0.75;
+}
+
+.dl-story__link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.dl-story__arrow {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin-inline-start: 0.35em;
+  vertical-align: 0.02em;
 }
 
 /* The status rail is a narrow column beside the intro: a narrower label column
@@ -594,6 +633,7 @@
   --cs-enter-step: 2;
 }
 
+.dl-intro__story,
 .dl-intro__status,
 .dl-article__media {
   --cs-enter-step: 3;
@@ -640,7 +680,9 @@
       'title'
       'descriptor'
       'body'
+      'story'
       'status';
+    grid-template-rows: auto;
     row-gap: 0;
   }
 

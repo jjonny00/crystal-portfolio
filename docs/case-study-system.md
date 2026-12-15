@@ -117,8 +117,25 @@ another one:
 
 A body is a string, an array of strings, or React nodes mixed into that array —
 which is how a list, a pull quote, or a one-off element enters a section without
-a new component. `**bold**` is the only inline markup. Lists are styled by the
+a new component. Inline markup is `**bold**` and `*italic*` (a title, a
+thought). Lists are styled by the
 system, so a case study never needs CSS of its own for one.
+
+`CaseStudyOverview`, `SplitSection`, `SequenceSection` and `FeatureSection`
+also take, all optional:
+
+- `eyebrow`: a small label above the heading (caption caps), and
+  `subheading`: a line under it (a chapter's year, its tools). With either,
+  the heading is an `<hgroup>` (`SectionHeading`); without, it is the plain
+  `h2` it always was.
+- `continues`: the section carries on the one before it (same tone, no
+  heading), so its top padding goes and the one before closes up to it. For
+  copy that runs on after a stage, or more than one stage in a chapter.
+
+`CaseStudyCta` is the filled button for the one link a page ends on, placed in
+a body or takeaway like any other node (Learning to Make Games' Follow
+Development). `CaseStudyPage`'s `backIcon="back"` gives the way out an
+arrow instead of a cross, for a page that goes back rather than closes.
 
 `SequenceSection` and `FeatureSection` take arbitrary children as their stage.
 Neither imposes a height — the stage is sized by whatever it contains, and that

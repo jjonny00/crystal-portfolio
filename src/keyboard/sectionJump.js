@@ -31,8 +31,10 @@ export const sectionJumpKey = (event) => {
  * The page J and K move through: a case study (or the devlog) over the scene
  * or in Simple view, or Simple view's own page. Null on the scene's sections.
  */
+// The topmost layer's: Learning to Make Games can be open over the devlog,
+// which stays mounted (and inert) under it.
 export const findReadingPage = () =>
-  document.querySelector('.cs-overlay main') ||
+  [...document.querySelectorAll('.cs-overlay main')].filter((main) => !main.closest('[inert]')).pop() ||
   (document.documentElement.classList.contains('simple-view') ? document.querySelector('main') : null);
 
 const isStop = (heading) =>

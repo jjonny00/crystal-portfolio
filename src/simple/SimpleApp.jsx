@@ -13,6 +13,9 @@
 //   /work/<slug>[/devlog…]  the case study, through the same overlay the app
 //                           uses, as the prerendered page already shows it
 //   /about/comics           the art wall, through the app's own layer
+//   /about/learning-to-make-games
+//                           Learning to Make Games, through the same overlay
+//                           as a case study
 //
 // The document scrolls (not a layer inside it), so the keyboard's Page Down,
 // Space and arrows work from the first moment. html.simple-view undoes the
@@ -27,6 +30,14 @@ import Arrow from '../components/ui/Arrow';
 import ArtWallLayer from '../artWall/ArtWallLayer';
 import CaseStudyOverlay, { preloadCaseStudy } from '../caseStudies/CaseStudyOverlay';
 import { ARRIVAL_EXIT_LABEL } from '../caseStudies/system/caseStudyExit';
+import {
+  LEARNING_TO_MAKE_GAMES,
+  RETROSPECTIVE_ORIGINS,
+  RETROSPECTIVE_SLUG,
+  devlogArchivePath,
+  devlogReferrer,
+  readArrivalOrigin,
+} from '../caseStudies/learning-to-make-games/learningToMakeGames';
 import { backgroundColorForTone, foregroundColorForTone } from '../caseStudies/system/caseStudyTheme';
 import { getProjectByAnyKey } from '../data/projects';
 import {
@@ -61,6 +72,10 @@ const go = (path) => () => window.location.assign(path);
  * over its prerendered HTML does so in one pass, as the app's fast path does.
  */
 export const preloadSimpleRoute = async (route) => {
+  if (route?.retrospective) {
+    await preloadCaseStudy(RETROSPECTIVE_SLUG);
+    return;
+  }
   if (route?.destination !== NAVIGATION_DESTINATIONS.CASE_STUDY) return;
   await Promise.all([
     preloadCaseStudy(getProjectBySlug(route.slug)?.caseStudySlug),
@@ -333,6 +348,65 @@ const SimpleCaseStudy = ({ route }) => {
   );
 };
 
+// Learning to Make Games, as its own page. Back returns to the page it was
+// opened from (the browser's Back, so that page comes back where the reader
+// left it), or, for a reader who arrived some other way, loads it.
+const homeReferrer = () => {
+  if (!document.referrer) return null;
+  try {
+    const referrer = new URL(document.referrer);
+    if (referrer.origin !== window.location.origin) return null;
+    const route = parsePath(referrer.pathname);
+    const home =
+      route &&
+      !route.artWall &&
+      !route.retrospective &&
+      [
+        NAVIGATION_DESTINATIONS.HERO,
+        NAVIGATION_DESTINATIONS.OVERVIEW,
+        NAVIGATION_DESTINATIONS.ABOUT,
+      ].includes(route.destination);
+    return home ? referrer : null;
+  } catch {
+    return null;
+  }
+};
+
+const SimpleRetrospective = () => {
+  const [tone, setTone] = useState(null);
+  const activeTone = tone || 'a';
+  const colors = LEARNING_TO_MAKE_GAMES.caseStudyColors;
+  const origin = useMemo(() => readArrivalOrigin(), []);
+  const back = useCallback(() => {
+    const fromDevlog = origin === RETROSPECTIVE_ORIGINS.DEVLOG;
+    const came = fromDevlog ? devlogReferrer() : homeReferrer();
+    if (came && window.history.length > 1) window.history.back();
+    else window.location.assign(fromDevlog ? devlogArchivePath() : ABOUT_PATH);
+  }, [origin]);
+  const navigation = useMemo(
+    () => ({ origin, onFollowDevelopment: go(devlogArchivePath()) }),
+    [origin]
+  );
+
+  return (
+    <>
+      <Navigation
+        color={foregroundColorForTone(activeTone, colors)}
+        activeInk={backgroundColorForTone(activeTone, colors)}
+      />
+      <CaseStudyOverlay
+        project={LEARNING_TO_MAKE_GAMES}
+        open
+        initiallyOpen
+        initialScrollTop={getPrerenderedScrollTop()}
+        onClose={back}
+        onToneChange={setTone}
+        navigation={navigation}
+      />
+    </>
+  );
+};
+
 const SimpleArtWall = () => (
   <>
     <Navigation activeLabel="ABOUT" />
@@ -375,6 +449,7 @@ const SimpleApp = ({ reason }) => {
   let page;
   if (route?.destination === NAVIGATION_DESTINATIONS.CASE_STUDY) page = <SimpleCaseStudy route={route} />;
   else if (route?.artWall) page = <SimpleArtWall />;
+  else if (route?.retrospective) page = <SimpleRetrospective />;
   else page = <SimpleHome route={route} reason={reason} />;
 
   return (

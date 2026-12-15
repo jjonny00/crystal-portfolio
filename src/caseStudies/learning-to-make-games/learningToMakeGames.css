@@ -1,0 +1,109 @@
+/* src/caseStudies/learning-to-make-games/learningToMakeGames.css
+
+   Learning to Make Games: what the page adds to the case-study system, and
+   only that. Layout, breakpoints, tones and type are the system's
+   (caseStudy.css, type.css); nothing here names a colour or sets a breakpoint.
+
+   The page is mostly reading, in longer runs than a case study's, so its
+   narrative keeps to a reading measure, and a takeaway that closes a chapter
+   is set apart from the paragraphs before it. */
+
+.ltmg {
+  /* About seventy characters of body copy at any size: in ems of the copy's
+     own size, so it follows the type scale. The devlog's column, near enough. */
+  --ltmg-measure: 34em;
+}
+
+/* --------------------------------------------------------------------------
+   The reading measure
+   The system lets an intro run to 1080px, which suits a case study's two or
+   three paragraphs; a page of seven-paragraph chapters reads better closer.
+   -------------------------------------------------------------------------- */
+
+.ltmg :is(.cs-overview__content, .cs-sequence__intro, .cs-sequence__takeaway, .cs-feature__intro, .cs-feature__takeaway).cs-body,
+.ltmg .cs-overview__content > .cs-body {
+  max-width: var(--ltmg-measure);
+}
+
+/* Year 03 is a centred feature: its heading and its stage stay centred, but
+   paragraphs this long read better from a straight left edge, so the copy is a
+   centred column set flush left. */
+.ltmg .cs-feature:not([data-align='start']) :is(.cs-feature__intro, .cs-feature__takeaway) {
+  margin-inline: auto;
+  text-align: start;
+}
+
+/* --------------------------------------------------------------------------
+   A chapter's closing line (Year 01, Year 03): the takeaway after the
+   paragraphs, at full ink and the closing weight (ConclusionSection's), with
+   room above it. The page's last takeaway is the link to the devlog, which
+   takes the same room.
+   -------------------------------------------------------------------------- */
+
+.ltmg :is(.cs-sequence__takeaway, .cs-feature__takeaway) {
+  margin-top: clamp(32px, 4.2vw, 72px);
+}
+
+.ltmg :is(.cs-sequence__takeaway, .cs-feature__takeaway) > p {
+  font-weight: 600;
+  color: var(--cs-fg);
+}
+
+/* --------------------------------------------------------------------------
+   Chapter marks: the year, with the crystal's diamond beside it (the
+   eyebrow of the chapter's SectionHeading). Outlined for the years, filled
+   for Now.
+   -------------------------------------------------------------------------- */
+
+.ltmg-chapter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+}
+
+.ltmg-chapter__diamond {
+  flex: none;
+  inline-size: auto;
+  block-size: 1.6em;
+  aspect-ratio: 42.29 / 107.9;
+  overflow: visible;
+}
+
+.ltmg-chapter__diamond polygon,
+.ltmg-chapter__diamond line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.ltmg-chapter__diamond line {
+  stroke-width: 1;
+  opacity: 0.7;
+}
+
+/* Now: the diamond filled, its spine cut in the ground's colour. */
+.ltmg-chapter[data-filled] .ltmg-chapter__diamond polygon {
+  fill: currentColor;
+}
+
+.ltmg-chapter[data-filled] .ltmg-chapter__diamond line {
+  stroke: var(--cs-bg);
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   The end
+   There is no Next Project block under this page, so its last section keeps
+   its own foot clear of the fixed way back in the screen's bottom corner (the
+   button's height, its inset from the edge, the home indicator), plus room
+   to finish on.
+   -------------------------------------------------------------------------- */
+
+.ltmg > .cs-section:last-child {
+  padding-block-end: calc(
+    var(--cs-section-padding-block) + var(--button-height, 49px) + clamp(21px, 2vw, 28px) +
+      env(safe-area-inset-bottom, 0px)
+  );
+}

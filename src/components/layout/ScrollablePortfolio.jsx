@@ -27,6 +27,7 @@ const ScrollablePortfolio = ({
   onSettledSectionChange = null,
   // About's link into the art wall (App opens it over the scene).
   onOpenArtWall = null,
+  onOpenRetrospective = null,
   // The camera has come to About (App's useAboutCopyReady): About's copy waits
   // for it, as its scrim does.
   aboutReady = true,
@@ -324,6 +325,7 @@ const ScrollablePortfolio = ({
             visible={aboutCopyReady}
             isMobile={isMobileViewport}
             onOpenArtWall={onOpenArtWall}
+            onOpenRetrospective={onOpenRetrospective}
           />
         </section>
       </div>

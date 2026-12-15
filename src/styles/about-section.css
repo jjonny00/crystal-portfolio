@@ -140,7 +140,7 @@
   border-radius: 4px;
 }
 
-/* ---- Résumé and Bluesky ---- */
+/* ---- Résumé, Learning to Make Games and Bluesky ---- */
 .about-section__actions {
   display: flex;
   flex-wrap: wrap;
@@ -172,6 +172,28 @@
 
 .about-section__resume:hover {
   opacity: 0.85;
+}
+
+/* The résumé and Learning to Make Games: one pair, kept together when the row
+   wraps, and stacking (each its label's width) once they no longer fit side by
+   side. */
+.about-section__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* The second of the pair: the same button outlined rather than filled (the
+   case study's Back), in the accent, on the dark it sits over. */
+.about-section__retrospective {
+  --squircle-fill: transparent;
+  --squircle-stroke: var(--about-accent);
+  --squircle-stroke-width: 1px;
+  color: var(--about-accent);
+}
+
+.about-section__retrospective:hover {
+  opacity: 0.75;
 }
 
 .about-section__resume:focus-visible,

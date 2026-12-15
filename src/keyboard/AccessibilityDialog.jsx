@@ -146,6 +146,22 @@ const CASE_STUDY_GROUPS = [
   },
 ];
 
+// Learning to Make Games: read like a case study, but no project's, so the
+// project keys stay out of it (useSceneKeyboard).
+const RETROSPECTIVE_GROUPS = [
+  {
+    title: 'Reading',
+    rows: [
+      SCROLL_ROW,
+      SECTION_JUMP_ROW,
+      TOP_BOTTOM_ROW,
+      TAB_ROW,
+      PICTURE_ROW,
+      { keys: ['Esc'], action: 'Back to About or the devlog (or close an enlarged picture)' },
+    ],
+  },
+];
+
 const ART_WALL_GROUPS = [
   {
     title: 'On the wall',
@@ -175,7 +191,7 @@ const SIMPLE_GROUPS = [
     title: 'Projects',
     rows: [
       { keys: ['1–6'], action: 'Jump to a project on the home page', character: true },
-      { keys: ['Esc'], action: 'Leave a case study or the comics wall' },
+      { keys: ['Esc'], action: 'Leave a case study, Learning to Make Games or the comics wall' },
     ],
   },
 ];
@@ -183,6 +199,7 @@ const SIMPLE_GROUPS = [
 const GROUPS = {
   scene: SCENE_GROUPS,
   caseStudy: CASE_STUDY_GROUPS,
+  retrospective: RETROSPECTIVE_GROUPS,
   artWall: ART_WALL_GROUPS,
   simple: SIMPLE_GROUPS,
 };
@@ -238,9 +255,9 @@ const Setting = ({ label, hint, checked, disabled = false, onChange }) => {
 };
 
 /**
- * @param {'scene'|'caseStudy'|'artWall'|'simple'} mode  where the reader is,
- *   for the shortcut list: the scene's sections, a case study or the devlog
- *   over it, the comics wall, or Simple view
+ * @param {'scene'|'caseStudy'|'retrospective'|'artWall'|'simple'} mode  where
+ *   the reader is, for the shortcut list: the scene's sections, a case study or
+ *   the devlog over it, Learning to Make Games, the comics wall, or Simple view
  */
 const AccessibilityDialog = ({ mode = 'scene' }) => {
   const open = useAccessibilityDialogOpen();

@@ -8,6 +8,8 @@
 //                   components the app uses, so it is the page itself on first
 //                   paint and the app takes it over without a visible change
 //   the art wall    likewise: the real wall, through the same layer the app uses
+//   Learning to Make Games
+//                   likewise, a case-study page over About
 //   anything else   the page's copy as plain semantic HTML: name, role, intro,
 //                   every project linking to its own URL, and About. Hidden
 //                   from sighted readers (the loader and then the scene are what
@@ -26,14 +28,26 @@ import {
   ART_WALL_TITLE,
   HERO_BODY_COPY,
   HERO_HEADLINE_LINES,
+  RETROSPECTIVE_TITLE,
 } from '../data/siteCopy';
 import ArtWallLayer from '../artWall/ArtWallLayer';
 import CaseStudyOverlay, { preloadCaseStudy } from '../caseStudies/CaseStudyOverlay';
 import { ARRIVAL_EXIT_LABEL } from '../caseStudies/system/caseStudyExit';
+import {
+  LEARNING_TO_MAKE_GAMES,
+  RETROSPECTIVE_ORIGINS,
+  RETROSPECTIVE_SLUG,
+} from '../caseStudies/learning-to-make-games/learningToMakeGames';
 import { foregroundColorForTone, normalizeCaseStudyColors } from '../caseStudies/system/caseStudyTheme';
 import Navigation from '../components/ui/Navigation';
 import { NAVIGATION_DESTINATIONS } from '../navigation/navigationIntent';
-import { ART_WALL_PATH, getPrerenderRoutes, getProjectBySlug, projectPath } from '../navigation/routes';
+import {
+  ART_WALL_PATH,
+  RETROSPECTIVE_PATH,
+  getPrerenderRoutes,
+  getProjectBySlug,
+  projectPath,
+} from '../navigation/routes';
 import { devlogFeedPath, devlogShareImagePath, getRouteMeta, renderHeadTagsHtml } from './seoMeta';
 import { PERSON, SITE_NAME, SITE_URL } from './site';
 import { devlogEntries, getEntryModulePath, preloadEntryBody } from '../devlog/entries';
@@ -70,6 +84,7 @@ const AboutContent = ({ headingLevel: Heading = 'h2' }) => (
     ))}
     <p>
       <a href={ABOUT_RESUME.href}>{ABOUT_RESUME.label}</a> ·{' '}
+      <a href={RETROSPECTIVE_PATH}>{RETROSPECTIVE_TITLE}</a> ·{' '}
       <a href={ABOUT_BLUESKY.href}>{ABOUT_BLUESKY.label}</a> ·{' '}
       <a href={ART_WALL_PATH}>{ART_WALL_TITLE}</a>
     </p>
@@ -170,6 +185,29 @@ export async function renderRoute(route) {
       </>
     );
     return { html, visible: true, caseStudySlug: null, shell: true };
+  }
+
+  // Learning to Make Games: the page itself on first paint, as a case study
+  // is. Its way back is About's until the app knows where the reader came from.
+  if (route?.retrospective) {
+    await preloadCaseStudy(RETROSPECTIVE_SLUG);
+    const navColor = foregroundColorForTone(
+      'a',
+      normalizeCaseStudyColors(LEARNING_TO_MAKE_GAMES.caseStudyColors)
+    );
+    const html = renderToString(
+      <>
+        <Navigation color={navColor} onHomeClick={noop} onWorkClick={noop} onAboutClick={noop} onContactClick={noop} />
+        <CaseStudyOverlay
+          project={LEARNING_TO_MAKE_GAMES}
+          open
+          initiallyOpen
+          onClose={noop}
+          navigation={{ origin: RETROSPECTIVE_ORIGINS.ABOUT }}
+        />
+      </>
+    );
+    return { html, visible: true, caseStudySlug: RETROSPECTIVE_SLUG };
   }
 
   if (route?.destination === NAVIGATION_DESTINATIONS.PROJECT) {

@@ -7,6 +7,7 @@
 import { getProjectBySlug } from '../navigation/routes';
 import { NAVIGATION_DESTINATIONS } from '../navigation/navigationIntent';
 import { getEntryBySlug } from '../devlog/entries';
+import { RETROSPECTIVE_SUBTITLE, RETROSPECTIVE_TITLE } from '../data/siteCopy';
 import {
   DEFAULT_SHARE_IMAGE,
   PERSON,
@@ -189,6 +190,30 @@ export const getRouteMeta = (route) => {
       imageAlt: SITE_NAME,
       type: 'website',
       jsonLd: graph(personNode(), websiteNode()),
+    };
+  }
+
+  // Learning to Make Games: a page of its own (a layer over About or the devlog
+  // on the live site), with its own canonical. An article: a personal essay.
+  if (route?.retrospective) {
+    const url = absoluteUrl(route.path);
+    return {
+      title: `${RETROSPECTIVE_TITLE}${TITLE_SUFFIX}`,
+      description: RETROSPECTIVE_SUBTITLE,
+      canonical: url,
+      robots: 'index, follow',
+      image: absoluteUrl(DEFAULT_SHARE_IMAGE),
+      imageAlt: SITE_NAME,
+      type: 'article',
+      jsonLd: graph(personNode(), websiteNode(), {
+        '@type': 'Article',
+        '@id': `${url}#article`,
+        headline: RETROSPECTIVE_TITLE,
+        description: RETROSPECTIVE_SUBTITLE,
+        url,
+        author: { '@id': PERSON_ID },
+        isPartOf: { '@id': WEBSITE_ID },
+      }),
     };
   }
 
