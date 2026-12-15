@@ -5,8 +5,8 @@
 // circle (after the UN's accessibility logo), the sign for access in general
 // that operating systems use for their accessibility settings. In the nav's
 // own ink and opacity, so it follows a case study's palette and the scene's
-// blend as the labels do. On every screen, touch included: Simple view's switch
-// is for phones as much as anything.
+// blend as the labels do. Hidden on touch-only screens (accessibility.css): the
+// dialog is mostly keyboard shortcuts, and the phone nav has no room for it.
 //
 // `aria-keyshortcuts` tells assistive tech the button has a key, `?`, and the
 // tooltip shows it: both only while single-key shortcuts are on (the dialog's

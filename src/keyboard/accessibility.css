@@ -39,6 +39,16 @@
   border-radius: 4px;
 }
 
+/* Not on touch-only screens (phones, tablets without a trackpad): most of the
+   dialog is keyboard shortcuts, and the nav has no room for it there. A
+   keyboard attached to one still opens the dialog with ?. Reduced motion
+   still gets Simple view at boot, with its notice offering the scene. */
+@media (hover: none) and (pointer: coarse) {
+  .site-nav__a11y {
+    display: none;
+  }
+}
+
 /* ---- The dialog ---------------------------------------------------------- */
 
 .a11y-dialog {
