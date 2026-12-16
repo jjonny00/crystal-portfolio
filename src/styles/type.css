@@ -16,6 +16,7 @@
                          subhead-sm (labels above lists: outcomes), body-sm
                          (the entries beside or under those labels)
      loader              caption-caps (the status inside the rings)
+     calls to action     cta (the hero's, a project's, About's; cta.css)
 
    caption-caps is caption set in capitals, a size down (~87%) so its capitals
    read at the caption's size: capitals at the same size look much larger than
@@ -46,7 +47,8 @@
 .type-body,
 .type-body-sm,
 .type-caption,
-.type-caption-caps {
+.type-caption-caps,
+.type-cta {
   font-family: var(--type-font-sans);
   font-style: normal;
 }
@@ -184,6 +186,25 @@
   --wdth: 87.5;
   line-height: 1.35;
   letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+/* --- calls to action ------------------------------------------------------ */
+
+/* The CTA label (components/ui/Cta.jsx): the headlines' condensed face, set in
+   capitals and tracked open a touch, so it reads as a line of display type
+   rather than a button label. Its size, weight and tracking are tokens
+   (--cta-*, cta.css), where the CTA's line and motion are tuned too; a variant
+   or a layout sets --cta-font-size, never a font-size of its own. Line height
+   is 1 and the box is trimmed to the capitals in cta.css, so the line under it
+   is measured from the baseline. */
+.type-cta {
+  font-size: var(--cta-font-size);
+  font-weight: var(--cta-font-weight);
+  font-stretch: 68%;
+  --wdth: 68;
+  line-height: 1;
+  letter-spacing: var(--cta-letter-spacing);
   text-transform: uppercase;
 }
 

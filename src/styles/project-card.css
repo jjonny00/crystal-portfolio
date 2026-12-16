@@ -32,38 +32,39 @@
     calc(var(--project-card-edge) + env(safe-area-inset-bottom, 0px));
 }
 
-/* The button the case study opens from: the site's filled button (the hero CTA
-   is the template, index.css), in the card's ink with the label in its fill,
-   the case study's way back (caseStudy.css) in reverse. It runs across the
-   card's last row but for the facet map's disc at its right (--bottom-row-*,
-   index.css); the card's padding puts the row where the case study's is. */
+/* The CTA the case study opens from (Cta.jsx, cta.css), in the card's ink.
+   Its row is the card's last, ending short of the facet map's disc at its
+   right (--bottom-row-*, index.css), and as tall as the disc, the CTA centred
+   on it, so the two share the bottom row the case study's close button sits
+   in too. The row is the container the CTA's line runs to the edge of. */
 .project-card__cta {
-  position: relative;
-  isolation: isolate;
   display: flex;
   align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  /* The label sizes against the pill's width (ProjectFocusSection). */
   container-type: inline-size;
-  min-block-size: var(--button-height);
+  min-block-size: var(--bottom-row-disc);
   margin-top: calc(0.9rem * var(--project-card-v));
   margin-inline-end: calc(var(--bottom-row-disc) + var(--bottom-row-gap));
-  padding: 0 16px 0.09em;
-  border-radius: var(--button-radius);
-  --squircle-radius: var(--button-radius);
-  --squircle-fill: var(--project-card-fg);
-  color: var(--project-card-bg);
-  text-align: center;
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
 }
 
-.project-card__cta:active {
+/* On the card everything is the card's ink, which already sits at full
+   contrast on its fill: the type has no brighter colour to go to, so a press
+   dims instead, and the light's peak and the particle are the ink too, laid
+   on normally. A white peak would vanish on a light card. */
+.project-card__cta .cta {
+  --cta-ink-hi: var(--cta-ink);
+  --cta-core: var(--cta-ink);
+  --cta-light-blend: normal;
+  --cta-focus-offset: 5px;
+}
+
+.project-card__cta .cta:active,
+.project-card__cta .cta--pressed {
   opacity: 0.7;
 }
 
-.project-card__cta:focus-visible {
-  outline: 2px solid var(--project-card-fg);
-  outline-offset: 3px;
+/* Desktop: the same CTA under the copy, 46px below it. The row spans the
+   copy's column, which is how far the line's extension runs. */
+.project-focus__cta {
+  container-type: inline-size;
+  margin-top: 46px;
 }

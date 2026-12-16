@@ -123,7 +123,7 @@ and JSON-LD in step with the current path.
 ## Links
 
 Navigation, the overview labels (`FacetLabels`) and the project CTAs
-(`KnockoutButton` with `href`) are real `<a href>`s. A plain left click runs the
+(`Cta` with `href`) are real `<a href>`s. A plain left click runs the
 in-page transition (`src/navigation/linkClick.js`); modified clicks (new tab,
 copy link) behave like normal links.
 

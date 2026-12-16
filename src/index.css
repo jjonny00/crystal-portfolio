@@ -3,6 +3,8 @@
 /* The site's type scale. Imported here so both entry points (the portfolio and
    the case-study catalog) get it. */
 @import './styles/type.css';
+/* The calls to action's tokens and styles (components/ui/Cta.jsx). */
+@import './styles/cta.css';
 
 * {
   margin: 0;
@@ -22,6 +24,21 @@
    value should appear. */
 :root {
   --page-bg: #050505;
+
+  /* The portfolio's own interface colours: the hero CTA, the résumé, About's
+     metrics, focus rings, the art wall's links. Change the accent here and every
+     portfolio-level control follows. A project's own controls take the
+     project's colour instead (projects.js), and the scene's light, particles
+     and materials have their own colours; none of them read these.
+
+       --accent-primary     glacial blue, the primary action and its line
+       --accent-highlight   what the primary brightens to on hover, focus, press
+       --accent-secondary   warm ivory, the secondary action (the About ink)
+       --accent-specular    the brief reflection that runs along a CTA's line */
+  --accent-primary: #A8DFFF;
+  --accent-highlight: #E4F5FF;
+  --accent-secondary: #FFFCEE;
+  --accent-specular: #FFFFFF;
 
   /* The sky behind the crystal as it renders (the default gradient in
      projectBackgrounds.js, after tone mapping), top and bottom: the loader's
@@ -179,18 +196,18 @@ h6,
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(100, 255, 218, 0.3);
+  background: rgb(from var(--accent-primary) r g b / 0.3);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 255, 218, 0.5);
+  background: rgb(from var(--accent-primary) r g b / 0.5);
 }
 
 /* Firefox scrollbar */
 html {
   scrollbar-width: thin;
-  scrollbar-color: rgba(100, 255, 218, 0.3) rgba(0, 0, 0, 0.1);
+  scrollbar-color: rgb(from var(--accent-primary) r g b / 0.3) rgba(0, 0, 0, 0.1);
 }
 
 /* MOBILE FIXES */
@@ -284,7 +301,7 @@ html {
 /* ACCESSIBILITY */
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid #64ffda;
+  outline: 2px solid var(--accent-primary);
   outline-offset: 2px;
 }
 

@@ -62,7 +62,8 @@
    about 20px of each other from 1280px up. */
 .about-section__content {
   --about-ink: #fffcee;
-  --about-accent: #64ffda;
+  /* The portfolio's accent (index.css): the metrics, the résumé, focus. */
+  --about-accent: var(--accent-primary);
 
   position: relative;
   width: 100%;
@@ -118,20 +119,43 @@
   transition: filter 160ms ease;
 }
 
+/* A quiet relation of the CTAs' line (cta.css): a hairline that starts under
+   the label at full ivory and thins away past it, then takes the accent on
+   hover and focus, on the CTAs' timings. No light or particle: it stays a caption. */
 .about-section__comics-label {
+  position: relative;
   justify-self: start;
-  padding-block-end: 0.15em;
-  border-block-end: 1px solid var(--about-accent);
+  padding-block-end: 0.2em;
   color: var(--about-ink);
-  transition: color 160ms ease;
+  transition: color var(--cta-exit-duration) var(--cta-ease-exit);
+}
+
+.about-section__comics-label::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-end: 0;
+  inline-size: calc(100% + 1.5em);
+  block-size: 1px;
+  background: linear-gradient(90deg, currentColor 0%, currentColor calc(100% - 1.5em), transparent 100%);
+  opacity: 0.55;
+  transition: opacity var(--cta-exit-duration) var(--cta-ease-exit);
 }
 
 .about-section__comics:hover .about-section__comics-panel {
   filter: brightness(1.08);
 }
 
-.about-section__comics:hover .about-section__comics-label {
+.about-section__comics:is(:hover, :focus-visible) .about-section__comics-label {
   color: var(--about-accent);
+  transition-duration: var(--cta-brighten-duration);
+  transition-timing-function: ease-out;
+}
+
+.about-section__comics:is(:hover, :focus-visible) .about-section__comics-label::after {
+  opacity: 1;
+  transition-duration: var(--cta-brighten-duration);
+  transition-timing-function: var(--cta-ease);
 }
 
 .about-section__comics:focus-visible {
@@ -141,62 +165,24 @@
 }
 
 /* ---- Résumé, Learning to Make Games and Bluesky ---- */
+
+/* One row on its baselines: the two CTAs (Cta.jsx, cta.css), then Bluesky, the
+   quietest, with room between them for the CTAs' lines to fade out. When the
+   row runs out of room they stack, flush left, a line apart. */
 .about-section__actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.9rem 1.75rem;
-  margin-top: clamp(1.5rem, 3.4svh, 2.25rem);
+  align-items: baseline;
+  gap: 1.5rem clamp(2.25rem, 3.6vw, 3.75rem);
+  margin-top: clamp(1.75rem, 3.8svh, 2.5rem);
 }
 
-/* The site's filled button (the case study's CTA): smoothed corners, the
-   button's height and padding, sized to its label, in the About accent with
-   the label in the page's dark. */
-.about-section__resume {
-  position: relative;
-  isolation: isolate;
-  display: inline-flex;
-  align-items: center;
-  box-sizing: border-box;
-  min-block-size: var(--button-height);
-  padding: 0 var(--button-padding-inline) 0.09em;
-  border-radius: var(--button-radius);
-  --squircle-radius: var(--button-radius);
-  --squircle-fill: var(--about-accent);
-  color: #050a12;
-  text-decoration: none;
-  white-space: nowrap;
-  -webkit-tap-highlight-color: transparent;
-  transition: opacity 200ms ease;
+/* A size down from the project and hero CTAs: About's title is a smaller
+   heading than theirs, and the pair sits inside a paragraph column. */
+.about-section__cta {
+  --cta-font-size: clamp(22px, calc(1.1vw + 13.5px), 32.5px);
 }
 
-.about-section__resume:hover {
-  opacity: 0.85;
-}
-
-/* The résumé and Learning to Make Games: one pair, kept together when the row
-   wraps, and stacking (each its label's width) once they no longer fit side by
-   side. */
-.about-section__buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-/* The second of the pair: the same button outlined rather than filled (the
-   case study's Back), in the accent, on the dark it sits over. */
-.about-section__retrospective {
-  --squircle-fill: transparent;
-  --squircle-stroke: var(--about-accent);
-  --squircle-stroke-width: 1px;
-  color: var(--about-accent);
-}
-
-.about-section__retrospective:hover {
-  opacity: 0.75;
-}
-
-.about-section__resume:focus-visible,
 .about-section__bluesky:focus-visible {
   outline: 2px solid var(--about-accent);
   outline-offset: 3px;
@@ -293,7 +279,7 @@
   line-height: 1.05;
   letter-spacing: -0.01em;
   text-transform: uppercase;
-  color: #64ffda;
+  color: var(--about-accent);
   margin: 0;
 }
 
@@ -365,6 +351,17 @@
 
   .about-section__stat-value {
     font-size: clamp(1.5rem, 6.5vw, 1.75rem); /* 24 -> 26 */
+  }
+
+  /* Stacked, the CTAs take the phone's CTA size (cta.css). */
+  .about-section__cta {
+    --cta-font-size: clamp(21px, 5.9vw, 25px);
+  }
+
+  .about-section__actions {
+    flex-direction: column;
+    align-items: flex-start;
+    row-gap: 1.6rem;
   }
 
   .about-section__stat-label {

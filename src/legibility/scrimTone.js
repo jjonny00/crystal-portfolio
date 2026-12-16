@@ -23,6 +23,7 @@
 //     opacity,    // 0–1, how much of the wash colour lands
 //     darkText,   // true = near-black copy on a light wash, for bright sections
 //     color,      // optional; defaults to the project's own sky (colorA)
+//     backdrop,   // optional; the luminance behind the CTA, measured (lib/ctaInk.js)
 //   }
 
 import projects from '../data/projects';
@@ -85,6 +86,8 @@ export const getScrimTone = (projectKey) => {
     rgb,
     opacity,
     ink: inverted ? DARK_INK : CREAM_INK,
+    // null: ctaInk.js assumes the bound for a dark or light scene.
+    backdrop: typeof scrim.backdrop === 'number' ? scrim.backdrop : null,
   };
 };
 

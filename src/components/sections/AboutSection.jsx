@@ -3,8 +3,7 @@
 import React from 'react';
 import { animated, useSpring } from '@react-spring/web';
 import '../../styles/about-section.css';
-import SquircleSurface from '../ui/SquircleSurface';
-import { ctaTypeStyle } from '../ui/ctaType';
+import Cta from '../ui/Cta';
 import { inPageLinkHandler } from '../../navigation/linkClick';
 import { ART_WALL_PATH, RETROSPECTIVE_PATH } from '../../navigation/routes';
 import {
@@ -41,7 +40,6 @@ const BlueskyMark = () => (
  */
 const AboutSection = ({
   visible = true,
-  isMobile = false,
   // Opens the art wall over the scene (App). The link is a real href, so a
   // modified click opens the wall's own URL in a new tab.
   onOpenArtWall = null,
@@ -79,29 +77,28 @@ const AboutSection = ({
             ))}
 
             <div className="about-section__actions">
-              {/* The résumé and the story of how it got here, as a pair: the
-                  second is the outlined button, and they wrap together. */}
-              <div className="about-section__buttons">
-                <a
-                  className="about-section__resume"
-                  href={ABOUT_RESUME.href}
-                  target="_blank"
-                  rel="noopener"
-                  style={ctaTypeStyle(isMobile)}
-                >
-                  <SquircleSurface />
-                  {ABOUT_RESUME.label}
-                </a>
-                <a
-                  className="about-section__resume about-section__retrospective"
-                  href={RETROSPECTIVE_PATH}
-                  onClick={onOpenRetrospective ? inPageLinkHandler(onOpenRetrospective) : undefined}
-                  style={ctaTypeStyle(isMobile)}
-                >
-                  <SquircleSurface />
-                  {RETROSPECTIVE_TITLE}
-                </a>
-              </div>
+              {/* The résumé in the portfolio's accent, and the story of how
+                  it got here as its quieter partner in ivory: the site's CTA
+                  (Cta.jsx), both. Bluesky stays a plain link beside them. */}
+              <Cta
+                variant="primary"
+                className="about-section__cta"
+                href={ABOUT_RESUME.href}
+                target="_blank"
+                rel="noopener"
+                annotation={ABOUT_RESUME.format}
+              >
+                {ABOUT_RESUME.title}
+              </Cta>
+              <Cta
+                variant="secondary"
+                // App focuses it by this class on the way back from the story.
+                className="about-section__cta about-section__retrospective"
+                href={RETROSPECTIVE_PATH}
+                onClick={onOpenRetrospective}
+              >
+                {RETROSPECTIVE_TITLE}
+              </Cta>
               <a
                 className="type-body-sm about-section__bluesky"
                 href={ABOUT_BLUESKY.href}

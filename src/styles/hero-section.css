@@ -120,7 +120,7 @@
 }
 
 /* A container so the CTA's type can size off the column (below). Flex, not
-   block, so the button sits on no line box and the block is exactly its height. */
+   block, so the CTA sits on no line box and the block is exactly its height. */
 .hero-section__cta-block {
   margin-top: clamp(2rem, 3.7svh, 4.5rem);
   display: flex;
@@ -128,73 +128,35 @@
   container-type: inline-size;
 }
 
-/* The arrow, then the filled pill. The arrow stays outside the pill: the
-   vertical line runs down out of it (VerticalEnergyLine.jsx). */
+/* The arrow, the label and its line (Cta.jsx, cta.css), flush with the copy's
+   left edge: the arrow is what the vertical line runs down out of
+   (VerticalEnergyLine.jsx), so it sits under the paragraph's first letter and
+   the label stands clear to its right.
+
+   The site's strongest action, so a size up from the others: 43px at 1728,
+   wherever the column has room for the whole composition at that size. Below
+   that it shrinks to fit: the label's advance ("Look Beneath the Surface",
+   10.98em in capitals at these settings), the arrow and its gap (1.2em) and
+   the line's extension past the label (1.75em; 1.25em on a phone) have to
+   fit the column. */
 .hero-section__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0;
-  border: 0;
-  border-radius: var(--button-radius);
-  background: transparent;
-  cursor: pointer;
-  color: #12101C;
-  transition: opacity 0.3s ease;
+  --cta-font-size: min(clamp(26px, calc(1.6vw + 15.4px), 43px), calc(100cqw / 13.93));
+  --cta-lead-gap: 0.6em;
 }
 
-.hero-section__cta:hover {
-  opacity: 0.82;
-}
-
-/* No drop shadow — the CTA sits flat on the scene. */
+/* As tall as the label and its line: from the capitals' top to the line, so
+   its point is level with the line under the label, and the vertical line
+   below it and the line beside it leave from the same height. */
 .hero-section__cta-arrow {
   display: block;
-  width: 19px;
-  height: 21px;
-  flex: 0 0 auto;
-  color: #ffffff;
+  inline-size: 0.62em;
+  block-size: calc(1cap + var(--cta-rule-offset) + var(--cta-rule-thickness));
 }
 
 .hero-section__cta-arrow > svg {
   display: block;
-}
-
-/* The shared button box (index.css --button-*), drawn with smoothed corners by
-   the SquircleSurface inside it. The small bottom padding centres the capitals
-   rather than the line box, which sits them about 1px low.
-
-   The label is 24px, as in the comp, wherever the column has room for the whole
-   CTA at that size. Below that it shrinks to fit: arrow and gap (35px), padding
-   (48px) and the label's 10.947em advance ("Look Beneath the Surface") have to
-   fit the column, so (100cqw - 83px) / 10.947. */
-.hero-section__cta-pill {
-  position: relative;
-  isolation: isolate;
-  display: inline-flex;
-  align-items: center;
-  box-sizing: border-box;
-  height: var(--button-height);
-  padding: 0 var(--button-padding-inline) 0.09em;
-  --squircle-radius: var(--button-radius);
-  --squircle-fill: #00F1E9;
-  font-size: clamp(14px, calc(9.135cqw - 7.58px), 24px);
-}
-
-/* Semi-condensed semibold, untracked. `font-stretch` and `--wdth` must always be
-   set together and agree: iOS Safari ignores a percentage font-stretch on this
-   face, so --wdth is what actually drives the axis there (see the note in
-   index.css). Setting one alone renders differently on iOS than everywhere else. */
-.hero-section__cta-label {
-  font-family: 'acumin-variable', 'Acumin VF', sans-serif;
-  font-size: 1em;
-  font-weight: 600;
-  font-stretch: 87.5%;
-  --wdth: 87.5;
-  line-height: 1;
-  letter-spacing: 0;
-  white-space: nowrap;
-  color: inherit;
+  inline-size: 100%;
+  block-size: 100%;
 }
 
 @media (max-width: 1024px) {
@@ -295,37 +257,17 @@
     color: rgb(255 250 230 / 0.96);
   }
 
-  /* Flush left even though the copy above it is centred: the CTA's arrow is what
-     the vertical line is measured from, and the line needs to run just inside the
-     left margin so the overview's labels can sit beside it. The label sizes to
-     the column (see the desktop rule), so the CTA spans it. */
+  /* Flush left with the copy. The vertical line isn't drawn on a phone, but
+     the arrow stays: it is the CTA's cue down. The CTA sits in the phone's
+     bottom row (--mobile-bottom-inset), where a project card's CTA and the
+     facet map do. */
   .hero-section__cta-block {
     margin-top: clamp(1.5rem, 4svh, 2.5rem);
   }
 
-  /* The vertical line isn't drawn on a phone, so the arrow needn't stand
-     beside the pill for it: it goes inside (HeroSection), and the pill spans
-     the column, its arrow and label centred together. It sits in the phone's
-     bottom row (--mobile-bottom-inset), where a project card's CTA and the
-     facet map do. */
+  /* The phone's CTA size, a step up (the hero's), where the column has room. */
   .hero-section__cta {
-    display: flex;
-    inline-size: 100%;
-  }
-
-  /* The other buttons' phone size (ctaType.js), 21px, where the column has
-     room: padding (48px), the arrow and gap (19px + 0.5em) and the label's
-     10.947em; under it, what fits. */
-  .hero-section__cta-pill {
-    flex: 1;
-    justify-content: center;
-    gap: 0.5em;
-    font-size: min(21px, calc((100cqw - 67px) / 11.447));
-  }
-
-  /* On the pill now, it takes the label's ink. */
-  .hero-section__cta-pill .hero-section__cta-arrow {
-    color: inherit;
+    --cta-font-size: min(clamp(23px, 6.6vw, 28px), calc(100cqw / 13.43));
   }
 }
 

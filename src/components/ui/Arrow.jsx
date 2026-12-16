@@ -1,12 +1,12 @@
 // src/components/ui/Arrow.jsx
 //
-// The site's arrow: the hero CTA's (HeroSection), straight strokes with square
-// ends and an open chevron head, turned to point any way. Drawn in the text's
+// The site's arrow: straight strokes with square ends and an open chevron
+// head, turned to point any way. Drawn in the text's
 // colour (currentColor) and sized by its container (CSS), so one shape serves
 // a 16px link and a headline alike, its strokes in proportion.
 //
-// The hero's own arrow stays inline there: it is the vertical line's anchor and
-// is measured at its exact 19 x 21 box.
+// The hero CTA's arrow is the taller CtaDownArrow below: a longer stem, so it
+// stands as tall as the label beside it and its point reaches the label's line.
 
 import React from 'react';
 
@@ -37,3 +37,19 @@ const Arrow = ({ direction = 'right', className, style }) => (
 );
 
 export default Arrow;
+
+// The hero CTA's arrow (HeroSection, and Simple view's hero): a long stem and
+// an open chevron, 2:3, sized by its container. Its stem is its centre, which
+// is where the hero's vertical line runs down from it.
+export const CtaDownArrow = ({ className }) => (
+  <svg
+    className={className}
+    viewBox="0 0 24 36"
+    fill="none"
+    preserveAspectRatio="xMidYMax meet"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path d="M12 0V34.6M2.6 25.2L12 34.6L21.4 25.2" stroke="currentColor" strokeWidth="3" />
+  </svg>
+);

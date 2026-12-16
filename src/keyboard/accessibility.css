@@ -103,7 +103,7 @@
 }
 
 .a11y-dialog :focus-visible {
-  outline: 2px solid #64ffda;
+  outline: 2px solid var(--accent-primary);
   outline-offset: 2px;
 }
 
@@ -225,8 +225,8 @@
 }
 
 .a11y-switch:checked {
-  border-color: #64ffda;
-  background-color: #64ffda;
+  border-color: var(--accent-primary);
+  background-color: var(--accent-primary);
 }
 
 .a11y-switch:checked::before {

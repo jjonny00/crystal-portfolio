@@ -26,7 +26,8 @@ import './simpleView.css';
 import Navigation from '../components/ui/Navigation';
 import AboutSection from '../components/sections/AboutSection';
 import { FACET_MAP_ORDER } from '../components/facetMap/facetMapData';
-import Arrow from '../components/ui/Arrow';
+import Arrow, { CtaDownArrow } from '../components/ui/Arrow';
+import Cta from '../components/ui/Cta';
 import ArtWallLayer from '../artWall/ArtWallLayer';
 import CaseStudyOverlay, { preloadCaseStudy } from '../caseStudies/CaseStudyOverlay';
 import { ARRIVAL_EXIT_LABEL } from '../caseStudies/system/caseStudyExit';
@@ -50,7 +51,6 @@ import { preloadEntryBody } from '../devlog/entries';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { MQ_MOBILE, MQ_REDUCED_MOTION } from '../config/breakpoints';
 import { projectCardColors } from '../lib/projectCardColors';
-import { inPageLinkHandler } from '../navigation/linkClick';
 import { NAVIGATION_DESTINATIONS } from '../navigation/navigationIntent';
 import { getProjectBySlug, parsePath, pathFor, projectPath } from '../navigation/routes';
 import { getPrerenderedScrollTop, removePrerenderedContent } from '../seo/prerenderedContent';
@@ -288,10 +288,15 @@ const SimpleHome = ({ route, reason }) => {
             <p className="type-body-lg simple-hero__body">
               <HeroBody />
             </p>
-            <a className="type-body simple-hero__cta" href={WORK_PATH} onClick={inPageLinkHandler(goToSection('work'))}>
+            <Cta
+              variant="primary"
+              className="simple-hero__cta"
+              href={WORK_PATH}
+              onClick={goToSection('work')}
+              lead={<CtaDownArrow className="simple-hero__cta-arrow" />}
+            >
               {HERO_CTA_LABEL}
-              <Arrow direction="down" className="simple-hero__cta-arrow" />
-            </a>
+            </Cta>
           </div>
         </section>
 

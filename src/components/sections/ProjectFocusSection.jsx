@@ -3,13 +3,11 @@ import { animated, useSpring } from '@react-spring/web';
 import { PROJECT_ROUTES } from '../../config/projectRouteTiming';
 import { msUntilProjectRouteContent } from '../../lib/projectRouteClock';
 import Headline from '../ui/Headline';
-import KnockoutButton from '../ui/KnockoutButton';
-import SquircleSurface from '../ui/SquircleSurface';
-import { ctaTypeStyle } from '../ui/ctaType';
+import Cta from '../ui/Cta';
 import { getScrimTone } from '../../legibility/scrimTone';
 import { projectPath } from '../../navigation/routes';
-import { inPageLinkHandler } from '../../navigation/linkClick';
 import { projectCardColors } from '../../lib/projectCardColors';
+import { ctaInkFor } from '../../lib/ctaInk';
 
 // The body copy's ink is authored, not measured: every project names it in
 // projects.js under `scrim.darkText`, and that answer holds at every screen size.
@@ -145,6 +143,9 @@ const ProjectFocusSection = ({
   // On mobile the copy sits on a solid card in the case study hero's colours,
   // so its ink is the card's and the legibility blends stay off.
   const { bg: cardBg, fg: cardFg } = projectCardColors(project);
+  // The CTA's colour over the scene: the accent, lifted (or deepened over a
+  // light wash) only as far as legibility needs (lib/ctaInk.js).
+  const ctaInk = ctaInkFor(headlineColor, tone.inverted, tone.backdrop);
   const copyClass = isMobile ? '' : COPY_CLASS;
 
   // Shared by every line of body copy, which is .type-body (type.css).
@@ -304,51 +305,36 @@ const ProjectFocusSection = ({
               and a control whose colour moves with the scene reads as a state
               change rather than as an affordance — which is equally true of it
               moving with `darkText`. The accent is the project's, full strength,
-              on every section and both screen sizes: it is the one place the
-              project's own colour reaches the copy block, and darkening it to
-              suit a light scrim cost more than it bought.
+              on every section: it is the one place the project's own colour
+              reaches the copy block besides the title.
 
-              Now the fill rather than the ink: the pill is the accent and the
-              label is cut out of it, so the scene reads through the letterforms.
-              See KnockoutButton for why that needs an SVG mask. */}
-          {/* Mobile: the case study's way back in reverse, a pill in the card's
-              ink with the label in its fill, across the card's last row but
-              for the facet map's disc at its right (project-card.css). Same
-              link and click as the button. */}
-          {displayProject.cta && isMobile && (
-            <animated.a
-              className="project-card__cta"
-              href={ctaHref}
-              onClick={inPageLinkHandler(openCaseStudy)}
+              Its colour is the accent made legible as text on the bare scene
+              (lib/ctaInk.js): the same hue, lifted (or, over a light wash,
+              deepened) only as far as contrast needs.
+
+              The site's CTA (Cta.jsx, cta.css): the label in the accent, flush
+              with the title and copy, over its line, whose extension runs on to
+              the column's edge, toward the fragment. The row is the container
+              the line measures that edge from. On a phone the card's ink is the
+              accent, and the row is the card's last, beside the facet map's
+              disc (project-card.css). */}
+          {displayProject.cta && (
+            <animated.div
+              className={isMobile ? 'project-card__cta' : 'project-focus__cta'}
               style={ctaSpring}
             >
-              <SquircleSurface />
-              {/* The hero CTA's phone size where the row has room for it;
-                  narrower, every project's label comes down together, to what
-                  fits the longest in the pill's width (cqi, project-card.css).
-                  Sized for "Designing Around Essence", 11.5 times its size
-                  across; today's longest, "How Turns Create Tension", is a
-                  little narrower (measured Nov 2026). */}
-              <span style={{ ...ctaTypeStyle(true), fontSize: 'min(21px, 8.6cqi)' }}>
+              <Cta
+                variant="project"
+                accent={isMobile ? cardFg : ctaInk.ink}
+                highlight={isMobile ? null : ctaInk.highlight}
+                href={ctaHref}
+                onClick={openCaseStudy}
+                extendToEdge
+                data-cta-project={project.facetKey || project.id}
+              >
                 {displayProject.cta}
-              </span>
-            </animated.a>
-          )}
-
-          {/* The space above the CTA. */}
-          {displayProject.cta && !isMobile && (
-            <div style={{ flex: '0 0 46px' }} />
-          )}
-
-          {displayProject.cta && !isMobile && (
-            <KnockoutButton
-              label={displayProject.cta}
-              color={headlineColor}
-              isMobile={isMobile}
-              href={ctaHref}
-              onClick={openCaseStudy}
-              springStyle={ctaSpring}
-            />
+              </Cta>
+            </animated.div>
           )}
         </div>
       </div>

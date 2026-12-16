@@ -39,8 +39,14 @@ export const ABOUT_STATS = [
 ];
 
 // The résumé is a static file in public/. It has to be there at deploy, or the
-// link is a 404.
-export const ABOUT_RESUME = { label: 'View Résumé (PDF)', href: '/jon-shaw-resume.pdf' };
+// link is a 404. `label` is the plain-text link (the prerendered page); About's
+// CTA sets `title` with `format` as a raised note after it.
+export const ABOUT_RESUME = {
+  label: 'View Résumé (PDF)',
+  title: 'View Résumé',
+  format: 'PDF',
+  href: '/jon-shaw-resume.pdf',
+};
 
 // Learning to Make Games (src/caseStudies/learning-to-make-games): a personal
 // retrospective, opened from the button beside the résumé and from the

@@ -1138,8 +1138,8 @@
   --squircle-stroke: currentColor;
   --squircle-stroke-width: 1px;
   color: var(--cs-color-a);
-  /* The label is the hero CTA's (.hero-section__cta-label): semi-condensed
-     semibold, untracked, in the copy's own case, at the CTA's size. */
+  /* The filled button's label: semi-condensed semibold, untracked, in the
+     copy's own case, 24px (21px on a phone). */
   font-family: var(--cs-font-sans);
   font-stretch: 87.5%;
   --wdth: 87.5;
@@ -1562,7 +1562,7 @@ a.cs-cta {
     inset-inline-start: var(--project-card-edge);
     inset-block-end: calc(var(--project-card-edge) + env(safe-area-inset-bottom, 0px));
     padding-inline: 16px;
-    font-size: 21px; /* the CTA's phone step (ctaType.js) */
+    font-size: 21px; /* the filled button's phone step */
   }
 
   /* Closing, it is the cross alone in a circle the disc's size: the way out
@@ -1587,7 +1587,7 @@ a.cs-cta {
     display: none;
   }
 
-  /* The CTA's phone step (ctaType.js), as the back button's. */
+  /* The filled button's phone step, as the back button's. */
   .cs-cta {
     font-size: 21px;
   }

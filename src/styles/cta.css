@@ -1,0 +1,493 @@
+/* src/styles/cta.css
+ *
+ * The portfolio's calls to action (components/ui/Cta.jsx): a line of display
+ * type over a lit line, and nothing else. No fill, no outline, no corners.
+ *
+ * The line is lit the way the Work overview's vertical energy line is
+ * (vertical-energy-line.css): a long saturated falloff around one concentrated
+ * white peak, colour-dodged onto the line beneath it, and a small persistent
+ * particle sitting on the line at that peak. At rest the particle and the peak
+ * sit where the solid line becomes its finer, fading extension. A pointer over
+ * the CTA draws them along the line toward it, with a little inertia, and
+ * lets them settle back when it leaves (Cta.jsx moves them: the only moving
+ * part, one custom property, --cta-light-dx). Hover and keyboard focus also
+ * raise the light and the particle and brighten the type; press flares them
+ * briefly. No loops: nothing moves unless a pointer is moving it.
+ *
+ * Layers, bottom to top, all under the label (aria-hidden):
+ *
+ *   .cta__line          the line's box: the label's width, the line's height
+ *     .cta__solid       the 2px line under the label (clips its light)
+ *       .cta__light     the travelling gradient, peak at --cta-light-dx
+ *     .cta__tail        the finer extension past the label, fading out
+ *       .cta__light     the same gradient, continuing into it
+ *     .cta__particle    core, bloom and horizontal reflection
+ *
+ * Every number worth tuning is a token below; a variant or a layout overrides
+ * tokens rather than restating rules.
+ *
+ *   primary     warm ivory type, an electric blue line and arrow (hero, résumé)
+ *   project     the project's colour, type and line (set inline by Cta.jsx)
+ *   secondary   the primary's language, quieter, in ivory (Learning to Make Games)
+ *
+ * These colours are the CTA's own. The site's shared accent (--accent-* in
+ * index.css: focus rings, About's metrics, the art wall) is left as it is.
+ */
+
+:root {
+  /* --- type (the label is .type-cta, type.css) --- */
+  --cta-font-size: clamp(24px, calc(1.25vw + 14.4px), 36px); /* 36 at 1728, 30 at 1280 */
+  --cta-font-weight: 700;
+  --cta-letter-spacing: 0.025em;
+
+  /* --- colours of the primary (the variants below set their own) --- */
+  --cta-ivory: #FFFCEE;            /* the headings' warm ivory */
+  --cta-electric: #00BBFF;         /* the energy line's blue */
+  --cta-indigo: rgb(41 39 181);    /* the energy line's deep end */
+
+  /* --- the line --- */
+  /* From the baseline to the top of the line, and its weight under the label. */
+  --cta-rule-offset: 8px;
+  --cta-rule-thickness: 2px;
+  /* The extension past the label: how far it runs, how fine it is, and how
+     strong it starts (it fades to nothing at its end). */
+  --cta-rule-extend: 1.75em;
+  --cta-rule-tail-thickness: 1px;
+  --cta-rule-tail-opacity: 0.6;
+
+  /* --- the light: the travelling gradient --- */
+  /* Its length, the white peak's place in it (the energy line's 37.98%), its
+     strength at rest and lit (hover, focus), and how it meets the line. */
+  --cta-light-width: 7.5em;
+  --cta-light-peak: 37.98%;
+  --cta-light-rest: 0.72;
+  --cta-light-active: 1;
+  --cta-light-blend: color-dodge;
+
+  /* --- the particle --- */
+  /* Its height: the line's, so it is a brighter piece of the line rather than
+     a dot on it. Its layers are as tall as this and differ in length. */
+  --cta-particle-height: var(--cta-rule-thickness);
+  /* Lengths along the line: the core, the bloom round it, the reflection. */
+  --cta-core-size: 3.5px;
+  --cta-bloom-size: 18px;
+  --cta-bloom-opacity: 0.7;
+  --cta-reflection-width: 36px;
+  --cta-reflection-opacity: 0.75;
+  /* Its luminosity at rest and lit: the bloom and reflection scale with it. */
+  --cta-particle-rest: 0.78;
+  --cta-particle-active: 1;
+  /* How much the bloom lengthens when lit, and on a press. */
+  --cta-bloom-lit-scale: 1.2;
+  --cta-bloom-press-scale: 1.45;
+
+  /* --- following the pointer (read by Cta.jsx) --- */
+  /* Time constants of the ease toward the pointer and back to rest. The return
+     is all but settled at about four of them (~480ms). */
+  --cta-follow-damping: 130ms;
+  --cta-return-damping: 120ms;
+
+  /* --- timing of the lit state --- */
+  --cta-brighten-duration: 140ms;
+  --cta-exit-duration: 480ms;
+  --cta-press-duration: 60ms;
+  --cta-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --cta-ease-exit: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+  /* --- the target --- */
+  --cta-min-target: 44px;
+  --cta-focus-offset: 8px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --cta-font-size: clamp(21px, 5.9vw, 25px); /* 23.7 at 402 */
+    --cta-rule-extend: 1.25em;
+    --cta-light-width: 6.5em;
+  }
+}
+
+/* --- the control ---------------------------------------------------------- */
+
+.cta {
+  /* The variant's colours:
+       ink, ink-hi   the type at rest, and lit
+       line          the line beneath the light
+       glow, deep    the light's falloff, near the peak and at its ends
+       core          the particle's core and the light's peak
+       lead          the lead (the hero's arrow)
+       focus         the focus ring */
+  --cta-ink: var(--cta-ivory);
+  --cta-ink-hi: #FFFFFF;
+  --cta-line-start: rgb(66 72 230 / 0.9);
+  --cta-line-end: rgb(20 140 240 / 0.85);
+  --cta-glow: var(--cta-electric);
+  --cta-deep: var(--cta-indigo);
+  --cta-core: #FFFFFF;
+  --cta-lead: var(--cta-electric);
+  --cta-focus: var(--cta-electric);
+
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: var(--cta-lead-gap, 0.55em);
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: var(--cta-ink);
+  font: inherit;
+  /* The label's size, here as well, so every em in the composition (the gap,
+     the arrow, the line's extension and light) is an em of the label. */
+  font-size: var(--cta-font-size);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--cta-exit-duration) var(--cta-ease-exit);
+}
+
+/* The hit area: at least --cta-min-target tall whatever the type size, centred
+   on the control and invisible. The drawn line and type never depend on it. */
+.cta::before {
+  content: '';
+  position: absolute;
+  inset-inline: -4px;
+  inset-block: min(-2px, calc((100% - var(--cta-min-target)) / 2));
+}
+
+/* The project's colour (Cta.jsx sets --cta-ink and --cta-ink-hi from it) runs
+   through the line and the light, its own hue to the ends of the falloff. The
+   line under the light is the colour, a little let through, so the light, which
+   raises it to the full colour and white at the peak, can be seen on it. */
+.cta--project {
+  --cta-line-start: rgb(from var(--cta-ink) r g b / 0.6);
+  --cta-line-end: rgb(from var(--cta-ink) r g b / 0.78);
+  --cta-glow: var(--cta-ink);
+  --cta-deep: var(--cta-ink);
+  --cta-lead: var(--cta-ink);
+  --cta-focus: var(--cta-ink);
+}
+
+/* The primary's treatment, turned down: ivory type a shade back from the
+   headings', an ivory line, a weaker light and a smaller, dimmer particle. */
+.cta--secondary {
+  --cta-ink: rgb(from var(--cta-ivory) r g b / 0.86);
+  --cta-ink-hi: var(--cta-ivory);
+  --cta-line-start: rgb(from var(--cta-ivory) r g b / 0.55);
+  --cta-line-end: rgb(from var(--cta-ivory) r g b / 0.7);
+  --cta-glow: rgb(255 236 200);
+  --cta-deep: rgb(190 170 150);
+  --cta-focus: var(--cta-ivory);
+  --cta-rule-tail-opacity: 0.45;
+  --cta-rule-extend: 1em;
+  --cta-light-width: 6em;
+  --cta-light-rest: 0.4;
+  --cta-light-active: 0.62;
+  --cta-bloom-size: 13px;
+  --cta-bloom-opacity: 0.4;
+  --cta-reflection-width: 26px;
+  --cta-reflection-opacity: 0.5;
+  --cta-particle-rest: 0.55;
+  --cta-particle-active: 0.8;
+}
+
+/* Something before the label (the hero's arrow), drawn in --cta-lead. */
+.cta__lead {
+  flex: none;
+  display: block;
+  color: var(--cta-lead);
+}
+
+.cta__lead > svg {
+  display: block;
+}
+
+/* The label and its line. The bottom padding is where the line sits. */
+.cta__body {
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+  padding-block-end: calc(var(--cta-rule-offset) + var(--cta-rule-thickness));
+}
+
+/* Trimmed to its capitals, so the box starts at the cap line and ends on the
+   baseline and the line's offset is measured from the visible lettering. The
+   baseline sits --cta-baseline em from the top of a line-height-1 box on this
+   face (Acumin at the CTA's settings, measured in Chrome Dec 2026); `cap` is
+   the face's own cap height (0.676em). */
+.cta__label {
+  --cta-baseline: 0.87;
+  display: block;
+  margin-block: calc(1cap - var(--cta-baseline) * 1em) calc((var(--cta-baseline) - 1) * 1em);
+  color: inherit;
+  text-wrap: balance;
+}
+
+/* A smaller, raised note after the label (PDF): half its size, the tops of
+   their capitals level. At half size, raising its baseline by its own cap
+   height does that. */
+.cta__annotation {
+  font-size: 0.5em;
+  letter-spacing: 0.06em;
+  vertical-align: 1cap;
+}
+
+/* --- the line ------------------------------------------------------------- */
+
+/* The line's box: from the label's first letter to its last, the line's
+   height, at the bottom of the body. Its right edge is where the particle
+   rests and where the extension starts. */
+.cta__line {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-end: 0;
+  inline-size: 100%;
+  block-size: var(--cta-rule-thickness);
+  pointer-events: none;
+}
+
+/* The 2px line under the label, running from deep to bright toward the
+   particle. It clips its share of the light. */
+.cta__solid {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(90deg, var(--cta-line-start), var(--cta-line-end));
+}
+
+/* The extension: finer and fainter, fading out, bottom-aligned with the line
+   so the two read as one edge thinning away. Its width is the variant's
+   (--cta-rule-extend), or the column's (.cta--to-edge, below). The fade is a
+   mask, so the light running on into it fades with it. */
+.cta__tail {
+  position: absolute;
+  inset-inline-start: 100%;
+  inset-block-end: 0;
+  inline-size: var(--cta-rule-tail-span, var(--cta-rule-extend));
+  block-size: var(--cta-rule-tail-thickness);
+  overflow: hidden;
+  background: rgb(from var(--cta-line-end) r g b / var(--cta-rule-tail-opacity));
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.4) 40%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.4) 40%, transparent 100%);
+}
+
+/* Out to the edge of the column instead (a project's CTA). The column is the
+   nearest inline-size container; the extension runs from the label's end to
+   its edge, and is gone if the label fills the column. */
+.cta--to-edge {
+  --cta-rule-tail-span: max(0px, calc(100cqi - 100%));
+}
+
+/* --- the light ------------------------------------------------------------ */
+
+/* The energy line's gradient, laid along the line: the deep colour at its
+   ends, the saturated glow, the white peak. Its ends fade to nothing here,
+   since this line, unlike the rail, is solid underneath and an end would show.
+   Both copies sit with their left edge on the line's end (the solid's right,
+   the tail's left) and move by the same --cta-light-dx, less the peak's place,
+   so the peak is on the particle wherever the particle is. */
+.cta__light {
+  position: absolute;
+  inset-block: 0;
+  inline-size: var(--cta-light-width);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(from var(--cta-deep) r g b / 0.4) 8%,
+    rgb(from var(--cta-glow) r g b / 0.75) 23.08%,
+    var(--cta-core) var(--cta-light-peak),
+    rgb(from var(--cta-glow) r g b / 0.75) 53.37%,
+    rgb(from var(--cta-deep) r g b / 0.4) 88%,
+    transparent 100%
+  );
+  mix-blend-mode: var(--cta-light-blend);
+  opacity: var(--cta-light-rest);
+  transform: translateX(calc(var(--cta-light-dx, 0px) - var(--cta-light-peak)));
+  transition: opacity var(--cta-exit-duration) var(--cta-ease-exit);
+}
+
+.cta__solid > .cta__light {
+  inset-inline-start: 100%;
+}
+
+.cta__tail > .cta__light {
+  inset-inline-start: 0;
+}
+
+/* --- the particle --------------------------------------------------------- */
+
+/* A point on the line's centre at its end, moved by --cta-light-dx. Its three
+   layers are centred on it, as tall as the line (--cta-particle-height) and
+   longer along it: the line brightening to white at one point. */
+.cta__particle {
+  position: absolute;
+  inset-inline-start: 100%;
+  inset-block-start: 50%;
+  inline-size: 0;
+  block-size: 0;
+  transform: translateX(var(--cta-light-dx, 0px));
+}
+
+.cta__particle > span {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  block-size: var(--cta-particle-height);
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+}
+
+/* The soft coloured bloom, fading out along the line either side. */
+.cta__bloom {
+  inline-size: var(--cta-bloom-size);
+  background: radial-gradient(
+    closest-side,
+    rgb(from var(--cta-glow) r g b / 0.75) 0%,
+    rgb(from var(--cta-glow) r g b / 0.32) 38%,
+    rgb(from var(--cta-deep) r g b / 0.1) 70%,
+    transparent 100%
+  );
+  opacity: calc(var(--cta-bloom-opacity) * var(--cta-particle-rest));
+  transition:
+    opacity var(--cta-exit-duration) var(--cta-ease-exit),
+    transform var(--cta-exit-duration) var(--cta-ease-exit);
+}
+
+/* The reflection: a longer, fainter glow along the line. */
+.cta__reflection {
+  inline-size: var(--cta-reflection-width);
+  background: radial-gradient(
+    closest-side,
+    rgb(from var(--cta-core) r g b / 0.95) 0%,
+    rgb(from var(--cta-glow) r g b / 0.5) 45%,
+    transparent 100%
+  );
+  opacity: calc(var(--cta-reflection-opacity) * var(--cta-particle-rest));
+  transition: opacity var(--cta-exit-duration) var(--cta-ease-exit);
+}
+
+/* The crisp core: hard-edged, the brightest point on the line. */
+.cta__core {
+  inline-size: var(--cta-core-size);
+  background: var(--cta-core);
+  opacity: min(1, calc(var(--cta-particle-rest) + 0.25));
+  transition: opacity var(--cta-exit-duration) var(--cta-ease-exit);
+}
+
+/* --- lit: hover (a pointer that hovers) and keyboard focus ----------------
+   The same rules twice, because :hover is kept to pointers that can hover: on
+   a touch screen it sticks after the tap and would hold the control lit.
+   Focus lights the CTA where it rests; only a pointer moves the light. */
+
+.cta:focus-visible {
+  color: var(--cta-ink-hi);
+  transition: color var(--cta-brighten-duration) ease-out;
+}
+
+.cta:focus-visible .cta__light {
+  opacity: var(--cta-light-active);
+  transition: opacity var(--cta-brighten-duration) ease-out;
+}
+
+.cta:focus-visible .cta__bloom {
+  opacity: calc(var(--cta-bloom-opacity) * var(--cta-particle-active));
+  transform: translate(-50%, -50%) scale(var(--cta-bloom-lit-scale), 1);
+  transition:
+    opacity var(--cta-brighten-duration) ease-out,
+    transform var(--cta-brighten-duration) var(--cta-ease);
+}
+
+.cta:focus-visible .cta__reflection {
+  opacity: calc(var(--cta-reflection-opacity) * var(--cta-particle-active));
+  transition: opacity var(--cta-brighten-duration) ease-out;
+}
+
+.cta:focus-visible .cta__core {
+  opacity: 1;
+  transition: opacity var(--cta-brighten-duration) ease-out;
+}
+
+@media (hover: hover) {
+  .cta:hover {
+    color: var(--cta-ink-hi);
+    transition: color var(--cta-brighten-duration) ease-out;
+  }
+
+  .cta:hover .cta__light {
+    opacity: var(--cta-light-active);
+    transition: opacity var(--cta-brighten-duration) ease-out;
+  }
+
+  .cta:hover .cta__bloom {
+    opacity: calc(var(--cta-bloom-opacity) * var(--cta-particle-active));
+    transform: translate(-50%, -50%) scale(var(--cta-bloom-lit-scale), 1);
+    transition:
+      opacity var(--cta-brighten-duration) ease-out,
+      transform var(--cta-brighten-duration) var(--cta-ease);
+  }
+
+  .cta:hover .cta__reflection {
+    opacity: calc(var(--cta-reflection-opacity) * var(--cta-particle-active));
+    transition: opacity var(--cta-brighten-duration) ease-out;
+  }
+
+  .cta:hover .cta__core {
+    opacity: 1;
+    transition: opacity var(--cta-brighten-duration) ease-out;
+  }
+}
+
+/* Keyboard focus also takes a ring, round the type and the line. */
+.cta:focus-visible {
+  outline: 2px solid var(--cta-focus);
+  outline-offset: var(--cta-focus-offset);
+}
+
+/* --- pressed: a mouse or a finger ----------------------------------------- */
+
+/* A brief flare: the light full, the bloom swelling. On a phone this is the
+   whole response, the light and particle staying where they rest. Cta.jsx
+   sets cta--pressed for any pointer and holds it long enough to be seen;
+   :active covers the keyboard (Space on a button). */
+.cta:active,
+.cta--pressed {
+  color: var(--cta-ink-hi);
+  transition: color var(--cta-press-duration) linear;
+}
+
+.cta:active .cta__light,
+.cta--pressed .cta__light {
+  opacity: 1;
+  transition: opacity var(--cta-press-duration) linear;
+}
+
+.cta:active .cta__bloom,
+.cta--pressed .cta__bloom {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(var(--cta-bloom-press-scale), 1);
+  transition:
+    opacity var(--cta-press-duration) linear,
+    transform var(--cta-press-duration) linear;
+}
+
+.cta:active .cta__reflection,
+.cta:active .cta__core,
+.cta--pressed .cta__reflection,
+.cta--pressed .cta__core {
+  opacity: 1;
+  transition: opacity var(--cta-press-duration) linear;
+}
+
+/* --- reduced motion ------------------------------------------------------- */
+
+/* The particle and the light stay where they rest (Cta.jsx doesn't follow the
+   pointer here) and only brighten; the bloom doesn't grow. (index.css already
+   shortens every transition to nothing.) */
+@media (prefers-reduced-motion: reduce) {
+  .cta .cta__bloom {
+    transform: translate(-50%, -50%) !important;
+  }
+}

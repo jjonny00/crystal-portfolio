@@ -7,7 +7,7 @@
 .art-wall {
   --art-wall-ink: #fffcee;
   --art-wall-muted: rgb(from #fffcee r g b / 0.72);
-  --art-wall-accent: #64ffda;
+  --art-wall-accent: var(--accent-primary);
   --art-wall-gap: 16px;
 
   position: fixed;

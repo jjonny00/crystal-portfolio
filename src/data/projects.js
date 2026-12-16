@@ -71,6 +71,9 @@ export const projects = [
     scrim: {
       opacity: 0.4,
       darkText: false,
+      // The CTA's backdrop (lib/ctaInk.js): measured luminance behind it, at its
+      // brightest (Dec 2026).
+      backdrop: 0.122,
       color: '#3c4375'
     },
     color: '#E3EFEC',
@@ -137,6 +140,9 @@ export const projects = [
     scrim: {
       opacity: 0.55,
       darkText: false,
+      // The CTA's backdrop (lib/ctaInk.js): measured luminance behind it, at its
+      // brightest (Dec 2026).
+      backdrop: 0.045,
       color: '#334a71'
     },
     technologies: ['Gameplay Systems', 'UX Design', 'Balancing'],
@@ -199,6 +205,9 @@ export const projects = [
     scrim: {
       opacity: 0.4,
       darkText: true,
+      // The CTA's backdrop (lib/ctaInk.js): measured luminance behind it, at its
+      // darkest (Dec 2026).
+      backdrop: 0.763,
       color: '#d6edec',
     },
     technologies: ['Product Strategy', 'UX Systems', 'Platform Design'],
@@ -258,6 +267,9 @@ export const projects = [
     scrim: {
       opacity: 0.2,
       darkText: false,
+      // The CTA's backdrop (lib/ctaInk.js): measured luminance behind it, at its
+      // brightest (Dec 2026).
+      backdrop: 0.044,
       color: '#303f69'
     },
     technologies: ['TBD', 'TBD', 'TBD'],
@@ -313,6 +325,9 @@ export const projects = [
     scrim: {
       opacity: 0.4,
       darkText: false,
+      // The CTA's backdrop (lib/ctaInk.js): measured luminance behind it, at its
+      // brightest (Dec 2026).
+      backdrop: 0.079,
       color: '#4f3c6b'
     },
     technologies: ['TBD', 'TBD', 'TBD'],
@@ -387,6 +402,9 @@ export const projects = [
     scrim: {
       opacity: 0.4,
       darkText: false,
+      // The CTA's backdrop (lib/ctaInk.js): measured luminance behind it, at its
+      // brightest (Dec 2026).
+      backdrop: 0.067,
       color: '#031028',
     },
     technologies: ['Spatial UX', 'Modular Platform Architecture', 'Production'],

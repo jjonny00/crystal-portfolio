@@ -10,7 +10,8 @@ import { getIntroTimeline, subscribeIntroTimeline } from '../../lib/introTimelin
 import { getHeroReformStart } from '../../lib/heroReformClock';
 import { HERO_RETURN_CINEMATIC } from '../../config/heroOverviewCinematicConfig';
 import Headline from '../ui/Headline';
-import SquircleSurface from '../ui/SquircleSurface';
+import Cta from '../ui/Cta';
+import { CtaDownArrow } from '../ui/Arrow';
 import '../../styles/hero-section.css';
 // The intro, long and short. Same shape as a project's `mobile` block in
 // data/projects.js: the phone gets its own tighter cut rather than the desktop
@@ -68,7 +69,6 @@ const RISE_PX = 24;
  */
 const HeroSection = ({
   visible = true,
-  isMobile = false,
   onScrollHint = null
 }) => {
   useProjectHeadlineColor();
@@ -161,20 +161,14 @@ const HeroSection = ({
     window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
   };
 
-  // Inline rather than an image, so it draws in currentColor: white on the
-  // scene beside the pill, the label's ink inside it on a phone
-  // (hero-section.css). In a span, which carries the rail anchor: the line
-  // measures it by offsetLeft/offsetWidth (VerticalEnergyLine), which an SVG
-  // element doesn't have.
+  // Inline rather than an image, so it draws in the CTA's colour and brightens
+  // with it. In a span, which carries the rail anchor: the vertical line runs
+  // down out of it, measured by offsetLeft/offsetWidth (VerticalEnergyLine),
+  // which an SVG element doesn't have. Sized in em, with the label
+  // (hero-section.css); its stem is its centre, which is where the line runs.
   const heroArrow = (
-    <span className="hero-section__cta-arrow" data-hero-rail-anchor aria-hidden="true">
-      <svg width="19" height="21" viewBox="0 0 19 21" fill="none" focusable="false">
-        <path
-          d="M1.0625 10.3394L10.5601 19.8388M17.9413 10.3395L8.44279 19.838M9.50194 0V19"
-          stroke="currentColor"
-          strokeWidth="3"
-        />
-      </svg>
+    <span className="hero-section__cta-arrow" data-hero-rail-anchor>
+      <CtaDownArrow />
     </span>
   );
 
@@ -215,21 +209,12 @@ const HeroSection = ({
         </animated.div>
 
         <animated.div style={pieceStyle(3)} className="hero-section__cta-block">
-          <button
-            type="button"
-            className="hero-section__cta"
-            onClick={handleScrollHint}
-          >
-            {/* Beside the pill, where the vertical line runs down out of it;
-                on a phone (no line there) inside it, and the pill spans the
-                column (hero-section.css). */}
-            {!isMobile && heroArrow}
-            <span className="hero-section__cta-pill">
-              <SquircleSurface />
-              {isMobile && heroArrow}
-              <span className="hero-section__cta-label">{HERO_CTA_LABEL}</span>
-            </span>
-          </button>
+          {/* The arrow, the label and its line are one target; the vertical
+              line running on down from the arrow is a layer of its own
+              (VerticalEnergyLine) and takes no clicks. */}
+          <Cta variant="primary" className="hero-section__cta" lead={heroArrow} onClick={handleScrollHint}>
+            {HERO_CTA_LABEL}
+          </Cta>
         </animated.div>
       </div>
     </div>
