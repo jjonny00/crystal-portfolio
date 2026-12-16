@@ -7,7 +7,8 @@
 //
 // Five sections, the finishing pass (November 2026): the studio's history and
 // work in the opening, the tacit-knowledge problem, the critique method, the
-// project-prep guide, and the reflection. Tone marks a chapter change rather
+// project-prep guide, and the reflection, which carries on into a rail of
+// studio photographs (December 2026). Tone marks a chapter change rather
 // than alternating: every section sits on colour B except two that paint no
 // background, so the crystal shows through — the hero, and the guide. Both
 // follow from that: the registry entry must stay 'reveal', and the overlay
@@ -18,6 +19,7 @@ import {
   CaseStudyPage,
   CaseStudyHero,
   SplitSection,
+  SequenceSection,
   FeatureSection,
   ConclusionSection,
   MediaGallery,
@@ -34,8 +36,8 @@ const ForestGiantCaseStudy = ({ project, onClose }) => {
       label={`${c.projectName} case study: ${c.title}`}
       onClose={onClose}
     >
-      {/* The studio's history is in the intro; three named examples of its
-          work run as a compact, captioned 3-up across the foot. */}
+      {/* The studio's history is in the intro; four named examples of its
+          work run as a compact, captioned 4-up across the foot. */}
       <CaseStudyHero
         tone="a"
         background="none"
@@ -44,7 +46,7 @@ const ForestGiantCaseStudy = ({ project, onClose }) => {
         intro={c.hero.intro}
         media={c.hero.media}
         metadata={c.hero.metadata}
-        after={<MediaGallery layout="3-up" items={c.hero.gallery} fit="cover" />}
+        after={<MediaGallery layout="4-up" items={c.hero.gallery} fit="cover" />}
       />
 
       <SplitSection
@@ -63,7 +65,7 @@ const ForestGiantCaseStudy = ({ project, onClose }) => {
         media={c.critique.media}
       />
 
-      {/* Four whole pages of the guide as a strip, swiped on a phone and read
+      {/* Seven whole pages of the guide as a strip, swiped on a phone and read
           full size in the viewer. */}
       <FeatureSection
         tone="a"
@@ -81,6 +83,12 @@ const ForestGiantCaseStudy = ({ project, onClose }) => {
         lessonsTitle={c.conclusion.lessonsTitle}
         lessons={c.conclusion.lessons}
       />
+
+      {/* The reflection carries on into the studio: three photographs, each
+          captioned, with no heading of their own. */}
+      <SequenceSection tone="b" continues>
+        <MediaRail items={c.studio.photos} />
+      </SequenceSection>
     </CaseStudyPage>
   );
 };

@@ -15,20 +15,29 @@ page order, starting at 1.
 
 ## Status
 
-Slots follow the finishing pass (November 2026).
+Slots follow the finishing pass (November 2026), with the December 2026 media pass
+(new hero, guide pages, Storywise, the studio rail).
 
 | Slot | Asset | Made from |
 | --- | --- | --- |
-| `hero.media` | `hero.webp` | `7R3A4885.jpg`, native size; already 3:2, the hero's frame |
-| `hero.gallery` | `quantified.webp` · `roth-river.webp` · `gross.webp` | The compact 3-up under the hero, captioned as studio credits. Larger than the package's recovered crops of the same images. `roth-river.webp` is still low resolution (540×360). |
+| `hero.media` | `hero.webp` | `7R3A4576.jpg` (a talk in the studio), native size; already 3:2, the hero's frame. It replaced `7R3A4885.jpg` (December 2026). |
+| `hero.gallery` | `quantified.webp` · `roth-river.webp` · `gross.webp` · `storywise.webp` | The compact 4-up under the hero, captioned as studio credits. `gross.webp` is `Gross Header.jpg` (the week view in hand), native size. `storywise.webp` is `atria.png` with the screenshot tab on its right edge cut off (12px), at 2000px; the gallery crops it to 3:2 and the viewer shows it whole. `roth-river.webp` is still low resolution (540×360). |
 | `explicit.media` | `studio-floor.webp` | `Downloads/A82A7348-hero.jpg` (2550×1076), cropped to 16:9 at full height (x 637–2550) |
-| `critique.media` | `workshop.webp` | `workshop-7930.tif`, resized; a general working session, labelled as one. The method is in the copy until the actual critique artifact turns up. |
-| `practice.pages` | `guide/page-09.webp` · `page-11` · `page-12` · `page-23` (each + `-full`) | `FG-Process-FlowChart-V0-0-1.pdf` pages 9, 11, 12 and 23, rendered flat at 1600px and 3200px wide. Whole pages, never cropped; a strip rendered by `MediaRail`. Page 11 is the package's `forest-project-prep.webp`. |
+| `critique.media` | `critique-notes.webp` | `7R3A5042.jpg`, native size: people writing notes over a table-sized map, the same workshop as the old hero. A general working session, labelled as one; the method is in the copy. It replaced `workshop.webp` (December 2026). |
+| `practice.pages` | `guide/page-03.webp` · `page-06` · `page-09` · `page-18` · `page-19` · `page-31` · `page-44` (each + `-full`) | `FG-Process-FlowChart-V0-0-1.pdf` pages 3, 6, 9, 18, 19, 31 and 44 (Jon's choice, December 2026), rendered flat with MuPDF at 1600px and 3200px wide, WebP q80. Whole pages, never cropped; a strip rendered by `MediaRail`. Pages 11, 12 and 23 were removed. |
+| `studio.photos` | `studio-life/on-site.webp` · `warmitupfg.webp` · `gridlock-show.webp` | The rail under the reflection, each captioned. `IMG_5212.JPG`, `warmitupfg-013.jpg` (both at 2400px) and `DSCF2346.jpg` (native). |
+| Crystal face (`projects.js` `faceVideo`) | `public/media/forest-giant/fg-reel-face.webm` · `.mp4` · `-poster.webp` | `reel-trimmed.mp4` (960×540, 24fps): centre-cropped to 472×540, the face's shape (its UV bounds are 0.876 wide to 1 high), turned 90° counter-clockwise for the video's UV transform, no audio; VP9 and H.264. The loop starts at 0:14.9 (the hand lettering a sign) and the first 14.9s run at the end, so the poster is a clear frame. The poster (`overlayImage`) is that first frame turned 90° clockwise, the way `preview-fg.webp` is stored. |
 
-Not imported any more: `studio-life/shipped-apps`, `dashboard-review`,
-`talk-night`, `gridlock-2019` and `warmitupfg`.
+Not imported any more: `workshop.webp`, `studio-life/shipped-apps`,
+`dashboard-review`, `talk-night` and `gridlock-2019`. `public/assets/projects/preview-fg.webp` is
+still the project's `imageUrl` and share image, but no longer its crystal face.
 
 ## Still to confirm
+
+- **Storywise caption:** "An app for Atria that records family stories, one question at a
+  time" is read from the screens; confirm the client and what it did.
+- **Studio rail captions:** `on-site` is captioned as GE installation testing (from the
+  earlier notes on `IMG_5212`); `#WARMITUPFG` and Gridlock are named from the photographs.
 
 - **Gallery captions:** the three are studio credits (name and what it did).
   Add Jon's role in a project only where it is confirmed. The Roth River caption
@@ -52,11 +61,10 @@ Not imported any more: `studio-life/shipped-apps`, `dashboard-review`,
   that workshop turns out to be the better-documented occasion.
 - `new_office_bog-11.jpg` — three people at laptops, seen through glass (black and white).
 - `IMG_2213.jpg` — a team meeting around the conference table.
-- `DSCF2326.jpg` · `DSCF2346.jpg` — an art show in the studio. The optional event
-  photograph for the rail, if its occasion adds specific context.
+- `DSCF2326.jpg` — the same art show as `DSCF2346.jpg`, which is in the studio rail.
 - `IMG_2389.jpg` · `2016-05-03 15.05.56.jpg` · `Office-door hero-1.jpg` — studio life
   (arcade cabinets, the sasquatch costume at the bar, the office door).
-- `7R3A7069.jpg` · `IMG_0070.JPG` — GE installation work, covered by the GE case study.
+- `7R3A7069.jpg` · `IMG_0070.JPG` — GE installation work; `7R3A7069` is in the GE case study's closing rail.
 - `MagicForest-Foliage.jpg` — close-up of the installation's foliage; the gesture
   photo shows the same build with the interaction.
 - `FGCaseStudies.pdf` — Big Ass Fans (page 18), Storywise (27), Realtree (26) and
@@ -81,12 +89,12 @@ Not imported any more: `studio-life/shipped-apps`, `dashboard-review`,
   (`Quantified-iphone-a.jpg`, `quantified-watch-screen.jpg`, 2000–2200px), the
   icon set, the watch on a wrist, a watch-and-logo lockup. The header photo
   matches the other photographs in the 3-up better than a flat mockup.
-- `gross/Gross Header.jpg` — a hand holding the week view; the chosen photo shows
-  the day view clearly.
+- `gross.webp`'s earlier source (the day view beside earbuds) gave way to
+  `Gross Header.jpg`, the week view in hand (December 2026).
 - `A82A7224.jpg` — the studio floor without people (colourful chairs, the
   mezzanine, sticky-note walls). A candidate for `responsibility.media` if an
   empty studio reads better than the current one with teams at work.
-- `IMG_5130.JPG` · `IMG_5212.JPG` · `IMG_0070 2.JPG` — GE installation testing in
+- `IMG_5130.JPG` · `IMG_0070 2.JPG` — GE installation testing in
   a factory (LED walls, server racks). Possible support for the GE paragraph in
   "Responsibility Grew with the Studio", but GE has its own case study.
 - `7a.jpg` · `7d.jpg` — Forest Giant social graphics (whiteboard sessions under
@@ -111,10 +119,6 @@ Not imported any more: `studio-life/shipped-apps`, `dashboard-review`,
   the rail's dashboard photo: a close-up of an Axis Point Alliance projects
   dashboard on a tablet, a small group around a laptop, and a wider view of the
   distillery dashboard on the wall screen.
-- `7R3A5042.jpg` — three people writing on sticky notes over a table-sized map,
-  same workshop as the hero. The strongest "written observations" photo for
-  `means.gallery[1]` if the hero changes or the workshop is the better-documented
-  occasion.
 - `7R3A0222.jpg` — people at their desks with someone standing behind them.
 - `7R3A0390.jpg` · `IMG_3851.JPG` — studio life: a game controller on the sofa,
   a card and video-game night.

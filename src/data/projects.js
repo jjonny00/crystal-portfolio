@@ -319,7 +319,14 @@ export const projects = [
     color: '#eb5928',
     headlineColor: '#f64733',
     imageUrl: '/assets/projects/preview-fg.webp',
-    overlayImage: '/assets/projects/preview-fg.webp'
+    // The face: the studio reel, black and white, centre-cropped to the face's
+    // shape. The poster is its first frame turned like preview-fg.webp (and all
+    // the low tier gets); faceVideo plays over it while Forest Giant is the
+    // project up (hooks/useFacetOverlayGeometry.js). The video is stored
+    // turned 90° counter-clockwise, the turn this face needs from the video's
+    // UV transform. See src/caseStudies/forest-giant/assets/README.md.
+    overlayImage: '/media/forest-giant/fg-reel-face-poster.webp',
+    faceVideo: '/media/forest-giant/fg-reel-face'
   },
   {
     id: 'project06',

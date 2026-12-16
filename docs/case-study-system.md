@@ -182,7 +182,8 @@ button and an expand button into the device's own full-screen player;
 optional enlargement, a `fullSrc` used only by the enlarged view, and
 `noUpscale` (with `width`, the image's pixel width), which keeps an image at or
 below 100% on the reader's screen and centres it when that caps it.
-`MediaGallery` arranges several of them (`2-up`, `3-up`, `stacked`, collapsing to
+`MediaGallery` arranges several of them (`2-up`, `3-up`, `4-up` (two by two below
+1200px), `stacked`, collapsing to
 one column on phones) and hands the whole set to the viewer when one is opened.
 
 `MediaRail` is the third arrangement: a row at one shared height, scrolled

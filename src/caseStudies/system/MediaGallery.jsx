@@ -10,7 +10,8 @@ import CaseStudyMedia from './CaseStudyMedia';
 import { useMediaViewer } from './MediaViewer';
 import { CaseStudyInline } from './CaseStudyText';
 
-export const GALLERY_LAYOUTS = ['2-up', '3-up', 'stacked'];
+// 4-up is two by two below 1200px, where four across would be too narrow.
+export const GALLERY_LAYOUTS = ['2-up', '3-up', '4-up', 'stacked'];
 
 const MediaGallery = ({
   items = [],

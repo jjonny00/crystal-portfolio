@@ -214,6 +214,13 @@
   padding-block-end: clamp(20px, 2.6vw, 44px);
 }
 
+/* A continuation that is only a stage (no heading or copy above it): the space
+   above is the section before's. The stage's own top margin would otherwise
+   collapse out through the unpadded top, opening a gap with no background. */
+.cs-section[data-continues] :is(.cs-sequence__stage, .cs-feature__stage):first-child {
+  margin-top: 0;
+}
+
 /* --------------------------------------------------------------------------
    Media
    -------------------------------------------------------------------------- */
@@ -437,6 +444,17 @@
 
 .cs-gallery[data-layout='3-up'] {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cs-gallery[data-layout='4-up'] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Four across leaves each item too narrow for its caption: two by two. */
+@media (max-width: 1199.98px) {
+  .cs-gallery[data-layout='4-up'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .cs-gallery[data-layout='stacked'] {
@@ -1649,7 +1667,8 @@ a.cs-cta {
 
   /* Multi-column galleries would be illegible at phone widths — stack them. */
   .cs-gallery[data-layout='2-up'],
-  .cs-gallery[data-layout='3-up'] {
+  .cs-gallery[data-layout='3-up'],
+  .cs-gallery[data-layout='4-up'] {
     grid-template-columns: minmax(0, 1fr);
   }
 

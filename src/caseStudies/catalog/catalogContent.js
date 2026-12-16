@@ -188,9 +188,9 @@ export const catalogContent = {
   },
 
   galleries: {
-    title: 'MediaGallery — 3-up and stacked',
+    title: 'MediaGallery — 3-up, 4-up and stacked',
     intro: [
-      'Fixed columns, height following. `layout` takes `2-up`, `3-up`, or `stacked`; multi-column layouts collapse to one column on phones, where three across would be illegible.',
+      'Fixed columns, height following. `layout` takes `2-up`, `3-up`, `4-up`, or `stacked`; 4-up is two by two below 1200px, and multi-column layouts collapse to one column on phones, where three across would be illegible.',
       'Every item routes through CaseStudyMedia, so opening one hands the whole set to the viewer. The 2-up is shown in the section above.',
     ],
     threeUp: [
@@ -198,11 +198,17 @@ export const catalogContent = {
       media('3-up item 2', 'Placeholder gallery image two.'),
       media('3-up item 3', 'Placeholder gallery image three.'),
     ],
+    fourUp: [
+      media('4-up item 1', 'Placeholder gallery image one.'),
+      media('4-up item 2', 'Placeholder gallery image two.'),
+      media('4-up item 3', 'Placeholder gallery image three.'),
+      media('4-up item 4', 'Placeholder gallery image four.'),
+    ],
     stacked: [
       media('Stacked item 1', 'Placeholder stacked image one.', { aspectRatio: '21 / 9' }),
       media('Stacked item 2', 'Placeholder stacked image two.', { aspectRatio: '21 / 9' }),
     ],
-    caption: 'Two galleries in one stage: 3-up above, stacked below.',
+    caption: 'Three galleries in one stage: 3-up, then 4-up, then stacked.',
   },
 
   mediaPrimitive: {

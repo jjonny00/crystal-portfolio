@@ -14,12 +14,19 @@
 // system placeholder at the correct size; supplying `src`/`fullSrc` later is the
 // only change needed to drop the real asset in.
 import heroImage from './assets/hero.webp';
-import proximityWall from './assets/proximity-wall.webp';
+import dubaiWall from './assets/dubai-wall.webp';
 import selectorFull from './assets/selector-full.webp';
 import selectorWide from './assets/selector-wide.webp';
 import selectorNarrow from './assets/selector-narrow.webp';
 import displayContentWall from './assets/display-content-wall.webp';
 import displayAmbient from './assets/display-ambient.webp';
+import wallLayers from './assets/wall-layers.webp';
+import touchTable from './assets/touch-table.webp';
+import conceptVisualization from './assets/concept-visualization.webp';
+import shanghaiExperiences from './assets/shanghai-experiences.webp';
+import locations from './assets/locations.webp';
+import shanghaiInstall from './assets/shanghai-install.webp';
+import ascendPlatform from './assets/ascend-platform.webp';
 
 export const geExperienceCentersContent = {
   projectName: 'GE EXPERIENCE CENTERS',
@@ -50,16 +57,16 @@ export const geExperienceCentersContent = {
       'The wall needed to work for a group at a distance and for one person curious about a particular topic. We designed the typography to read across the room. As someone approached a content block, it expanded while the neighboring topics stayed visible.',
       'We considered laser sensing, but its narrow detection area would have required visitors to stand in a particular spot. Sonar gave us broader coverage. Someone could walk naturally toward what interested them.',
     ],
-    // Rendered by MediaRail: the Dubai wall with its expanded block marked,
-    // then the interaction as two diagram states, each readable on its own.
+    // Rendered by MediaRail: the Dubai wall with one block expanded, then the
+    // interaction as two diagram states, each readable on its own.
     // The diagram is retrospective — drawn for this case study, not a project
     // artifact — and deliberately abstract: no sensor count, spacing, angle, or
     // distance is implied. One caption for the group.
     wall: {
-      key: 'proximity-wall',
-      src: proximityWall,
-      alt: 'A visitor standing before the Dubai interactive wall, a curved bank of displays with a row of content blocks across its middle. One block, nearest the visitor, is marked: “Expanded block. Approaching one topic reveals more detail. The surrounding topics stay in view.”',
-      aspectRatio: '1310 / 652',
+      key: 'dubai-wall',
+      src: dubaiWall,
+      alt: 'A visitor silhouetted before the Dubai interactive wall, a curved bank of displays with a row of content blocks across its middle — Taking People Further, Heart of Aviation, Welcome — in English and Arabic. The block nearest the visitor has expanded to show a photograph of an airport at dusk and a paragraph of text, while the topics around it stay in view.',
+      aspectRatio: '1090 / 500',
     },
     states: [
       {
@@ -147,6 +154,38 @@ export const geExperienceCentersContent = {
     ],
     caption:
       'The Experience Selector, and two experiences the Shanghai immersion area could offer.',
+    // Under the selector, with no heading of its own: more of what the
+    // displays could show, each captioned. Rendered by MediaRail.
+    more: [
+      {
+        key: 'wall-layers',
+        src: wallLayers,
+        alt: 'An illustration of four long display walls in a row, each a different kind of content: a dark starfield with the GE monogram, scattered coloured arcs, glowing data peaks, and streams of light with a person walking past as squares of light step along the floor.',
+        aspectRatio: '2000 / 1386',
+        caption: 'One wall, from ambient content to data',
+      },
+      {
+        key: 'touch-table',
+        src: touchTable,
+        alt: 'A hand reaching across an angled touchscreen showing a turning silver globe on a gear, beside panels of Arabic text.',
+        aspectRatio: '1010 / 430',
+        caption: 'A touchscreen, in Arabic',
+      },
+      {
+        key: 'concept-visualization',
+        src: conceptVisualization,
+        alt: 'A rendered scene: a model aircraft over a dark runway beside a pool of water, with glowing bar charts rising from the runway and a ring of bars around a rising chart.',
+        aspectRatio: '1010 / 561',
+        caption: 'Concept visualization',
+      },
+      {
+        key: 'shanghai-experiences',
+        src: shanghaiExperiences,
+        alt: 'Three views of the Shanghai center: a visitor before the curved immersion wall showing the city skyline and panels of content; a close-up of the ambient display’s diagonal bands of light; and a woman at a laptop at a long desk before a wall of flight routes and charts.',
+        aspectRatio: '2000 / 1517',
+        caption: 'Shanghai: the immersion wall, the ambient display, and a working session',
+      },
+    ],
   },
 
   // The ending: the regional platform story and the observed host behavior,
@@ -156,6 +195,31 @@ export const geExperienceCentersContent = {
     lessons: [
       'After Dubai proved the concept, GE approved two more centers. I worked with the lead for each region to accommodate different layouts, display sizes, and ideas. A request in one center could become a capability the other two could use.',
       'We saw guides and engineers grow more comfortable changing a space mid-conversation. That’s the outcome I’d point to: the person leading the visit could decide what the room did next.',
+    ],
+    // Under the reflection, with no heading of its own: the three cities, an
+    // installation, and the platform they shared. Rendered by MediaRail.
+    photos: [
+      {
+        key: 'locations',
+        src: locations,
+        alt: 'The three cities: the Shanghai skyline across the river at dusk, the Burj Khalifa rising over Dubai, and the Texas State Capitol in Austin.',
+        aspectRatio: '2000 / 1506',
+        caption: 'Shanghai, Dubai, and Austin',
+      },
+      {
+        key: 'shanghai-install',
+        src: shanghaiInstall,
+        alt: 'Black and white: a man in a hard hat stands on an unfinished floor before the curved Shanghai wall, which reads “Welcome to the GE Shanghai Collaborative Center!” in English and Chinese.',
+        aspectRatio: '2400 / 1350',
+        caption: 'Installing the Shanghai wall',
+      },
+      {
+        key: 'ascend-platform',
+        src: ascendPlatform,
+        alt: 'Screens of the AscendGP platform laid out on blue: the Experience Selector on a tablet at the centre, with the immersion wall’s controls, a plotting tool, and a room’s library of walls and playlists around it.',
+        aspectRatio: '2000 / 1511',
+        caption: 'AscendGP: the Experience Selector and the tools around it',
+      },
     ],
   },
 };

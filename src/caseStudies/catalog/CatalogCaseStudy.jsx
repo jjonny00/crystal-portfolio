@@ -146,6 +146,7 @@ const CatalogCaseStudy = ({ project, onClose }) => {
       {/* --- MediaGallery, remaining layouts ------------------------------ */}
       <SequenceSection tone="b" title={c.galleries.title} intro={c.galleries.intro}>
         <MediaGallery layout="3-up" items={c.galleries.threeUp} />
+        <MediaGallery layout="4-up" items={c.galleries.fourUp} />
         <MediaGallery
           layout="stacked"
           items={c.galleries.stacked}

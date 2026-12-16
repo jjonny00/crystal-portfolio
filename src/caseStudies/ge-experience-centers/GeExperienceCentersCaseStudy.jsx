@@ -7,6 +7,8 @@
 //
 // Four sections, the finishing pass (November 2026): the hero, then straight
 // to proximity, host control, and the regional platform story as the ending.
+// Host control and the ending each carry on into a captioned rail of photos
+// (December 2026).
 //
 // Tone marks a chapter change rather than alternating: every section sits on
 // colour B except two that paint no background, so the crystal shows through —
@@ -84,13 +86,23 @@ const GeExperienceCentersCaseStudy = ({ project, onClose }) => {
         <ExperienceSelectorStage selector={c.hosts.selector} states={c.hosts.states} />
       </FeatureSection>
 
+      {/* More of what the displays could show, still over the scene, each
+          item captioned. */}
+      <FeatureSection tone="a" background="none" align="start" continues>
+        <MediaRail items={c.hosts.more} />
+      </FeatureSection>
+
       {/* The ending: one platform, three centers, and what the hosts did with
-          it. */}
+          it; then the cities, an installation and the platform, under it. */}
       <ConclusionSection
         tone="b"
         lessonsTitle={c.conclusion.lessonsTitle}
         lessons={c.conclusion.lessons}
       />
+
+      <SequenceSection tone="b" continues>
+        <MediaRail items={c.conclusion.photos} />
+      </SequenceSection>
     </CaseStudyPage>
   );
 };
