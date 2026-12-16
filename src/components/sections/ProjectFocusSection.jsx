@@ -313,8 +313,8 @@ const ProjectFocusSection = ({
               and copy, over a line in the project's colour as long as the
               label. At rest the label is ivory (over a
               light wash, the copy's dark ink: ivory would vanish) and the line
-              holds the colour; engaged, the label fills with the accent, made
-              legible on the bare scene only as far as contrast needs
+              holds the colour; engaged, its light reaches along the label in
+              the accent, made legible on the bare scene only as far as contrast needs
               (lib/ctaInk.js). On a phone the label and line are the card's ink
               and the row is the card's last, beside the facet map's disc
               (project-card.css). */}

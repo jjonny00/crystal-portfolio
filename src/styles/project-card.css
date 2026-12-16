@@ -48,16 +48,19 @@
 /* On the card everything is the card's ink (Cta.jsx gets it as ink, accent
    and engaged type alike), which already sits at full contrast on its fill:
    the type has no colour to go to and light can't be added to a light card,
-   so no glow and no emission, the line laid on normally with the ink at its
+   so no light on the type and no emission, the line laid on normally with the ink at its
    hottest point, and a press dims instead. */
 .project-card__cta .cta {
   --cta-hot: var(--cta-ink);
   --cta-heat-blend: normal;
   --cta-emission-rest: 0;
   --cta-emission-active: 0;
-  --cta-glow-tight: 0;
-  --cta-glow-medium: 0;
-  --cta-glow-wide: 0;
+  --cta-lit-rest: 0;
+  --cta-lit-active: 0;
+  --cta-bloom-peak: 0;
+  --cta-bloom-active: 0;
+  --cta-halo-peak: 0;
+  --cta-halo-active: 0;
   --cta-focus-offset: 5px;
 }
 

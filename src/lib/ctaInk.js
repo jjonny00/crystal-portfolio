@@ -1,17 +1,18 @@
 // src/lib/ctaInk.js
 //
-// The colour a project's CTA fills with when engaged (hover, keyboard focus)
-// on the scene: the project's accent, at full saturation, moved only as far as
-// it has to to clear CTA_INK_CONTRAST against what is actually behind it. At
-// rest the label is warm ivory and the accent is in the line (cta.css); this
-// is only the engaged type, and the line and glow keep the raw accent.
+// The colour a project's CTA lights its type with (hover, keyboard focus; a
+// little at rest, near the line's hottest point) on the scene: the project's
+// accent, at full saturation, moved only as far as it has to to clear
+// CTA_INK_CONTRAST against what is actually behind it. The label is warm ivory
+// and the accent is in the line (cta.css); this is only the light on the type,
+// and the line keeps the raw accent.
 //
 // The move is lightness alone, in OKLCH: the hue is held, and so is the
 // chroma, except where sRGB has no colour that light at that chroma (a
 // saturated red can't get lighter without some of its chroma going), where it
 // keeps all it can. Lighter over the dark skies, darker over a light one (a
 // project whose scrim sets `darkText`). An accent that is all but white
-// (Second Sentence's) fills with pure white: the light, not a hue, is what
+// (Second Sentence's) lights it pure white: the light, not a hue, is what
 // tells its engaged state from its rest.
 //
 // What is behind it is measured, per project, and authored in projects.js
@@ -97,7 +98,7 @@ const inGamutAt = (L, C, h) => {
 const cache = new Map();
 
 /**
- * The colour a project's CTA type fills with when engaged, over the scene.
+ * The colour a project's CTA lights its type with, over the scene.
  * `lightBackdrop`: the preview's scrim is light (its `darkText`).
  * `backdropLuminance`: what was measured behind the CTA (`scrim.backdrop`).
  */

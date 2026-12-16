@@ -8,8 +8,9 @@
 //     [lead]                         something before the label (the hero's arrow)
 //     <span class="cta__body">
 //       <span class="cta__glow-text"> x3   the label again (generated content),
-//                                         invisible, casting the light the label
-//                                         gives off when engaged
+//                                         painted with the line's light: lit
+//                                         (over the label), its bloom and its
+//                                         spill (blurred, under it)
 //       <span class="cta__label">     the label (and its annotation): the name
 //       <span class="cta__line">      the line, its moving light and the light
 //                                         that light gives off
@@ -21,31 +22,32 @@
 // line and kept on it. Left of the CTA it sits under the first letter; across
 // it, it trails the mouse; past it, it waits at the last letter. With no
 // mouse (touch, or the mouse out of the window) it drifts home to the first
-// letter. Engaged (a pointer that hovers, or keyboard focus), the colour moves
-// into the type, on two clocks on purpose:
+// letter. The type is lit by it: the letters nearest it take its colour, at
+// rest a little. Engaged (a pointer that hovers, or keyboard focus), the light
+// opens up, on two clocks on purpose:
 //
-//   The type, at once, and the line it comes from. The line ignites (it flares
-//   and the light it gives off swells), the type overexposes (past the accent
-//   toward white) and settles into the accent, and three blurred copies of it
-//   flare and settle (a burst, then a restrained glow): Web Animations from the
-//   tokens, each started from wherever it is, so an interruption never jumps.
-//   Once per engagement: moving about inside does nothing, and coming straight
-//   back after leaving (--cta-burst-cooldown) brings the glow up without the
-//   burst, so crossing CTAs doesn't flash.
+//   The type, at once. The light flares out along the label past where it
+//   settles (--cta-lit-reach), the lit letters bloom and spill, and the line
+//   ignites (it flares and the light it gives off swells), all settling to a
+//   restrained glow: Web Animations from the tokens, each started from wherever
+//   it is, so an interruption never jumps. Once per engagement: moving about
+//   inside does nothing, and coming straight back after leaving
+//   (--cta-burst-cooldown) brings the light up without the burst, so crossing
+//   CTAs doesn't flash.
 //
 //   The line, slowly. Its hottest point drifts after the mouse the way the
 //   Work overview's energy line does (VerticalEnergyLine.jsx), with its two
 //   time constants: control passes between rest and the mouse over
 //   --cta-handoff-damping, and the light follows it over --cta-follow-damping.
 //   Keyboard focus takes it to --cta-focus-position. One custom property on
-//   the line, --cta-light-x, written from a requestAnimationFrame loop that
+//   the body (the line and the lit type both read it), --cta-light-x, written from a requestAnimationFrame loop that
 //   runs only while it is moving and the CTA is on screen: no React state,
 //   nothing at rest. One window listener serves every CTA (sharedMouse).
 //
 // Touch never engages (a tap would leave it stuck lit); a press of any pointer
-// sets cta--pressed for a brief flare, held long enough to be seen. Reduced
-// motion: the colour changes and a restrained glow, no burst, and the light
-// stays at rest.
+// sets cta--pressed for a brief flare (the whole label lit), held long enough
+// to be seen. Reduced motion: the whole label lit at once with a restrained
+// glow, no burst, and the light stays at rest.
 //
 // `onEngageChange` is there for the scene to listen to later (a fragment
 // answering its project's CTA): called with true when a pointer enters or the
@@ -57,27 +59,28 @@ import { MQ_REDUCED_MOTION } from '../../config/breakpoints';
 import { inPageLinkHandler } from '../../navigation/linkClick';
 
 const VARIANTS = new Set(['primary', 'project', 'secondary']);
-const GLOW_LAYERS = ['tight', 'medium', 'wide'];
+// The type's copies, bottom to top (cta.css).
+const GLOW_LAYERS = ['halo', 'bloom', 'lit'];
 
 // Fallbacks if the tokens can't be read (cta.css).
 const DEFAULTS = {
   follow: 420, // --cta-follow-damping: the Work line's POINTER_FOLLOW_MS
   handoff: 520, // --cta-handoff-damping: its POINTER_HANDOFF_MS
   focusPosition: 0.5,
-  attack: 80,
-  decay: 370,
-  glowExit: 320,
+  attack: 90,
+  decay: 520,
+  glowExit: 360,
   cooldown: 600,
-  spread: 1.06,
-  sustain: { tight: 0.45, medium: 0.12, wide: 0.04 },
-  overexpose: 40,
-  overexposeSettle: 260,
-  igniteScaleX: 2.6,
-  igniteScaleY: 1.8,
-  igniteBrightness: 1.9,
-  igniteSettle: 420,
+  igniteScaleX: 1.8,
+  igniteScaleY: 1.4,
+  igniteBrightness: 1.6,
+  igniteSettle: 520,
   lineExit: 700,
   textExit: 240,
+  // Each copy's strength at rest, engaged and at the burst's peak.
+  rest: { lit: 0.6, bloom: 0, halo: 0 },
+  active: { lit: 1, bloom: 0.55, halo: 0.3 },
+  peak: { lit: 1, bloom: 1, halo: 1 },
 };
 
 // The animations this component starts, told apart from CSS transitions.
@@ -109,23 +112,35 @@ const readTokens = (root) => {
     decay: readNumber(style, '--cta-glow-decay', DEFAULTS.decay),
     glowExit: readNumber(style, '--cta-glow-exit', DEFAULTS.glowExit),
     cooldown: readNumber(style, '--cta-burst-cooldown', DEFAULTS.cooldown),
-    spread: readNumber(style, '--cta-glow-wide-spread', DEFAULTS.spread),
-    overexpose: readNumber(style, '--cta-overexpose-accent', DEFAULTS.overexpose),
-    overexposeSettle: readNumber(style, '--cta-overexpose-settle', DEFAULTS.overexposeSettle),
     igniteScaleX: readNumber(style, '--cta-ignite-scale-x', DEFAULTS.igniteScaleX),
     igniteScaleY: readNumber(style, '--cta-ignite-scale-y', DEFAULTS.igniteScaleY),
     igniteBrightness: readNumber(style, '--cta-ignite-brightness', DEFAULTS.igniteBrightness),
     igniteSettle: readNumber(style, '--cta-ignite-settle', DEFAULTS.igniteSettle),
     lineExit: readNumber(style, '--cta-line-exit-duration', DEFAULTS.lineExit),
     textExit: readNumber(style, '--cta-exit-duration', DEFAULTS.textExit),
-    accentText: style.getPropertyValue('--cta-accent-text').trim(),
-    ink: style.getPropertyValue('--cta-ink').trim(),
-    emissionRest: readNumber(style, '--cta-emission-rest', 0.34),
-    emissionActive: readNumber(style, '--cta-emission-active', 0.7),
-    sustain: {
-      tight: readNumber(style, '--cta-glow-sustain-tight', DEFAULTS.sustain.tight),
-      medium: readNumber(style, '--cta-glow-sustain-medium', DEFAULTS.sustain.medium),
-      wide: readNumber(style, '--cta-glow-sustain-wide', DEFAULTS.sustain.wide),
+    emissionRest: readNumber(style, '--cta-emission-rest', 0.3),
+    emissionActive: readNumber(style, '--cta-emission-active', 0.6),
+    // The light's reach, as written (ems of the label): the registered
+    // property resolves them on the root.
+    reach: {
+      rest: style.getPropertyValue('--cta-lit-reach-rest').trim() || '2.25em',
+      active: style.getPropertyValue('--cta-lit-reach-active').trim() || '8em',
+      burst: style.getPropertyValue('--cta-lit-reach-burst').trim() || '14em',
+    },
+    rest: {
+      lit: readNumber(style, '--cta-lit-rest', DEFAULTS.rest.lit),
+      bloom: 0,
+      halo: 0,
+    },
+    active: {
+      lit: readNumber(style, '--cta-lit-active', DEFAULTS.active.lit),
+      bloom: readNumber(style, '--cta-bloom-active', DEFAULTS.active.bloom),
+      halo: readNumber(style, '--cta-halo-active', DEFAULTS.active.halo),
+    },
+    peak: {
+      lit: readNumber(style, '--cta-lit-active', DEFAULTS.peak.lit),
+      bloom: readNumber(style, '--cta-bloom-peak', DEFAULTS.peak.bloom),
+      halo: readNumber(style, '--cta-halo-peak', DEFAULTS.peak.halo),
     },
   };
 };
@@ -185,8 +200,9 @@ const sharedMouse = (() => {
 const useCtaLight = (rootRef, onEngageChangeRef) => {
   useEffect(() => {
     const root = rootRef.current;
+    const body = root?.querySelector('.cta__body');
     const line = root?.querySelector('.cta__line');
-    if (!root || !line || typeof window === 'undefined') return undefined;
+    if (!root || !body || !line || typeof window === 'undefined') return undefined;
     const glows = GLOW_LAYERS.map((name) => [name, root.querySelector(`.cta__glow-text--${name}`)])
       .filter(([, node]) => node);
     const rule = root.querySelector('.cta__rule');
@@ -212,7 +228,7 @@ const useCtaLight = (rootRef, onEngageChangeRef) => {
       const value = `${x.toFixed(2)}px`;
       if (value === written) return;
       written = value;
-      line.style.setProperty('--cta-light-x', value);
+      body.style.setProperty('--cta-light-x', value);
     };
 
     // Where the light is wanted, px from the line's start, kept on the line:
@@ -292,14 +308,19 @@ const useCtaLight = (rootRef, onEngageChangeRef) => {
       return animation;
     };
 
-    const glowTo = (layer, keyframes, duration) => animateFrom(layer, ['opacity', 'transform'], keyframes, duration, { fill: 'forwards' });
+    const glowTo = (layer, keyframes, duration) => animateFrom(layer, ['opacity'], keyframes, duration, { fill: 'forwards' });
 
-    // The burst's other parts. The line ignites: it flares and the light it
-    // gives off swells, settling as the type does. The type overexposes, past
-    // the accent toward white, and settles into the accent (cta--lit's colour,
-    // underneath, once it ends).
+    // The burst's other parts. The light flares out along the type past where
+    // it settles, and the line ignites: it flares and the light it gives off
+    // swells, settling a little after the type.
     const ignite = () => {
-      const { attack, igniteScaleX, igniteScaleY, igniteBrightness, igniteSettle, emissionActive } = tokens;
+      const { attack, decay, igniteScaleX, igniteScaleY, igniteBrightness, igniteSettle, emissionActive, reach } = tokens;
+      const total = attack + decay;
+      animateFrom(root, ['--cta-lit-reach'], [
+        { '--cta-lit-reach': reach.burst, offset: attack / total, easing: DECAY_EASING },
+        { '--cta-lit-reach': reach.active },
+      ], total);
+
       const lineTotal = attack + igniteSettle;
       const linePeak = attack / lineTotal;
       animateFrom(rule, ['filter'], [
@@ -310,24 +331,16 @@ const useCtaLight = (rootRef, onEngageChangeRef) => {
         { opacity: 1, transform: `scale(${igniteScaleX}, ${igniteScaleY})`, offset: linePeak, easing: DECAY_EASING },
         { opacity: emissionActive, transform: 'scale(1)' },
       ], lineTotal);
-
-      if (!tokens.accentText) return;
-      const textTotal = attack + tokens.overexposeSettle;
-      animateFrom(root, ['color'], [
-        {
-          color: `color-mix(in oklab, ${tokens.accentText} ${tokens.overexpose}%, white)`,
-          offset: attack / textTotal,
-          easing: 'cubic-bezier(0.3, 0, 0.2, 1)',
-        },
-        { color: tokens.accentText },
-      ], textTotal);
     };
 
-    // Engagement over mid-burst: everything eases back from where it is.
+    // Engagement over, mid-burst or not: everything eases back from where it
+    // is, and is handed back to the stylesheet once there.
     const extinguish = () => {
-      if (tokens.ink) {
-        animateFrom(root, ['color'], [{ color: tokens.ink }], reducedMotion() ? 1 : tokens.textExit, { easing: 'ease-out' });
-      }
+      const exit = reducedMotion() ? 1 : tokens.lineExit;
+      const reach = animateFrom(root, ['--cta-lit-reach'], [{ '--cta-lit-reach': tokens.reach.rest }], exit, {
+        easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)',
+      });
+      if (reach) reach.onfinish = () => reach.cancel();
       animateFrom(rule, ['filter'], [{ filter: 'brightness(1)' }], reducedMotion() ? 1 : tokens.textExit);
       animateFrom(emission, ['opacity', 'transform'], [
         { opacity: tokens.emissionRest, transform: 'scale(1)' },
@@ -343,21 +356,18 @@ const useCtaLight = (rootRef, onEngageChangeRef) => {
 
       const now = performance.now();
       const burst = !reducedMotion() && now - releasedAt > tokens.cooldown;
-      const { attack, decay, sustain, spread } = tokens;
+      const { attack, decay, active, peak } = tokens;
       const total = attack + decay;
       if (burst) ignite();
       glows.forEach(([name, layer]) => {
         if (!burst) {
-          glowTo(layer, [{ opacity: sustain[name], transform: 'none' }], reducedMotion() ? 1 : attack);
+          glowTo(layer, [{ opacity: active[name] }], reducedMotion() ? 1 : attack);
           return;
         }
-        // On at once, overexposed, then falling away to what it keeps. The
-        // wide spill also opens out a little as it goes.
-        const peak = attack / total;
-        const grow = name === 'wide';
+        // Up at once, then falling away to what it keeps.
         glowTo(layer, [
-          { opacity: 1, offset: peak, easing: DECAY_EASING, transform: 'none' },
-          { opacity: sustain[name], transform: grow ? `scale(${spread})` : 'none' },
+          { opacity: peak[name], offset: attack / total, easing: DECAY_EASING },
+          { opacity: active[name] },
         ], total);
       });
     };
@@ -369,9 +379,9 @@ const useCtaLight = (rootRef, onEngageChangeRef) => {
       root.classList.remove('cta--lit');
       onEngageChangeRef.current?.(false);
       extinguish();
-      glows.forEach(([, layer]) => {
-        const fade = glowTo(layer, [{ opacity: 0, transform: 'none' }], reducedMotion() ? 1 : tokens.glowExit);
-        // Gone: hand the layer back to its stylesheet (the press flare).
+      glows.forEach(([name, layer]) => {
+        const fade = glowTo(layer, [{ opacity: tokens.rest[name] }], reducedMotion() ? 1 : tokens.glowExit);
+        // At rest: hand the layer back to its stylesheet (the press flare).
         fade.onfinish = () => fade.cancel();
       });
     };
@@ -465,11 +475,11 @@ const useCtaLight = (rootRef, onEngageChangeRef) => {
 
 const Cta = React.forwardRef(({
   children,
-  /** primary (electric blue), project (`accent`), secondary (primary, quieter). */
+  /** primary (warm light), project (`accent`), secondary (primary, quieter). */
   variant = 'primary',
   /** The project's colour, full strength: the line, its light, the glow. */
   accent = null,
-  /** What the type fills with when engaged, if not `accent` (made legible). */
+  /** The light's colour on the type, if not `accent` (made legible). */
   accentText = null,
   /** The type at rest, if not the warm ivory (a light backdrop's dark ink). */
   ink = null,
@@ -521,9 +531,9 @@ const Cta = React.forwardRef(({
     </>
   );
 
-  // The glow's copies draw the label as generated content (cta.css), so the
-  // page holds its words once: not three more times for find-in-page, copying
-  // or the prerendered HTML. A label that isn't plain text has no glow.
+  // The lit copies draw the label as generated content (cta.css), so the page
+  // holds its words once: not three more times for find-in-page, copying or
+  // the prerendered HTML. A label that isn't plain text isn't lit.
   const glowText = typeof children === 'string' || typeof children === 'number'
     ? `${children}${annotation ? ' ' : ''}`
     : null;
