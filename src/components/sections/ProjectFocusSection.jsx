@@ -7,7 +7,7 @@ import Cta from '../ui/Cta';
 import { getScrimTone } from '../../legibility/scrimTone';
 import { projectPath } from '../../navigation/routes';
 import { projectCardColors } from '../../lib/projectCardColors';
-import { ctaInkFor } from '../../lib/ctaInk';
+import { ctaAccentTextFor } from '../../lib/ctaInk';
 
 // The body copy's ink is authored, not measured: every project names it in
 // projects.js under `scrim.darkText`, and that answer holds at every screen size.
@@ -143,9 +143,10 @@ const ProjectFocusSection = ({
   // On mobile the copy sits on a solid card in the case study hero's colours,
   // so its ink is the card's and the legibility blends stay off.
   const { bg: cardBg, fg: cardFg } = projectCardColors(project);
-  // The CTA's colour over the scene: the accent, lifted (or deepened over a
-  // light wash) only as far as legibility needs (lib/ctaInk.js).
-  const ctaInk = ctaInkFor(headlineColor, tone.inverted, tone.backdrop);
+  // The CTA's type over the scene, engaged: the accent, lightened (or
+  // deepened over a light wash) only as far as legibility needs
+  // (lib/ctaInk.js). At rest it is ivory, or over a light wash the copy's ink.
+  const ctaAccentText = ctaAccentTextFor(headlineColor, tone.inverted, tone.backdrop);
   const copyClass = isMobile ? '' : COPY_CLASS;
 
   // Shared by every line of body copy, which is .type-body (type.css).
@@ -308,16 +309,16 @@ const ProjectFocusSection = ({
               on every section: it is the one place the project's own colour
               reaches the copy block besides the title.
 
-              Its colour is the accent made legible as text on the bare scene
-              (lib/ctaInk.js): the same hue, lifted (or, over a light wash,
-              deepened) only as far as contrast needs.
-
-              The site's CTA (Cta.jsx, cta.css): the label in the accent, flush
-              with the title and copy, over its line, whose extension runs on to
-              the column's edge, toward the fragment. The row is the container
-              the line measures that edge from. On a phone the card's ink is the
-              accent, and the row is the card's last, beside the facet map's
-              disc (project-card.css). */}
+              The site's CTA (Cta.jsx, cta.css): the label flush with the title
+              and copy, over a line in the project's colour that runs on to the
+              column's edge, toward the fragment. The row is the container the
+              line measures that edge from. At rest the label is ivory (over a
+              light wash, the copy's dark ink: ivory would vanish) and the line
+              holds the colour; engaged, the label fills with the accent, made
+              legible on the bare scene only as far as contrast needs
+              (lib/ctaInk.js). On a phone the label and line are the card's ink
+              and the row is the card's last, beside the facet map's disc
+              (project-card.css). */}
           {displayProject.cta && (
             <animated.div
               className={isMobile ? 'project-card__cta' : 'project-focus__cta'}
@@ -325,8 +326,10 @@ const ProjectFocusSection = ({
             >
               <Cta
                 variant="project"
-                accent={isMobile ? cardFg : ctaInk.ink}
-                highlight={isMobile ? null : ctaInk.highlight}
+                accent={isMobile ? cardFg : headlineColor}
+                accentText={isMobile ? cardFg : ctaAccentText}
+                ink={isMobile ? cardFg : (tone.inverted ? copyInk : null)}
+                onLight={!isMobile && tone.inverted}
                 href={ctaHref}
                 onClick={openCaseStudy}
                 extendToEdge

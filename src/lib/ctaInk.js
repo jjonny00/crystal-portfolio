@@ -1,29 +1,28 @@
 // src/lib/ctaInk.js
 //
-// The colour a project's CTA is drawn in on the scene (desktop), and the one it
-// brightens to on hover and focus.
+// The colour a project's CTA fills with when engaged (hover, keyboard focus)
+// on the scene: the project's accent, at full saturation, moved only as far as
+// it has to to clear CTA_INK_CONTRAST against what is actually behind it. At
+// rest the label is warm ivory and the accent is in the line (cta.css); this
+// is only the engaged type, and the line and glow keep the raw accent.
 //
-// It starts as the project's accent and moves only as far as it has to to clear
-// CTA_INK_CONTRAST against what is actually behind it: lighter over the dark
-// skies, darker over a light one (a project whose scrim sets `darkText`). The
-// project's title keeps the accent exactly; the CTA is the one place the
-// accent has to work as text on a bare scene. The knockout pill it replaced
-// guaranteed its label's contrast with a fill, and a line of type has only its
-// own colour to do that with.
+// The move is lightness alone, in OKLCH: the hue is held, and so is the
+// chroma, except where sRGB has no colour that light at that chroma (a
+// saturated red can't get lighter without some of its chroma going), where it
+// keeps all it can. Lighter over the dark skies, darker over a light one (a
+// project whose scrim sets `darkText`). An accent that is all but white
+// (Second Sentence's) fills with pure white: the light, not a hue, is what
+// tells its engaged state from its rest.
 //
 // What is behind it is measured, per project, and authored in projects.js
 // (`scrim.backdrop`: the relative luminance of the settled preview behind the
 // label, at its brightest over a dark sky or its darkest over a light wash;
-// Dec 2026, 1728 x 1080, high tier). Unadjusted, Flying Axes' red measured
-// 2.8:1 there, Forest Giant's 2.3, GE's 2.6 and FundSeeder's green 1.7; Mesa
-// and Second Sentence clear it many times over and don't move. Each lift is
-// measured against the project's own backdrop rather than one bound for all,
-// so two near hues (Flying Axes' red, Forest Giant's red-orange) are not
-// lifted onto the same coral. The lift keeps the hue: a mix in OKLab toward
-// white (or black), the least that clears the bar.
+// Dec 2026, 1728 x 1080, high tier). Each is measured against the project's
+// own backdrop rather than one bound for all, so two near hues (Flying Axes'
+// red, Forest Giant's red-orange) are not moved onto the same colour.
 //
 // CTA_INK_CONTRAST is WCAG's 3:1 for large text (the CTA is 24px and up, bold)
-// with a little room for the scene's drift. Set it to 0 to draw every CTA in
+// with a little room for the scene's drift. Set it to 0 to fill every CTA with
 // its raw accent.
 
 export const CTA_INK_CONTRAST = 3.2;
@@ -33,9 +32,11 @@ export const CTA_INK_CONTRAST = 3.2;
 const DARK_BACKDROP_DEFAULT = 0.08;
 const LIGHT_BACKDROP_DEFAULT = 0.76;
 
-// How far toward white (or black) the highlight sits from the ink.
-const HIGHLIGHT_ON_DARK = 0.42;
-const HIGHLIGHT_ON_LIGHT = 0.3;
+// All but white: fill with white.
+const NEAR_WHITE_LIGHTNESS = 0.94;
+const NEAR_WHITE_CHROMA = 0.03;
+
+const LIGHTNESS_STEP = 0.004;
 
 const toLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const toGamma = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
@@ -53,7 +54,7 @@ const linearToHex = (rgb) => `#${rgb
 const luminance = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 
-// OKLab (Björn Ottosson's matrices).
+// OKLab (Björn Ottosson's matrices), and OKLCH from it.
 const linearToOklab = ([r, g, b]) => {
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
@@ -65,6 +66,7 @@ const linearToOklab = ([r, g, b]) => {
   ];
 };
 
+// Unclamped, so a colour outside sRGB shows as one.
 const oklabToLinear = ([L, a, b]) => {
   const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
   const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
@@ -73,37 +75,54 @@ const oklabToLinear = ([L, a, b]) => {
     4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
     -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
     -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
-  ].map(clamp01);
+  ];
 };
 
-const mixOklab = (from, to, t) => oklabToLinear(from.map((v, i) => v + (to[i] - v) * t));
+const lchToLinear = (L, C, h) => oklabToLinear([L, C * Math.cos(h), C * Math.sin(h)]);
+const inGamut = (rgb) => rgb.every((c) => c >= -1e-4 && c <= 1 + 1e-4);
 
-const WHITE = linearToOklab([1, 1, 1]);
-const BLACK = linearToOklab([0, 0, 0]);
+// The colour at lightness L and hue h with as much of chroma C as sRGB holds.
+const inGamutAt = (L, C, h) => {
+  if (inGamut(lchToLinear(L, C, h))) return lchToLinear(L, C, h).map(clamp01);
+  let low = 0;
+  let high = C;
+  for (let i = 0; i < 20; i += 1) {
+    const mid = (low + high) / 2;
+    if (inGamut(lchToLinear(L, mid, h))) low = mid;
+    else high = mid;
+  }
+  return lchToLinear(L, low, h).map(clamp01);
+};
+
 const cache = new Map();
 
 /**
- * `{ ink, highlight }` for a project's CTA over the scene.
+ * The colour a project's CTA type fills with when engaged, over the scene.
  * `lightBackdrop`: the preview's scrim is light (its `darkText`).
  * `backdropLuminance`: what was measured behind the CTA (`scrim.backdrop`).
  */
-export const ctaInkFor = (accent, lightBackdrop = false, backdropLuminance = null) => {
+export const ctaAccentTextFor = (accent, lightBackdrop = false, backdropLuminance = null) => {
   const key = `${accent}|${lightBackdrop}|${backdropLuminance}`;
   if (cache.has(key)) return cache.get(key);
 
   const hex = /^#[0-9a-f]{6}$/i.test(accent || '') ? accent : '#ffffff';
-  const base = linearToOklab(hexToLinear(hex));
-  const toward = lightBackdrop ? BLACK : WHITE;
+  const [L0, a, b] = linearToOklab(hexToLinear(hex));
+  const C = Math.hypot(a, b);
+  const h = Math.atan2(b, a);
   const backdrop = backdropLuminance ?? (lightBackdrop ? LIGHT_BACKDROP_DEFAULT : DARK_BACKDROP_DEFAULT);
 
-  let ink = hexToLinear(hex);
-  for (let t = 0; t <= 1.0001 && contrast(luminance(ink), backdrop) < CTA_INK_CONTRAST; t += 0.01) {
-    ink = mixOklab(base, toward, t);
+  let result;
+  if (L0 >= NEAR_WHITE_LIGHTNESS && C <= NEAR_WHITE_CHROMA) {
+    result = '#ffffff';
+  } else {
+    const step = lightBackdrop ? -LIGHTNESS_STEP : LIGHTNESS_STEP;
+    let colour = hexToLinear(hex);
+    for (let L = L0; L >= 0 && L <= 1 && contrast(luminance(colour), backdrop) < CTA_INK_CONTRAST; L += step) {
+      colour = inGamutAt(L, C, h);
+    }
+    result = linearToHex(colour);
   }
-  const inkLab = linearToOklab(ink);
-  const highlight = mixOklab(inkLab, toward, lightBackdrop ? HIGHLIGHT_ON_LIGHT : HIGHLIGHT_ON_DARK);
 
-  const result = { ink: linearToHex(ink), highlight: linearToHex(highlight) };
   cache.set(key, result);
   return result;
 };

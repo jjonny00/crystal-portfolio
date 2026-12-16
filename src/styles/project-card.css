@@ -46,14 +46,19 @@
   margin-inline-end: calc(var(--bottom-row-disc) + var(--bottom-row-gap));
 }
 
-/* On the card everything is the card's ink, which already sits at full
-   contrast on its fill: the type has no brighter colour to go to, so a press
-   dims instead, and the light's peak and the particle are the ink too, laid
-   on normally. A white peak would vanish on a light card. */
+/* On the card everything is the card's ink (Cta.jsx gets it as ink, accent
+   and engaged type alike), which already sits at full contrast on its fill:
+   the type has no colour to go to and light can't be added to a light card,
+   so no glow and no emission, the line laid on normally with the ink at its
+   hottest point, and a press dims instead. */
 .project-card__cta .cta {
-  --cta-ink-hi: var(--cta-ink);
-  --cta-core: var(--cta-ink);
-  --cta-light-blend: normal;
+  --cta-hot: var(--cta-ink);
+  --cta-heat-blend: normal;
+  --cta-emission-rest: 0;
+  --cta-emission-active: 0;
+  --cta-glow-tight: 0;
+  --cta-glow-medium: 0;
+  --cta-glow-wide: 0;
   --cta-focus-offset: 5px;
 }
 

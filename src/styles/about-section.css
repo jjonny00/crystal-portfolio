@@ -148,13 +148,13 @@
 
 .about-section__comics:is(:hover, :focus-visible) .about-section__comics-label {
   color: var(--about-accent);
-  transition-duration: var(--cta-brighten-duration);
+  transition-duration: var(--cta-text-in-duration);
   transition-timing-function: ease-out;
 }
 
 .about-section__comics:is(:hover, :focus-visible) .about-section__comics-label::after {
   opacity: 1;
-  transition-duration: var(--cta-brighten-duration);
+  transition-duration: var(--cta-text-in-duration);
   transition-timing-function: var(--cta-ease);
 }
 

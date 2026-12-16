@@ -1,35 +1,49 @@
 // src/components/ui/Cta.jsx
 //
 // The portfolio's call to action: a line of display type over a lit line, no
-// button chrome. The look, the tokens and the lit states are in styles/cta.css;
-// this component builds the markup they expect and moves the light.
+// button chrome. The look and every tunable number are in styles/cta.css; this
+// component builds the markup it expects and runs the two moving parts.
 //
 //   <a|button class="cta cta--{variant}">
-//     [lead]                       something before the label (the hero's arrow)
+//     [lead]                         something before the label (the hero's arrow)
 //     <span class="cta__body">
-//       <span class="cta__label type-cta">Label <span>annotation</span></span>
-//       <span class="cta__line">    the line, its extension, the light, the particle
+//       <span class="cta__glow-text"> x3   the label again (generated content),
+//                                         invisible, casting the light the label
+//                                         gives off when engaged
+//       <span class="cta__label">     the label (and its annotation): the name
+//       <span class="cta__line">      the line, its moving light and the light
+//                                         that light gives off
 //
-// The line and everything on it are decorative and hidden from assistive
-// technology; the label (and its annotation) is the accessible name.
+// Everything but the label is decorative and hidden from assistive technology.
 //
-// The light. A small particle and the white peak of a gradient sit on the line
-// where it becomes its extension. A pointer over the CTA draws them along the
-// line to the point under it, easing with a little inertia (the Work overview's
-// energy line follows the pointer the same way, VerticalEnergyLine.jsx), and
-// lets them ease back when it leaves. That is one custom property on the root,
-// --cta-light-dx (how far left of its resting place the light is, in px),
-// written from a requestAnimationFrame loop that runs only while the light is
-// moving and stops once it has settled: no React state, no loop at rest.
-// Brightness (hover, focus, press) is CSS, the press flagged by a class
-// (cta--pressed) this sets for any pointer, since :active is unreliable on
-// touch. Touch, keyboard focus and reduced motion never move the light; they
-// only brighten it.
+// At rest the line holds the colour and its hottest point sits under the
+// label's first letter. Engaged (a pointer that hovers, or keyboard focus),
+// the colour moves into the type, on two clocks on purpose:
+//
+//   The type, at once. It fills with the accent, and three blurred copies of it
+//   flare and settle (a burst, then a restrained glow), run as Web Animations
+//   on opacity from the tokens. Once per engagement: moving about inside does
+//   nothing, and coming straight back after leaving (--cta-burst-cooldown)
+//   brings the glow up without the burst, so crossing CTAs doesn't flash.
+//
+//   The line, slowly. Its hottest point drifts toward the pointer the way the
+//   Work overview's energy line does (VerticalEnergyLine.jsx), with its two
+//   time constants: control passes from rest to the pointer over
+//   --cta-handoff-damping, and the light follows the pointer over
+//   --cta-follow-damping; on leave control passes back and the light drifts
+//   home to the left edge. Keyboard focus moves it to --cta-focus-position.
+//   One custom property on the line, --cta-light-x, written from a
+//   requestAnimationFrame loop that runs only while it is moving: no React
+//   state, nothing at rest.
+//
+// Touch never engages (a tap would leave it stuck lit); a press of any pointer
+// sets cta--pressed for a brief flare, held long enough to be seen. Reduced
+// motion: the colour changes and a restrained glow, no burst, and the light
+// stays at rest.
 //
 // `onEngageChange` is there for the scene to listen to later (a fragment
-// answering its project's CTA). It is called with true when a pointer enters or
-// the control takes focus and false when they leave, and nothing is attached
-// unless it is passed.
+// answering its project's CTA): called with true when a pointer enters or the
+// control takes focus and false when they leave.
 
 import React, { useCallback, useEffect, useRef } from 'react';
 
@@ -37,91 +51,222 @@ import { MQ_REDUCED_MOTION } from '../../config/breakpoints';
 import { inPageLinkHandler } from '../../navigation/linkClick';
 
 const VARIANTS = new Set(['primary', 'project', 'secondary']);
+const GLOW_LAYERS = ['tight', 'medium', 'wide'];
 
-// If the tokens can't be read (cta.css: --cta-follow-damping, --cta-return-damping).
-const FOLLOW_MS = 130;
-const RETURN_MS = 120;
-// Within this of its target the light is settled and the loop stops.
-const SETTLED_PX = 0.15;
-// The press flare (cta--pressed) shows for at least this long, so a quick tap
-// is seen.
-const PRESS_MIN_MS = 140;
-
-const readMs = (element, name, fallback) => {
-  const value = parseFloat(getComputedStyle(element).getPropertyValue(name));
-  return Number.isFinite(value) && value > 0 ? value : fallback;
+// Fallbacks if the tokens can't be read (cta.css).
+const DEFAULTS = {
+  follow: 420, // --cta-follow-damping: the Work line's POINTER_FOLLOW_MS
+  handoff: 520, // --cta-handoff-damping: its POINTER_HANDOFF_MS
+  focusPosition: 0.5,
+  attack: 80,
+  decay: 370,
+  glowExit: 320,
+  cooldown: 600,
+  spread: 1.06,
+  sustain: { tight: 0.45, medium: 0.12, wide: 0.04 },
 };
 
-/** Draws the light along the line toward the pointer, and back to rest. */
-const useFollowingLight = (rootRef) => {
+// Settled: the loop stops.
+const SETTLED_INFLUENCE = 0.002;
+const SETTLED_PX = 0.1;
+// Below this much control the light is home, as on the Work line.
+const HOME_INFLUENCE = 0.01;
+// The burst's fall from its peak: held a moment (the light opening out), then
+// falling away quickly and easing into what it keeps.
+const DECAY_EASING = 'cubic-bezier(0.4, 0, 0.2, 1)';
+// The press flare shows for at least this long, so a quick tap is seen.
+const PRESS_MIN_MS = 140;
+
+const readNumber = (style, name, fallback) => {
+  const value = parseFloat(style.getPropertyValue(name));
+  return Number.isFinite(value) ? value : fallback;
+};
+
+const readTokens = (root) => {
+  const style = getComputedStyle(root);
+  return {
+    follow: Math.max(1, readNumber(style, '--cta-follow-damping', DEFAULTS.follow)),
+    handoff: Math.max(1, readNumber(style, '--cta-handoff-damping', DEFAULTS.handoff)),
+    focusPosition: readNumber(style, '--cta-focus-position', DEFAULTS.focusPosition),
+    attack: readNumber(style, '--cta-glow-attack', DEFAULTS.attack),
+    decay: readNumber(style, '--cta-glow-decay', DEFAULTS.decay),
+    glowExit: readNumber(style, '--cta-glow-exit', DEFAULTS.glowExit),
+    cooldown: readNumber(style, '--cta-burst-cooldown', DEFAULTS.cooldown),
+    spread: readNumber(style, '--cta-glow-wide-spread', DEFAULTS.spread),
+    sustain: {
+      tight: readNumber(style, '--cta-glow-sustain-tight', DEFAULTS.sustain.tight),
+      medium: readNumber(style, '--cta-glow-sustain-medium', DEFAULTS.sustain.medium),
+      wide: readNumber(style, '--cta-glow-sustain-wide', DEFAULTS.sustain.wide),
+    },
+  };
+};
+
+/** The line's light and the type's glow: engagement, the burst, the drift. */
+const useCtaLight = (rootRef, onEngageChangeRef) => {
   useEffect(() => {
     const root = rootRef.current;
     const line = root?.querySelector('.cta__line');
     if (!root || !line || typeof window === 'undefined') return undefined;
-    const reducedMotion = window.matchMedia?.(MQ_REDUCED_MOTION);
+    const glows = GLOW_LAYERS.map((name) => [name, root.querySelector(`.cta__glow-text--${name}`)])
+      .filter(([, node]) => node);
+    const reducedMotionQuery = window.matchMedia?.(MQ_REDUCED_MOTION);
+    const reducedMotion = () => Boolean(reducedMotionQuery?.matches);
 
-    let current = 0; // px from rest; 0 at the line's end, negative leftward
-    let target = 0;
-    let following = false;
-    let followMs = FOLLOW_MS;
-    let returnMs = RETURN_MS;
+    let tokens = readTokens(root);
+
+    /* -- the line: Work's pointer follow, along x ------------------------- */
+
+    let pointerInside = false;
+    let pointerX = 0; // the pointer projected onto the line, px from its start
+    let focused = false;
+    let influence = 0; // how much the pointer (or focus) has the light
+    let current = 0; // where the light is chasing, px from the line's start
     let frame = 0;
     let lastTime = 0;
+    let written = null;
 
-    const write = () => root.style.setProperty('--cta-light-dx', `${current.toFixed(2)}px`);
+    const write = (x) => {
+      const value = `${x.toFixed(2)}px`;
+      if (value === written) return;
+      written = value;
+      line.style.setProperty('--cta-light-x', value);
+    };
 
-    // Time constants rather than per-frame factors, so it feels the same at
-    // any frame rate, slow frames included (an exponential ease can't
-    // overshoot however long the step).
+    const target = () => {
+      if (pointerInside) return pointerX;
+      return tokens.focusPosition * line.getBoundingClientRect().width;
+    };
+
+    // Rest is 0, the line's start, so the light is current x influence.
     const tick = (now) => {
       const delta = lastTime ? Math.min(250, now - lastTime) : 16;
       lastTime = now;
-      current += (target - current) * (1 - Math.exp(-delta / (following ? followMs : returnMs)));
-      if (Math.abs(target - current) < SETTLED_PX) {
-        current = target;
-        write();
+      const wants = pointerInside || focused ? 1 : 0;
+      const aim = wants ? target() : 0;
+
+      influence += (wants - influence) * (1 - Math.exp(-delta / tokens.handoff));
+      if (influence < HOME_INFLUENCE && !wants) current = 0;
+      else current += (aim - current) * (1 - Math.exp(-delta / tokens.follow));
+
+      const settledOff = !wants && influence < SETTLED_INFLUENCE;
+      const settledOn = wants && 1 - influence < SETTLED_INFLUENCE && Math.abs(aim - current) < SETTLED_PX;
+      if (settledOff || settledOn) {
+        influence = wants;
+        current = aim;
+        write(current * influence);
         frame = 0;
         lastTime = 0;
         return;
       }
-      write();
+      write(current * influence);
       frame = requestAnimationFrame(tick);
     };
 
     const run = () => {
-      if (frame) return;
+      if (frame || reducedMotion()) return;
       lastTime = 0;
       frame = requestAnimationFrame(tick);
     };
 
-    // The pointer projected onto the line, kept on it.
     const aimAt = (clientX) => {
       const rect = line.getBoundingClientRect();
-      const x = Math.min(rect.width, Math.max(0, clientX - rect.left));
-      target = x - rect.width;
+      pointerX = Math.min(rect.width, Math.max(0, clientX - rect.left));
     };
 
-    const onEnter = (event) => {
-      if (event.pointerType === 'touch' || reducedMotion?.matches) return;
-      following = true;
-      followMs = readMs(root, '--cta-follow-damping', FOLLOW_MS);
-      returnMs = readMs(root, '--cta-return-damping', RETURN_MS);
-      aimAt(event.clientX);
+    /* -- the type: lit, the burst and the settle ------------------------- */
+
+    let lit = false;
+    let releasedAt = -Infinity;
+
+    const glowTo = (layer, keyframes, duration) => {
+      const from = parseFloat(getComputedStyle(layer).opacity) || 0;
+      layer.getAnimations().forEach((animation) => animation.cancel());
+      return layer.animate([{ opacity: from }, ...keyframes], {
+        duration: Math.max(1, duration),
+        fill: 'forwards',
+      });
+    };
+
+    const lightUp = () => {
+      if (lit) return;
+      lit = true;
+      tokens = readTokens(root);
+      root.classList.add('cta--lit');
+      onEngageChangeRef.current?.(true);
+
+      const now = performance.now();
+      const burst = !reducedMotion() && now - releasedAt > tokens.cooldown;
+      const { attack, decay, sustain, spread } = tokens;
+      const total = attack + decay;
+      glows.forEach(([name, layer]) => {
+        if (!burst) {
+          glowTo(layer, [{ opacity: sustain[name] }], reducedMotion() ? 1 : attack);
+          return;
+        }
+        // On at once, overexposed, then falling away to what it keeps. The
+        // wide spill also opens out a little as it goes.
+        const peak = attack / total;
+        const grow = name === 'wide';
+        glowTo(layer, [
+          { opacity: 1, offset: peak, easing: DECAY_EASING, ...(grow && { transform: 'scale(1)' }) },
+          { opacity: sustain[name], ...(grow && { transform: `scale(${spread})` }) },
+        ], total);
+      });
+    };
+
+    const lightDown = () => {
+      if (!lit) return;
+      lit = false;
+      releasedAt = performance.now();
+      root.classList.remove('cta--lit');
+      onEngageChangeRef.current?.(false);
+      glows.forEach(([, layer]) => {
+        const fade = glowTo(layer, [{ opacity: 0 }], reducedMotion() ? 1 : tokens.glowExit);
+        // Gone: hand the layer back to its stylesheet (the press flare).
+        fade.onfinish = () => fade.cancel();
+      });
+    };
+
+    const engagedChanged = () => {
+      if (pointerInside || focused) lightUp();
+      else lightDown();
       run();
+    };
+
+    /* -- input ------------------------------------------------------------ */
+
+    const onEnter = (event) => {
+      if (event.pointerType === 'touch') return;
+      tokens = readTokens(root);
+      aimAt(event.clientX);
+      pointerInside = true;
+      engagedChanged();
     };
 
     const onMove = (event) => {
-      if (!following) return;
+      if (!pointerInside) return;
       aimAt(event.clientX);
       run();
     };
 
-    // Back to rest from wherever it is: a quick re-entry picks it up mid-way.
     const onLeave = () => {
-      if (!following) return;
-      following = false;
-      target = 0;
-      run();
+      if (!pointerInside) return;
+      pointerInside = false;
+      engagedChanged();
+    };
+
+    // Keyboard focus only (:focus-visible): a click focuses too, and the
+    // pointer already has it.
+    const onFocus = () => {
+      if (!root.matches(':focus-visible')) return;
+      focused = true;
+      engagedChanged();
+    };
+
+    const onBlur = () => {
+      if (!focused) return;
+      focused = false;
+      engagedChanged();
     };
 
     // Pressed, by any pointer. :active alone isn't enough: on touch, Chrome
@@ -154,6 +299,8 @@ const useFollowingLight = (rootRef) => {
     root.addEventListener('pointercancel', onLeaveOrCancel);
     root.addEventListener('pointerdown', onDown);
     root.addEventListener('pointerup', onUp);
+    root.addEventListener('focus', onFocus);
+    root.addEventListener('blur', onBlur);
     return () => {
       root.removeEventListener('pointerenter', onEnter);
       root.removeEventListener('pointermove', onMove);
@@ -161,20 +308,27 @@ const useFollowingLight = (rootRef) => {
       root.removeEventListener('pointercancel', onLeaveOrCancel);
       root.removeEventListener('pointerdown', onDown);
       root.removeEventListener('pointerup', onUp);
+      root.removeEventListener('focus', onFocus);
+      root.removeEventListener('blur', onBlur);
       window.clearTimeout(releaseTimer);
       if (frame) cancelAnimationFrame(frame);
+      glows.forEach(([, layer]) => layer.getAnimations().forEach((animation) => animation.cancel()));
     };
-  }, [rootRef]);
+  }, [rootRef, onEngageChangeRef]);
 };
 
 const Cta = React.forwardRef(({
   children,
-  /** primary (ivory and electric blue), project (`accent`), secondary (quieter ivory). */
+  /** primary (electric blue), project (`accent`), secondary (primary, quieter). */
   variant = 'primary',
-  /** The type's colour, for the project variant: the line and light follow it. */
+  /** The project's colour, full strength: the line, its light, the glow. */
   accent = null,
-  /** What the type brightens to when lit, with `accent`; else the variant's. */
-  highlight = null,
+  /** What the type fills with when engaged, if not `accent` (made legible). */
+  accentText = null,
+  /** The type at rest, if not the warm ivory (a light backdrop's dark ink). */
+  ink = null,
+  /** Over a light backdrop: the light is laid on, not dodged, and not white. */
+  onLight = false,
   /** A link to this URL; a plain click still runs `onClick` in place. */
   href = null,
   onClick = null,
@@ -184,7 +338,7 @@ const Cta = React.forwardRef(({
   lead = null,
   /** A smaller, raised note after the label, part of its name: "PDF". */
   annotation = null,
-  /** Run the line's extension to the edge of the nearest inline-size container. */
+  /** Run the line on to the edge of the nearest inline-size container. */
   extendToEdge = false,
   onEngageChange = null,
   className = '',
@@ -197,42 +351,58 @@ const Cta = React.forwardRef(({
     if (typeof forwardedRef === 'function') forwardedRef(node);
     else if (forwardedRef) forwardedRef.current = node;
   }, [forwardedRef]);
-  useFollowingLight(rootRef);
+  const onEngageChangeRef = useRef(onEngageChange);
+  onEngageChangeRef.current = onEngageChange;
+  useCtaLight(rootRef, onEngageChangeRef);
 
   const kind = VARIANTS.has(variant) ? variant : 'primary';
   const classes = [
     'cta',
     `cta--${kind}`,
     extendToEdge && 'cta--to-edge',
+    onLight && 'cta--on-light',
     className,
   ].filter(Boolean).join(' ');
 
-  const engage = onEngageChange
-    ? {
-      onPointerEnter: (event) => { if (event.pointerType !== 'touch') onEngageChange(true); },
-      onPointerLeave: () => onEngageChange(false),
-      onFocus: () => onEngageChange(true),
-      onBlur: () => onEngageChange(false),
-    }
+  const colours = {
+    ...(accent && { '--cta-accent': accent }),
+    ...(accentText && { '--cta-accent-text': accentText }),
+    ...(ink && { '--cta-ink': ink }),
+  };
+
+  // A real space before the annotation, so the name reads "View Résumé PDF".
+  const text = (
+    <>
+      {children}
+      {annotation && <>{' '}<span className="cta__annotation">{annotation}</span></>}
+    </>
+  );
+
+  // The glow's copies draw the label as generated content (cta.css), so the
+  // page holds its words once: not three more times for find-in-page, copying
+  // or the prerendered HTML. A label that isn't plain text has no glow.
+  const glowText = typeof children === 'string' || typeof children === 'number'
+    ? `${children}${annotation ? ' ' : ''}`
     : null;
+  const glowNote = typeof annotation === 'string' ? annotation : undefined;
 
   const content = (
     <>
       {lead && <span className="cta__lead" aria-hidden="true">{lead}</span>}
       <span className="cta__body">
-        <span className="cta__label type-cta">
-          {children}
-          {/* A real space before it, so the name reads "View Résumé PDF". */}
-          {annotation && <>{' '}<span className="cta__annotation">{annotation}</span></>}
-        </span>
+        {glowText !== null && GLOW_LAYERS.map((name) => (
+          <span
+            key={name}
+            className={`cta__glow-text cta__glow-text--${name} type-cta`}
+            aria-hidden="true"
+            data-text={glowText}
+            data-annotation={glowNote}
+          />
+        ))}
+        <span className="cta__label type-cta">{text}</span>
         <span className="cta__line" aria-hidden="true">
-          <span className="cta__solid"><span className="cta__light" /></span>
-          <span className="cta__tail"><span className="cta__light" /></span>
-          <span className="cta__particle">
-            <span className="cta__bloom" />
-            <span className="cta__reflection" />
-            <span className="cta__core" />
-          </span>
+          <span className="cta__rule"><span className="cta__heat" /></span>
+          <span className="cta__emission" />
         </span>
       </span>
     </>
@@ -240,16 +410,9 @@ const Cta = React.forwardRef(({
 
   const shared = {
     ...rest,
-    ...engage,
     ref: setRef,
     className: classes,
-    style: accent || highlight
-      ? {
-        ...style,
-        ...(accent && { '--cta-ink': accent }),
-        ...(highlight && { '--cta-ink-hi': highlight }),
-      }
-      : style,
+    style: Object.keys(colours).length ? { ...style, ...colours } : style,
   };
 
   if (href) {
