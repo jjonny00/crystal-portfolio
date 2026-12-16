@@ -108,13 +108,20 @@
   /* The glow: three blurred copies of the label, at their peak (the burst):
      blur, and strength (the accent's alpha) of each shadow. The medium casts
      its shadow twice and the wide three times (cta__glow-text, below), since a
-     blur that wide spreads a thin letter's light very thin. */
-  --cta-glow-tight-blur: 5px;
-  --cta-glow-tight: 0.65;
+     blur that wide spreads a thin letter's light very thin. Light can't be
+     added to the scene from here (the CTA's ancestors isolate it, so blend
+     modes stop at its own layer), so the glow looks like light by its colour
+     instead: each layer has a white-hot core, the accent let up toward white
+     (--cta-glow-core-accent of it, the rest white), round the letters. */
+  --cta-glow-core-accent: 35%;
+  --cta-glow-core-blur: 2px;
+  --cta-glow-core: 0.8;
+  --cta-glow-tight-blur: 6px;
+  --cta-glow-tight: 0.75;
   --cta-glow-medium-blur: 24px;
-  --cta-glow-medium: 0.45;
+  --cta-glow-medium: 0.5;
   --cta-glow-wide-blur: 64px;
-  --cta-glow-wide: 0.25;
+  --cta-glow-wide: 0.3;
   /* What each keeps while engaged, as a fraction of its peak. */
   --cta-glow-sustain-tight: 0.45;
   --cta-glow-sustain-medium: 0.12;
@@ -128,6 +135,18 @@
   --cta-glow-exit: 320ms;
   --cta-burst-cooldown: 600ms;
   --cta-glow-wide-spread: 1.06;
+  /* The type overexposed at the burst's peak: --cta-overexpose-accent of the
+     accent, the rest white, settling into the accent over
+     --cta-overexpose-settle (read by Cta.jsx; a percentage without its %). */
+  --cta-overexpose-accent: 40;
+  --cta-overexpose-settle: 260ms;
+  /* The line igniting at the burst: it flares to --cta-ignite-brightness, and
+     the light it gives off swells by the two scales at full strength, both
+     settling over --cta-ignite-settle (read by Cta.jsx). */
+  --cta-ignite-brightness: 1.9;
+  --cta-ignite-scale-x: 2.6;
+  --cta-ignite-scale-y: 1.8;
+  --cta-ignite-settle: 420ms;
   /* The line's own brightening, slower than the type's. */
   --cta-line-in-duration: 260ms;
   --cta-line-exit-duration: 700ms;
@@ -315,14 +334,22 @@
   vertical-align: 1cap;
 }
 
+.cta__glow-text {
+  --cta-glow-hot: color-mix(in oklab, var(--cta-accent) var(--cta-glow-core-accent), white);
+}
+
 .cta__glow-text--tight {
-  text-shadow: 0 0 var(--cta-glow-tight-blur) rgb(from var(--cta-accent) r g b / var(--cta-glow-tight));
+  text-shadow:
+    0 0 var(--cta-glow-core-blur) rgb(from var(--cta-glow-hot) r g b / var(--cta-glow-core)),
+    0 0 var(--cta-glow-tight-blur) rgb(from var(--cta-accent) r g b / var(--cta-glow-tight));
   transition: opacity var(--cta-glow-exit) var(--cta-ease-exit);
 }
 
 .cta__glow-text--medium {
   --cta-glow-medium-shadow: 0 0 var(--cta-glow-medium-blur) rgb(from var(--cta-accent) r g b / var(--cta-glow-medium));
-  text-shadow: var(--cta-glow-medium-shadow), var(--cta-glow-medium-shadow);
+  text-shadow:
+    0 0 calc(var(--cta-glow-medium-blur) / 3) rgb(from var(--cta-glow-hot) r g b / var(--cta-glow-medium)),
+    var(--cta-glow-medium-shadow), var(--cta-glow-medium-shadow);
 }
 
 .cta__glow-text--wide {
@@ -409,7 +436,9 @@
   );
   mix-blend-mode: var(--cta-emission-blend);
   opacity: var(--cta-emission-rest);
-  transform: translate(calc(var(--cta-light-x, 0px) - 50%), -50%);
+  /* Placed by translate, so the ignition's swell (a transform, Cta.jsx) is
+     about its own centre wherever it is. */
+  translate: calc(var(--cta-light-x, 0px) - 50%) -50%;
   transition: opacity var(--cta-line-exit-duration) var(--cta-ease-exit);
 }
 

@@ -24,11 +24,14 @@
 // letter. Engaged (a pointer that hovers, or keyboard focus), the colour moves
 // into the type, on two clocks on purpose:
 //
-//   The type, at once. It fills with the accent, and three blurred copies of it
-//   flare and settle (a burst, then a restrained glow), run as Web Animations
-//   on opacity from the tokens. Once per engagement: moving about inside does
-//   nothing, and coming straight back after leaving (--cta-burst-cooldown)
-//   brings the glow up without the burst, so crossing CTAs doesn't flash.
+//   The type, at once, and the line it comes from. The line ignites (it flares
+//   and the light it gives off swells), the type overexposes (past the accent
+//   toward white) and settles into the accent, and three blurred copies of it
+//   flare and settle (a burst, then a restrained glow): Web Animations from the
+//   tokens, each started from wherever it is, so an interruption never jumps.
+//   Once per engagement: moving about inside does nothing, and coming straight
+//   back after leaving (--cta-burst-cooldown) brings the glow up without the
+//   burst, so crossing CTAs doesn't flash.
 //
 //   The line, slowly. Its hottest point drifts after the mouse the way the
 //   Work overview's energy line does (VerticalEnergyLine.jsx), with its two
@@ -67,7 +70,18 @@ const DEFAULTS = {
   cooldown: 600,
   spread: 1.06,
   sustain: { tight: 0.45, medium: 0.12, wide: 0.04 },
+  overexpose: 40,
+  overexposeSettle: 260,
+  igniteScaleX: 2.6,
+  igniteScaleY: 1.8,
+  igniteBrightness: 1.9,
+  igniteSettle: 420,
+  lineExit: 700,
+  textExit: 240,
 };
+
+// The animations this component starts, told apart from CSS transitions.
+const OWN = 'cta-light';
 
 // Settled: the loop stops.
 const SETTLED_INFLUENCE = 0.002;
@@ -96,6 +110,18 @@ const readTokens = (root) => {
     glowExit: readNumber(style, '--cta-glow-exit', DEFAULTS.glowExit),
     cooldown: readNumber(style, '--cta-burst-cooldown', DEFAULTS.cooldown),
     spread: readNumber(style, '--cta-glow-wide-spread', DEFAULTS.spread),
+    overexpose: readNumber(style, '--cta-overexpose-accent', DEFAULTS.overexpose),
+    overexposeSettle: readNumber(style, '--cta-overexpose-settle', DEFAULTS.overexposeSettle),
+    igniteScaleX: readNumber(style, '--cta-ignite-scale-x', DEFAULTS.igniteScaleX),
+    igniteScaleY: readNumber(style, '--cta-ignite-scale-y', DEFAULTS.igniteScaleY),
+    igniteBrightness: readNumber(style, '--cta-ignite-brightness', DEFAULTS.igniteBrightness),
+    igniteSettle: readNumber(style, '--cta-ignite-settle', DEFAULTS.igniteSettle),
+    lineExit: readNumber(style, '--cta-line-exit-duration', DEFAULTS.lineExit),
+    textExit: readNumber(style, '--cta-exit-duration', DEFAULTS.textExit),
+    accentText: style.getPropertyValue('--cta-accent-text').trim(),
+    ink: style.getPropertyValue('--cta-ink').trim(),
+    emissionRest: readNumber(style, '--cta-emission-rest', 0.34),
+    emissionActive: readNumber(style, '--cta-emission-active', 0.7),
     sustain: {
       tight: readNumber(style, '--cta-glow-sustain-tight', DEFAULTS.sustain.tight),
       medium: readNumber(style, '--cta-glow-sustain-medium', DEFAULTS.sustain.medium),
@@ -163,6 +189,8 @@ const useCtaLight = (rootRef, onEngageChangeRef) => {
     if (!root || !line || typeof window === 'undefined') return undefined;
     const glows = GLOW_LAYERS.map((name) => [name, root.querySelector(`.cta__glow-text--${name}`)])
       .filter(([, node]) => node);
+    const rule = root.querySelector('.cta__rule');
+    const emission = root.querySelector('.cta__emission');
     const reducedMotionQuery = window.matchMedia?.(MQ_REDUCED_MOTION);
     const reducedMotion = () => Boolean(reducedMotionQuery?.matches);
 
@@ -246,13 +274,64 @@ const useCtaLight = (rootRef, onEngageChangeRef) => {
     let lit = false;
     let releasedAt = -Infinity;
 
-    const glowTo = (layer, keyframes, duration) => {
-      const from = parseFloat(getComputedStyle(layer).opacity) || 0;
-      layer.getAnimations().forEach((animation) => animation.cancel());
-      return layer.animate([{ opacity: from }, ...keyframes], {
-        duration: Math.max(1, duration),
-        fill: 'forwards',
+    // From wherever the element is now (its computed values for `props`),
+    // replacing any animation of ours already on it. CSS transitions underneath
+    // are left to run: ours sit over them while they play.
+    const animateFrom = (element, props, keyframes, duration, options = {}) => {
+      if (!element) return null;
+      const style = getComputedStyle(element);
+      const from = Object.fromEntries(props.map((prop) => [prop, style.getPropertyValue(prop)]));
+      element.getAnimations().forEach((animation) => {
+        if (animation.id === OWN) animation.cancel();
       });
+      const animation = element.animate([from, ...keyframes], {
+        duration: Math.max(1, duration),
+        ...options,
+      });
+      animation.id = OWN;
+      return animation;
+    };
+
+    const glowTo = (layer, keyframes, duration) => animateFrom(layer, ['opacity', 'transform'], keyframes, duration, { fill: 'forwards' });
+
+    // The burst's other parts. The line ignites: it flares and the light it
+    // gives off swells, settling as the type does. The type overexposes, past
+    // the accent toward white, and settles into the accent (cta--lit's colour,
+    // underneath, once it ends).
+    const ignite = () => {
+      const { attack, igniteScaleX, igniteScaleY, igniteBrightness, igniteSettle, emissionActive } = tokens;
+      const lineTotal = attack + igniteSettle;
+      const linePeak = attack / lineTotal;
+      animateFrom(rule, ['filter'], [
+        { filter: `brightness(${igniteBrightness})`, offset: linePeak, easing: DECAY_EASING },
+        { filter: 'brightness(1)' },
+      ], lineTotal);
+      animateFrom(emission, ['opacity', 'transform'], [
+        { opacity: 1, transform: `scale(${igniteScaleX}, ${igniteScaleY})`, offset: linePeak, easing: DECAY_EASING },
+        { opacity: emissionActive, transform: 'scale(1)' },
+      ], lineTotal);
+
+      if (!tokens.accentText) return;
+      const textTotal = attack + tokens.overexposeSettle;
+      animateFrom(root, ['color'], [
+        {
+          color: `color-mix(in oklab, ${tokens.accentText} ${tokens.overexpose}%, white)`,
+          offset: attack / textTotal,
+          easing: 'cubic-bezier(0.3, 0, 0.2, 1)',
+        },
+        { color: tokens.accentText },
+      ], textTotal);
+    };
+
+    // Engagement over mid-burst: everything eases back from where it is.
+    const extinguish = () => {
+      if (tokens.ink) {
+        animateFrom(root, ['color'], [{ color: tokens.ink }], reducedMotion() ? 1 : tokens.textExit, { easing: 'ease-out' });
+      }
+      animateFrom(rule, ['filter'], [{ filter: 'brightness(1)' }], reducedMotion() ? 1 : tokens.textExit);
+      animateFrom(emission, ['opacity', 'transform'], [
+        { opacity: tokens.emissionRest, transform: 'scale(1)' },
+      ], reducedMotion() ? 1 : tokens.lineExit, { easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)' });
     };
 
     const lightUp = () => {
@@ -266,9 +345,10 @@ const useCtaLight = (rootRef, onEngageChangeRef) => {
       const burst = !reducedMotion() && now - releasedAt > tokens.cooldown;
       const { attack, decay, sustain, spread } = tokens;
       const total = attack + decay;
+      if (burst) ignite();
       glows.forEach(([name, layer]) => {
         if (!burst) {
-          glowTo(layer, [{ opacity: sustain[name] }], reducedMotion() ? 1 : attack);
+          glowTo(layer, [{ opacity: sustain[name], transform: 'none' }], reducedMotion() ? 1 : attack);
           return;
         }
         // On at once, overexposed, then falling away to what it keeps. The
@@ -276,8 +356,8 @@ const useCtaLight = (rootRef, onEngageChangeRef) => {
         const peak = attack / total;
         const grow = name === 'wide';
         glowTo(layer, [
-          { opacity: 1, offset: peak, easing: DECAY_EASING, ...(grow && { transform: 'scale(1)' }) },
-          { opacity: sustain[name], ...(grow && { transform: `scale(${spread})` }) },
+          { opacity: 1, offset: peak, easing: DECAY_EASING, transform: 'none' },
+          { opacity: sustain[name], transform: grow ? `scale(${spread})` : 'none' },
         ], total);
       });
     };
@@ -288,8 +368,9 @@ const useCtaLight = (rootRef, onEngageChangeRef) => {
       releasedAt = performance.now();
       root.classList.remove('cta--lit');
       onEngageChangeRef.current?.(false);
+      extinguish();
       glows.forEach(([, layer]) => {
-        const fade = glowTo(layer, [{ opacity: 0 }], reducedMotion() ? 1 : tokens.glowExit);
+        const fade = glowTo(layer, [{ opacity: 0, transform: 'none' }], reducedMotion() ? 1 : tokens.glowExit);
         // Gone: hand the layer back to its stylesheet (the press flare).
         fade.onfinish = () => fade.cancel();
       });
@@ -373,7 +454,11 @@ const useCtaLight = (rootRef, onEngageChangeRef) => {
       unsubscribe();
       visibility?.disconnect();
       if (frame) cancelAnimationFrame(frame);
-      glows.forEach(([, layer]) => layer.getAnimations().forEach((animation) => animation.cancel()));
+      [...glows.map(([, layer]) => layer), rule, emission, root].forEach((element) => {
+        element?.getAnimations().forEach((animation) => {
+          if (animation.id === OWN) animation.cancel();
+        });
+      });
     };
   }, [rootRef, onEngageChangeRef]);
 };
