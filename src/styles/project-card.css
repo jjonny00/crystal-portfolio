@@ -36,11 +36,10 @@
    Its row is the card's last, ending short of the facet map's disc at its
    right (--bottom-row-*, index.css), and as tall as the disc, the CTA centred
    on it, so the two share the bottom row the case study's close button sits
-   in too. The row is the container the CTA's line runs to the edge of. */
+   in too. */
 .project-card__cta {
   display: flex;
   align-items: center;
-  container-type: inline-size;
   min-block-size: var(--bottom-row-disc);
   margin-top: calc(0.9rem * var(--project-card-v));
   margin-inline-end: calc(var(--bottom-row-disc) + var(--bottom-row-gap));
@@ -67,9 +66,7 @@
   opacity: 0.7;
 }
 
-/* Desktop: the same CTA under the copy, 46px below it. The row spans the
-   copy's column, which is how far the line's extension runs. */
+/* Desktop: the same CTA under the copy, 46px below it. */
 .project-focus__cta {
-  container-type: inline-size;
   margin-top: 46px;
 }

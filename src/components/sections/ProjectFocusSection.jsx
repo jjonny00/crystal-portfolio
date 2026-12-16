@@ -310,9 +310,8 @@ const ProjectFocusSection = ({
               reaches the copy block besides the title.
 
               The site's CTA (Cta.jsx, cta.css): the label flush with the title
-              and copy, over a line in the project's colour that runs on to the
-              column's edge, toward the fragment. The row is the container the
-              line measures that edge from. At rest the label is ivory (over a
+              and copy, over a line in the project's colour as long as the
+              label. At rest the label is ivory (over a
               light wash, the copy's dark ink: ivory would vanish) and the line
               holds the colour; engaged, the label fills with the accent, made
               legible on the bare scene only as far as contrast needs
@@ -332,7 +331,6 @@ const ProjectFocusSection = ({
                 onLight={!isMobile && tone.inverted}
                 href={ctaHref}
                 onClick={openCaseStudy}
-                extendToEdge
                 data-cta-project={project.facetKey || project.id}
               >
                 {displayProject.cta}

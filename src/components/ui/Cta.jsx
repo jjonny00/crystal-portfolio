@@ -16,9 +16,13 @@
 //
 // Everything but the label is decorative and hidden from assistive technology.
 //
-// At rest the line holds the colour and its hottest point sits under the
-// label's first letter. Engaged (a pointer that hovers, or keyboard focus),
-// the colour moves into the type, on two clocks on purpose:
+// The line holds the colour, and its hottest point follows the mouse across
+// the whole window, not just over the CTA: the mouse's x, projected onto the
+// line and kept on it. Left of the CTA it sits under the first letter; across
+// it, it trails the mouse; past it, it waits at the last letter. With no
+// mouse (touch, or the mouse out of the window) it drifts home to the first
+// letter. Engaged (a pointer that hovers, or keyboard focus), the colour moves
+// into the type, on two clocks on purpose:
 //
 //   The type, at once. It fills with the accent, and three blurred copies of it
 //   flare and settle (a burst, then a restrained glow), run as Web Animations
@@ -26,15 +30,14 @@
 //   nothing, and coming straight back after leaving (--cta-burst-cooldown)
 //   brings the glow up without the burst, so crossing CTAs doesn't flash.
 //
-//   The line, slowly. Its hottest point drifts toward the pointer the way the
+//   The line, slowly. Its hottest point drifts after the mouse the way the
 //   Work overview's energy line does (VerticalEnergyLine.jsx), with its two
-//   time constants: control passes from rest to the pointer over
-//   --cta-handoff-damping, and the light follows the pointer over
-//   --cta-follow-damping; on leave control passes back and the light drifts
-//   home to the left edge. Keyboard focus moves it to --cta-focus-position.
-//   One custom property on the line, --cta-light-x, written from a
-//   requestAnimationFrame loop that runs only while it is moving: no React
-//   state, nothing at rest.
+//   time constants: control passes between rest and the mouse over
+//   --cta-handoff-damping, and the light follows it over --cta-follow-damping.
+//   Keyboard focus takes it to --cta-focus-position. One custom property on
+//   the line, --cta-light-x, written from a requestAnimationFrame loop that
+//   runs only while it is moving and the CTA is on screen: no React state,
+//   nothing at rest. One window listener serves every CTA (sharedMouse).
 //
 // Touch never engages (a tap would leave it stuck lit); a press of any pointer
 // sets cta--pressed for a brief flare, held long enough to be seen. Reduced
@@ -101,6 +104,57 @@ const readTokens = (root) => {
   };
 };
 
+/**
+ * The mouse's x anywhere in the window, for every CTA's line: one set of
+ * window listeners however many CTAs there are, attached while any is
+ * mounted. Touch is left out (a finger isn't a cursor to follow). Scrolling
+ * moves the CTAs under a still mouse, so it notifies too.
+ */
+const sharedMouse = (() => {
+  const state = { x: 0, inside: false };
+  const subscribers = new Set();
+  const notify = () => subscribers.forEach((callback) => callback());
+
+  const onMove = (event) => {
+    if (event.pointerType === 'touch') return;
+    state.x = event.clientX;
+    state.inside = true;
+    notify();
+  };
+  // Out of the window (no element to go to), or the window put away.
+  const onOut = (event) => {
+    if (event.relatedTarget !== null || !state.inside) return;
+    state.inside = false;
+    notify();
+  };
+  const onBlur = () => {
+    if (!state.inside) return;
+    state.inside = false;
+    notify();
+  };
+
+  return {
+    state,
+    subscribe(callback) {
+      if (subscribers.size === 0) {
+        window.addEventListener('pointermove', onMove, { passive: true });
+        document.addEventListener('pointerout', onOut);
+        window.addEventListener('blur', onBlur);
+        window.addEventListener('scroll', notify, { capture: true, passive: true });
+      }
+      subscribers.add(callback);
+      return () => {
+        subscribers.delete(callback);
+        if (subscribers.size > 0) return;
+        window.removeEventListener('pointermove', onMove);
+        document.removeEventListener('pointerout', onOut);
+        window.removeEventListener('blur', onBlur);
+        window.removeEventListener('scroll', notify, { capture: true });
+      };
+    },
+  };
+})();
+
 /** The line's light and the type's glow: engagement, the burst, the drift. */
 const useCtaLight = (rootRef, onEngageChangeRef) => {
   useEffect(() => {
@@ -114,11 +168,12 @@ const useCtaLight = (rootRef, onEngageChangeRef) => {
 
     let tokens = readTokens(root);
 
-    /* -- the line: Work's pointer follow, along x ------------------------- */
+    /* -- the line: Work's pointer follow, along x, from anywhere ---------- */
 
-    let pointerInside = false;
-    let pointerX = 0; // the pointer projected onto the line, px from its start
+    const mouse = sharedMouse.state;
+    let pointerInside = false; // over this CTA (lights the type)
     let focused = false;
+    let onScreen = true;
     let influence = 0; // how much the pointer (or focus) has the light
     let current = 0; // where the light is chasing, px from the line's start
     let frame = 0;
@@ -132,16 +187,24 @@ const useCtaLight = (rootRef, onEngageChangeRef) => {
       line.style.setProperty('--cta-light-x', value);
     };
 
+    // Where the light is wanted, px from the line's start, kept on the line:
+    // focus's place, else the mouse's x projected onto it.
     const target = () => {
-      if (pointerInside) return pointerX;
-      return tokens.focusPosition * line.getBoundingClientRect().width;
+      const rect = line.getBoundingClientRect();
+      if (focused) return tokens.focusPosition * rect.width;
+      return Math.min(rect.width, Math.max(0, mouse.x - rect.left));
     };
 
     // Rest is 0, the line's start, so the light is current x influence.
     const tick = (now) => {
+      if (!onScreen) {
+        frame = 0;
+        lastTime = 0;
+        return;
+      }
       const delta = lastTime ? Math.min(250, now - lastTime) : 16;
       lastTime = now;
-      const wants = pointerInside || focused ? 1 : 0;
+      const wants = focused || mouse.inside ? 1 : 0;
       const aim = wants ? target() : 0;
 
       influence += (wants - influence) * (1 - Math.exp(-delta / tokens.handoff));
@@ -163,15 +226,20 @@ const useCtaLight = (rootRef, onEngageChangeRef) => {
     };
 
     const run = () => {
-      if (frame || reducedMotion()) return;
+      if (frame || !onScreen || reducedMotion()) return;
       lastTime = 0;
       frame = requestAnimationFrame(tick);
     };
 
-    const aimAt = (clientX) => {
-      const rect = line.getBoundingClientRect();
-      pointerX = Math.min(rect.width, Math.max(0, clientX - rect.left));
-    };
+    const unsubscribe = sharedMouse.subscribe(run);
+    // Off screen, its light waits where it was and catches up on return.
+    const visibility = typeof IntersectionObserver === 'undefined'
+      ? null
+      : new IntersectionObserver(([entry]) => {
+        onScreen = entry.isIntersecting;
+        run();
+      });
+    visibility?.observe(line);
 
     /* -- the type: lit, the burst and the settle ------------------------- */
 
@@ -238,15 +306,8 @@ const useCtaLight = (rootRef, onEngageChangeRef) => {
     const onEnter = (event) => {
       if (event.pointerType === 'touch') return;
       tokens = readTokens(root);
-      aimAt(event.clientX);
       pointerInside = true;
       engagedChanged();
-    };
-
-    const onMove = (event) => {
-      if (!pointerInside) return;
-      aimAt(event.clientX);
-      run();
     };
 
     const onLeave = () => {
@@ -294,7 +355,6 @@ const useCtaLight = (rootRef, onEngageChangeRef) => {
     };
 
     root.addEventListener('pointerenter', onEnter);
-    root.addEventListener('pointermove', onMove);
     root.addEventListener('pointerleave', onLeaveOrCancel);
     root.addEventListener('pointercancel', onLeaveOrCancel);
     root.addEventListener('pointerdown', onDown);
@@ -303,7 +363,6 @@ const useCtaLight = (rootRef, onEngageChangeRef) => {
     root.addEventListener('blur', onBlur);
     return () => {
       root.removeEventListener('pointerenter', onEnter);
-      root.removeEventListener('pointermove', onMove);
       root.removeEventListener('pointerleave', onLeaveOrCancel);
       root.removeEventListener('pointercancel', onLeaveOrCancel);
       root.removeEventListener('pointerdown', onDown);
@@ -311,6 +370,8 @@ const useCtaLight = (rootRef, onEngageChangeRef) => {
       root.removeEventListener('focus', onFocus);
       root.removeEventListener('blur', onBlur);
       window.clearTimeout(releaseTimer);
+      unsubscribe();
+      visibility?.disconnect();
       if (frame) cancelAnimationFrame(frame);
       glows.forEach(([, layer]) => layer.getAnimations().forEach((animation) => animation.cancel()));
     };
@@ -338,8 +399,6 @@ const Cta = React.forwardRef(({
   lead = null,
   /** A smaller, raised note after the label, part of its name: "PDF". */
   annotation = null,
-  /** Run the line on to the edge of the nearest inline-size container. */
-  extendToEdge = false,
   onEngageChange = null,
   className = '',
   style,
@@ -359,7 +418,6 @@ const Cta = React.forwardRef(({
   const classes = [
     'cta',
     `cta--${kind}`,
-    extendToEdge && 'cta--to-edge',
     onLight && 'cta--on-light',
     className,
   ].filter(Boolean).join(' ');

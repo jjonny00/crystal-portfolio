@@ -3,25 +3,25 @@
  * The portfolio's calls to action (components/ui/Cta.jsx): a line of display
  * type over a lit line, and nothing else. No fill, no outline, no corners.
  *
- * At rest the line holds the colour: one continuous line, brightest under the
- * label's first letter and dissipating to nothing along its whole length, its
- * hottest point giving off a little light. The type is warm ivory.
+ * The line holds the colour: one continuous line exactly as long as the label,
+ * its hottest point giving off a little light and following the mouse's x
+ * anywhere in the window (kept on the line: under the first letter while the
+ * mouse is left of it, the last while it's right of it), drifting after it with
+ * the Work overview's energy line's slow inertia (VerticalEnergyLine.jsx). With
+ * no mouse it rests under the first letter. The type at rest is warm ivory.
  *
  * Engaged (a hovering pointer, keyboard focus) the colour moves into the type:
  * it fills with the accent at once, and light bursts off it, spilling well past
- * the letters, then settles to a restrained glow. Meanwhile the line's hottest
- * point drifts toward the pointer with the Work overview's energy line's slow
- * inertia (VerticalEnergyLine.jsx), and drifts home to the left edge after.
- * The two are on different clocks on purpose: the type answers at once, the
- * light underneath catches up.
+ * the letters, then settles to a restrained glow. The two are on different
+ * clocks on purpose: the type answers at once, the light underneath catches up.
  *
  * Layers (all but the label aria-hidden), bottom to top:
  *
  *   .cta__glow-text x3   the label again, its letters transparent, casting a
  *                        tight, a medium and a wide glow (Cta.jsx fades them)
  *   .cta__line           the line's box: the label's width
- *     .cta__rule         the whole line, the label's width and its extension:
- *       ::before         its gradient at rest, fading out along its length
+ *     .cta__rule         the whole line, the label's width:
+ *       ::before         its gradient, dimming along its length
  *       .cta__heat       the moving light, clipped to the line
  *     .cta__emission     the light the hottest point gives off, unclipped
  *   .cta__label          the type, above all of it, never blurred or faded
@@ -53,19 +53,20 @@
   --cta-white: #FFFFFF;
 
   /* --- the line --- */
-  /* From the baseline to the line, its weight (the same all along it), and how
-     far it runs past the label (a project's runs to its column's edge). */
+  /* From the baseline to the line, and its weight (the same all along it). It
+     is as long as the label. */
   --cta-rule-offset: 8px;
   --cta-rule-thickness: 2px;
-  --cta-rule-extend: 1.75em;
-  /* Its gradient at rest, along its whole length: the accent at its start,
-     still the accent (at --cta-line-glow-alpha) by --cta-line-stop-glow, the
-     deep colour by --cta-line-stop-deep, nothing at its end. And how strong
-     the whole is, at rest and engaged. */
-  --cta-line-stop-glow: 26%;
-  --cta-line-stop-deep: 64%;
+  /* Its gradient, along its whole length: the accent at its start, still the
+     accent (at --cta-line-glow-alpha) by --cta-line-stop-glow, the deep colour
+     by --cta-line-stop-deep, dimmed to --cta-line-end-alpha at the last letter,
+     so the line visibly reaches it. And how strong the whole is, at rest and
+     engaged. */
+  --cta-line-stop-glow: 30%;
+  --cta-line-stop-deep: 72%;
   --cta-line-glow-alpha: 0.8;
   --cta-line-deep-alpha: 0.55;
+  --cta-line-end-alpha: 0.32;
   --cta-line-rest: 0.85;
   --cta-line-active: 1;
 
@@ -89,10 +90,11 @@
   --cta-emission-active: 0.7;
   --cta-emission-blend: screen;
 
-  /* --- following the pointer (read by Cta.jsx) --- */
+  /* --- following the mouse (read by Cta.jsx) --- */
   /* The Work energy line's two time constants, unchanged: how fast control
-     passes between rest and the pointer, and how fast the light chases it.
-     Keyboard focus moves the light to this fraction of the label. */
+     passes between rest and the mouse (as it comes into or leaves the
+     window), and how fast the light chases it. Keyboard focus moves the light
+     to this fraction of the label. */
   --cta-follow-damping: 420ms;   /* POINTER_FOLLOW_MS */
   --cta-handoff-damping: 520ms;  /* POINTER_HANDOFF_MS */
   --cta-focus-position: 0.5;
@@ -139,7 +141,6 @@
 @media (max-width: 767px) {
   :root {
     --cta-font-size: clamp(21px, 5.9vw, 25px); /* 23.7 at 402 */
-    --cta-rule-extend: 1.25em;
     --cta-heat-width: 8em;
     --cta-emission-width: 112px;
     --cta-emission-height: 30px;
@@ -342,26 +343,15 @@
   pointer-events: none;
 }
 
-/* The whole line, one piece: under the label and on past it, its extension
-   either the variant's (--cta-rule-extend) or to the column's edge
-   (.cta--to-edge). It clips the moving light to itself. */
+/* The whole line, one piece, the label's width. It clips the moving light to
+   itself. */
 .cta__rule {
   position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  inline-size: calc(100% + var(--cta-rule-tail-span, var(--cta-rule-extend)));
+  inset: 0;
   overflow: hidden;
 }
 
-/* Out to the edge of the column instead (a project's CTA). The column is the
-   nearest inline-size container; the line runs from the label's start to its
-   edge, or just the label's width if the label fills it. */
-.cta--to-edge {
-  --cta-rule-tail-span: max(0px, calc(100cqi - 100%));
-}
-
-/* The line at rest: the accent dissipating along its whole length, with no
-   end of the label in it. */
+/* The line under the light: the accent dimming along its length. */
 .cta__rule::before {
   content: '';
   position: absolute;
@@ -371,16 +361,15 @@
     var(--cta-accent) 0%,
     rgb(from var(--cta-accent) r g b / var(--cta-line-glow-alpha)) var(--cta-line-stop-glow),
     rgb(from var(--cta-deep) r g b / var(--cta-line-deep-alpha)) var(--cta-line-stop-deep),
-    transparent 100%
+    rgb(from var(--cta-deep) r g b / var(--cta-line-end-alpha)) 100%
   );
   opacity: var(--cta-line-rest);
   transition: opacity var(--cta-line-exit-duration) var(--cta-ease-exit);
 }
 
 /* The moving light: the energy line's gradient, the hottest point at its
-   centre, its ends nothing. Centred on --cta-light-x; at rest that is the
-   line's start, so its left half is clipped and the line is brightest under
-   the first letter, falling away to the right. */
+   centre, its ends nothing. Centred on --cta-light-x; at either end of the
+   line half of it is clipped, so the line is brightest at that end. */
 .cta__heat {
   position: absolute;
   inset-block: 0;
@@ -403,7 +392,7 @@
 }
 
 /* The light the hottest point gives off: a soft ellipse of the accent on it,
-   falling off fast, past the line and the label's start. It moves with the
+   falling off fast, past the line and past its ends. It moves with the
    light; the line stays sharp through it, and the label is above it. */
 .cta__emission {
   position: absolute;
