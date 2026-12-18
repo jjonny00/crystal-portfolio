@@ -11,7 +11,6 @@ import { getHeroReformStart } from '../../lib/heroReformClock';
 import { HERO_RETURN_CINEMATIC } from '../../config/heroOverviewCinematicConfig';
 import Headline from '../ui/Headline';
 import Cta from '../ui/Cta';
-import { CtaDownArrow } from '../ui/Arrow';
 import '../../styles/hero-section.css';
 // The intro, long and short. Same shape as a project's `mobile` block in
 // data/projects.js: the phone gets its own tighter cut rather than the desktop
@@ -161,16 +160,11 @@ const HeroSection = ({
     window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
   };
 
-  // Inline rather than an image, so it draws in the CTA's colour and brightens
-  // with it. In a span, which carries the rail anchor: the vertical line runs
-  // down out of it, measured by offsetLeft/offsetWidth (VerticalEnergyLine),
-  // which an SVG element doesn't have. Sized in em, with the label
-  // (hero-section.css); its stem is its centre, which is where the line runs.
-  const heroArrow = (
-    <span className="hero-section__cta-arrow" data-hero-rail-anchor>
-      <CtaDownArrow />
-    </span>
-  );
+  // The CTA's ↓ carries the rail anchor: the vertical line runs down out of
+  // it, measured by offsetLeft/offsetWidth (VerticalEnergyLine). Its box is
+  // the arrow at rest, its shaft its centre; the 5px it extends engaged is
+  // reserved below it (cta.css), so the line's start never moves.
+  const railAnchor = { 'data-hero-rail-anchor': '' };
 
   return (
     // Inert while it is not the section on screen: its copy fades out but stays
@@ -209,10 +203,16 @@ const HeroSection = ({
         </animated.div>
 
         <animated.div style={pieceStyle(3)} className="hero-section__cta-block">
-          {/* The arrow, the label and its line are one target; the vertical
-              line running on down from the arrow is a layer of its own
+          {/* The arrow and the label are one target; the vertical line
+              running on down from the arrow is a layer of its own
               (VerticalEnergyLine) and takes no clicks. */}
-          <Cta variant="primary" className="hero-section__cta" lead={heroArrow} onClick={handleScrollHint}>
+          <Cta
+            variant="primary"
+            arrow="down"
+            arrowProps={railAnchor}
+            className="hero-section__cta"
+            onClick={handleScrollHint}
+          >
             {HERO_CTA_LABEL}
           </Cta>
         </animated.div>

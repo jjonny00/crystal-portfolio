@@ -128,35 +128,16 @@
   container-type: inline-size;
 }
 
-/* The arrow, the label and its line (Cta.jsx, cta.css), flush with the copy's
-   left edge: the arrow is what the vertical line runs down out of
-   (VerticalEnergyLine.jsx), so it sits under the paragraph's first letter and
-   the label stands clear to its right.
-
-   The site's strongest action, so a size up from the others: 43px at 1728,
-   wherever the column has room for the whole composition at that size. Below
-   that it shrinks to fit: the label's advance ("Look Beneath the Surface",
-   10.98em in capitals at these settings), the arrow and its gap (1.2em) and
-   the line's extension past the label (1.75em; 1.25em on a phone) have to
-   fit the column. */
+/* The arrow and the label (Cta.jsx, cta.css), at the CTAs' own size, flush
+   with the copy's left edge: the ↓ is what the vertical line runs down out of
+   (VerticalEnergyLine.jsx, [data-hero-rail-anchor]), so it sits under the
+   paragraph's first letter and the label stands clear to its right. Its box
+   is the arrow at rest; the 5px it extends is reserved under it, inside the
+   control and above the line's start. Only if the column is narrower than the
+   whole composition (the label's ~11em advance, the arrow and its gap) does it
+   shrink to fit. */
 .hero-section__cta {
-  --cta-font-size: min(clamp(26px, calc(1.6vw + 15.4px), 43px), calc(100cqw / 13.93));
-  --cta-lead-gap: 0.6em;
-}
-
-/* As tall as the label and its line: from the capitals' top to the line, so
-   its point is level with the line under the label, and the vertical line
-   below it and the line beside it leave from the same height. */
-.hero-section__cta-arrow {
-  display: block;
-  inline-size: 0.62em;
-  block-size: calc(1cap + var(--cta-rule-offset) + var(--cta-rule-thickness));
-}
-
-.hero-section__cta-arrow > svg {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
+  --cta-font-size: min(clamp(24px, calc(0.23vw + 22px), 26px), calc(100cqw / 12.6));
 }
 
 @media (max-width: 1024px) {
@@ -265,9 +246,9 @@
     margin-top: clamp(1.5rem, 4svh, 2.5rem);
   }
 
-  /* The phone's CTA size, a step up (the hero's), where the column has room. */
+  /* The phone's CTA size, where the column has room. */
   .hero-section__cta {
-    --cta-font-size: min(clamp(23px, 6.6vw, 28px), calc(100cqw / 13.43));
+    --cta-font-size: min(clamp(19px, 5.2vw, 21px), calc(100cqw / 12.6));
   }
 }
 

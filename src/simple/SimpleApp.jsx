@@ -26,7 +26,7 @@ import './simpleView.css';
 import Navigation from '../components/ui/Navigation';
 import AboutSection from '../components/sections/AboutSection';
 import { FACET_MAP_ORDER } from '../components/facetMap/facetMapData';
-import Arrow, { CtaDownArrow } from '../components/ui/Arrow';
+import Arrow from '../components/ui/Arrow';
 import Cta from '../components/ui/Cta';
 import ArtWallLayer from '../artWall/ArtWallLayer';
 import CaseStudyOverlay, { preloadCaseStudy } from '../caseStudies/CaseStudyOverlay';
@@ -293,7 +293,7 @@ const SimpleHome = ({ route, reason }) => {
               className="simple-hero__cta"
               href={WORK_PATH}
               onClick={goToSection('work')}
-              lead={<CtaDownArrow className="simple-hero__cta-arrow" />}
+              arrow="down"
             >
               {HERO_CTA_LABEL}
             </Cta>

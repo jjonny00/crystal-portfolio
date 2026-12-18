@@ -45,28 +45,21 @@
   margin-inline-end: calc(var(--bottom-row-disc) + var(--bottom-row-gap));
 }
 
-/* On the card everything is the card's ink (Cta.jsx gets it as ink, accent
-   and engaged type alike), which already sits at full contrast on its fill:
-   the type has no colour to go to and light can't be added to a light card,
-   so no light on the type and no emission, the line laid on normally with the ink at its
-   hottest point, and a press dims instead. */
+/* The phone's version: the card's ink, solid, label and arrow alike (Cta.jsx
+   gets it as ink and accentText), which already sits at full contrast on its
+   fill. The project's colour IS the card, so light in it would be lost there,
+   and light can't be added to a light card: no light layer, pool, core or
+   bloom. Only the arrow answers, extending on a press. */
 .project-card__cta .cta {
-  --cta-hot: var(--cta-ink);
-  --cta-heat-blend: normal;
-  --cta-emission-rest: 0;
-  --cta-emission-active: 0;
-  --cta-lit-rest: 0;
-  --cta-lit-active: 0;
-  --cta-bloom-peak: 0;
-  --cta-bloom-active: 0;
-  --cta-halo-peak: 0;
-  --cta-halo-active: 0;
+  --cta-lit-strength: 0;
+  --cta-pool-strength: 0;
+  --cta-core-strength: 0;
+  --cta-bloom-strength: 0;
   --cta-focus-offset: 5px;
 }
 
-.project-card__cta .cta:active,
-.project-card__cta .cta--pressed {
-  opacity: 0.7;
+.project-card__cta :is(.cta__glow.cta__lit, .cta__bloom-mask) {
+  display: none;
 }
 
 /* Desktop: the same CTA under the copy, 46px below it. */

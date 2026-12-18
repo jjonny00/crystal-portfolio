@@ -78,6 +78,9 @@ export const projects = [
     },
     color: '#E3EFEC',
     headlineColor: '#F4F9FF',
+    // The CTA's light over the scene (Cta.jsx), from the arrow's edge: white
+    // into ice and pale cyan, deepening to a sky blue at the far end.
+    ctaLight: { hot: '#FFFFFF', halo: '#DFEEFF', vivid: '#CFFFFC', deep: '#91EFFF', trail: '#4AD2FF', bloom: '#91EFFF' },
     // The fragment's artwork: the provisional wordmark, a placeholder until the
     // game's own art. A square of the art's navy with the wordmark already
     // turned so it reads level on the preview (desktop and phone differ by ~8°
@@ -148,6 +151,12 @@ export const projects = [
     technologies: ['Gameplay Systems', 'UX Design', 'Balancing'],
     color: '#c2cd23',
     headlineColor: '#EAFF00',
+    // The CTA's light over the scene (Cta.jsx): the fill from the arrow's
+    // edge (hot, also the hot spot's core; halo, round it; vivid; deep) to the
+    // far edge (trail), and the light that escapes the letters. White through
+    // electric yellow into a deep lime. Each project's palette is authored
+    // (Dec 2026); stop positions are shared (cta.css).
+    ctaLight: { hot: '#FFFFFF', halo: '#FFFF53', vivid: '#F2FF00', deep: '#DDFF00', trail: '#8CC700', bloom: '#F2FF00' },
     imageUrl: '/assets/projects/preview-mesa.webp',
     overlayImage: '/assets/projects/preview-mesa.webp'
   },
@@ -213,6 +222,9 @@ export const projects = [
     technologies: ['Product Strategy', 'UX Systems', 'Platform Design'],
     color: '#00bd8b',
     headlineColor: '#23c790',
+    // The CTA's light (Cta.jsx): white through mint into a deep teal. Over
+    // the light wash it is laid on with no hot spot or bloom (cta--on-light).
+    ctaLight: { hot: '#00E69A', halo: '#00EA9B', vivid: '#00D0B9', deep: '#00B6C3', trail: '#007196', bloom: '#00EE9E' },
     imageUrl: '/assets/projects/fundseeder.webp',
     // The face: the leaderboard globe orbiting. The poster is the still (and
     // all the low tier gets); faceVideo plays over it while FundSeeder is the
@@ -275,6 +287,9 @@ export const projects = [
     technologies: ['TBD', 'TBD', 'TBD'],
     color: '#ce2632',
     headlineColor: '#ff0000',
+    // The CTA's light over the scene (Cta.jsx): white through pure red into
+    // a deep crimson.
+    ctaLight: { hot: '#FF9CA7', halo: '#FF3B52', vivid: '#FF0000', deep: '#E7002E', trail: '#BA0051', bloom: '#FF0000' },
     imageUrl: '/assets/projects/preview-flying-axes.webp',
     overlayImage: '/assets/projects/preview-flying-axes.webp'
   },
@@ -333,6 +348,9 @@ export const projects = [
     technologies: ['TBD', 'TBD', 'TBD'],
     color: '#eb5928',
     headlineColor: '#f64733',
+    // The CTA's light over the scene (Cta.jsx): white through red-orange
+    // into a deep brick red.
+    ctaLight: { hot: '#FFD1C6', halo: '#FF9880', vivid: '#FF4B37', deep: '#FF2F00', trail: '#E61F00', bloom: '#FF4B37' },
     imageUrl: '/assets/projects/preview-fg.webp',
     // The face: the studio reel, black and white, centre-cropped to the face's
     // shape. The poster is its first frame turned like preview-fg.webp (and all
@@ -410,6 +428,9 @@ export const projects = [
     technologies: ['Spatial UX', 'Modular Platform Architecture', 'Production'],
     color: '#0077ff',
     headlineColor: '#008cff',
+    // The CTA's light over the scene (Cta.jsx): white through azure into a
+    // deep royal blue.
+    ctaLight: { hot: '#FFFFFF', halo: '#91CDFF', vivid: '#3AA6FF', deep: '#0084FF', trail: '#0058FC', bloom: '#3AA6FF' },
     imageUrl: '/assets/projects/preview-gec.webp',
     overlayImage: '/assets/projects/preview-gec.webp'
   }

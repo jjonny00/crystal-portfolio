@@ -194,10 +194,12 @@
 /* The CTA label (components/ui/Cta.jsx): the headlines' condensed face, set in
    capitals and tracked open a touch, so it reads as a line of display type
    rather than a button label. Its size, weight and tracking are tokens
-   (--cta-*, cta.css), where the CTA's line and motion are tuned too; a variant
-   or a layout sets --cta-font-size, never a font-size of its own. Line height
-   is 1 and the box is trimmed to the capitals in cta.css, so the line under it
-   is measured from the baseline. */
+   (--cta-*, cta.css), where the CTA's light and motion are tuned too; a
+   variant or a layout sets --cta-font-size or --cta-font-weight, never a
+   font-size of its own. Set on the control itself, so every em and cap in the
+   composition (the gap, the arrow) is the label's. Line height is 1 and the
+   label's box is trimmed to the capitals in cta.css, so the arrow centres on
+   them. */
 .type-cta {
   font-size: var(--cta-font-size);
   font-weight: var(--cta-font-weight);

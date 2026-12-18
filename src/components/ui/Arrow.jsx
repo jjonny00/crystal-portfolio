@@ -5,8 +5,8 @@
 // colour (currentColor) and sized by its container (CSS), so one shape serves
 // a 16px link and a headline alike, its strokes in proportion.
 //
-// The hero CTA's arrow is the taller CtaDownArrow below: a longer stem, so it
-// stands as tall as the label beside it and its point reaches the label's line.
+// The calls to action draw the same arrow in two pieces, so it can extend
+// (CtaArrow below).
 
 import React from 'react';
 
@@ -38,18 +38,26 @@ const Arrow = ({ direction = 'right', className, style }) => (
 
 export default Arrow;
 
-// The hero CTA's arrow (HeroSection, and Simple view's hero): a long stem and
-// an open chevron, 2:3, sized by its container. Its stem is its centre, which
-// is where the hero's vertical line runs down from it.
-export const CtaDownArrow = ({ className }) => (
-  <svg
-    className={className}
-    viewBox="0 0 24 36"
-    fill="none"
-    preserveAspectRatio="xMidYMax meet"
+// DOWN_PATH's chevron, turned to point right: x along the arrow, y across it,
+// the tip at x 19.84. Its box starts at x 9, where the shaft runs under it.
+const RIGHT_CHEVRON_PATH = 'M10.3394 -8.4375L19.8388 1.0601M10.3395 8.4413L19.838 -1.0572';
+
+/**
+ * The calls to action's arrow (Cta.jsx, cta.css): DOWN_PATH split into its
+ * shaft, a box from the tail, and its chevron, so the chevron can move along
+ * the arrow while the shaft lengthens by the same amount and the tail stays
+ * put. Drawn pointing right; cta.css turns the whole for ↓ and ↗, and places
+ * and moves the pieces in units of the 21-long arrow.
+ */
+export const CtaArrow = ({ direction = 'right', className = '', ...rest }) => (
+  <span
+    className={`cta__arrow cta__arrow--${direction} ${className}`.trim()}
     aria-hidden="true"
-    focusable="false"
+    {...rest}
   >
-    <path d="M12 0V34.6M2.6 25.2L12 34.6L21.4 25.2" stroke="currentColor" strokeWidth="3" />
-  </svg>
+    <span className="cta__shaft" />
+    <svg className="cta__head" viewBox="9 -9.5 12 19" fill="none" focusable="false">
+      <path d={RIGHT_CHEVRON_PATH} stroke="currentColor" strokeWidth="3" />
+    </svg>
+  </span>
 );

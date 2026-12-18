@@ -18,7 +18,7 @@ import {
 import portrait from '../../assets/about/portrait.webp';
 import comicTeaser from '../../assets/about/space-strip.webp';
 
-// Bluesky's butterfly, in its own blue, ahead of the label.
+// Bluesky's butterfly ahead of the label, in the link's own colour.
 const BlueskyMark = () => (
   <svg className="about-section__bluesky-mark" viewBox="0 0 600 530" aria-hidden="true" focusable="false">
     <path
@@ -77,11 +77,13 @@ const AboutSection = ({
             ))}
 
             <div className="about-section__actions">
-              {/* The résumé in the portfolio's accent, and the story of how
-                  it got here as its quieter partner in ivory: the site's CTA
-                  (Cta.jsx), both. Bluesky stays a plain link beside them. */}
+              {/* The résumé, and the story of how it got here as its quieter
+                  partner: the site's CTA (Cta.jsx), both, each answering on
+                  its own. The résumé leaves the site (↗). Bluesky stays a
+                  plain link beside them. */}
               <Cta
                 variant="primary"
+                arrow="up-right"
                 className="about-section__cta"
                 href={ABOUT_RESUME.href}
                 target="_blank"
@@ -92,6 +94,7 @@ const AboutSection = ({
               </Cta>
               <Cta
                 variant="secondary"
+                arrow="right"
                 // App focuses it by this class on the way back from the story.
                 className="about-section__cta about-section__retrospective"
                 href={RETROSPECTIVE_PATH}
@@ -135,7 +138,7 @@ const AboutSection = ({
                 decoding="async"
               />
               <span className="type-body-sm about-section__comics-label">
-                {ART_WALL_TITLE} <span aria-hidden="true">→</span>
+                {ART_WALL_TITLE} <span className="about-section__comics-arrow" aria-hidden="true">→</span>
               </span>
             </a>
           </div>

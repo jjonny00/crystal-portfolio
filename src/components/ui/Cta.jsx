@@ -1,497 +1,368 @@
 // src/components/ui/Cta.jsx
 //
-// The portfolio's call to action: a line of display type over a lit line, no
-// button chrome. The look and every tunable number are in styles/cta.css; this
-// component builds the markup it expects and runs the two moving parts.
+// The portfolio's call to action: a label in condensed capitals and a plain
+// directional arrow, no button chrome. The look and its tokens are in
+// styles/cta.css; this component builds the markup it expects and runs the
+// one moving part, the response to engagement.
 //
-//   <a|button class="cta cta--{variant}">
-//     [lead]                         something before the label (the hero's arrow)
-//     <span class="cta__body">
-//       <span class="cta__glow-text"> x3   the label again (generated content),
-//                                         painted with the line's light: lit
-//                                         (over the label), its bloom and its
-//                                         spill (blurred, under it)
-//       <span class="cta__label">     the label (and its annotation): the name
-//       <span class="cta__line">      the line, its moving light and the light
-//                                         that light gives off
+//   <a|button class="cta cta--{variant} cta--arrow-{direction} type-cta">
+//     [arrow]                        ↓ leads (the hero); → and ↗ trail
+//     <span class="cta__text">
+//       <span class="cta__bloom-mask">  the label again x2 (generated content),
+//                                         blurred and each masked round the
+//                                         spot: light escaping the letters
+//       <span class="cta__label">      the label (and its annotation): the name,
+//                                         solid ink, always
+//       <span class="cta__lit">        the label again, painted with the light,
+//                                         revealed from the arrow's end
+//     [arrow]
 //
 // Everything but the label is decorative and hidden from assistive technology.
 //
-// The line holds the colour, and its hottest point follows the mouse across
-// the whole window, not just over the CTA: the mouse's x, projected onto the
-// line and kept on it. Left of the CTA it sits under the first letter; across
-// it, it trails the mouse; past it, it waits at the last letter. With no
-// mouse (touch, or the mouse out of the window) it drifts home to the first
-// letter. The type is lit by it: the letters nearest it take its colour, at
-// rest a little. Engaged (a pointer that hovers, or keyboard focus), the light
-// opens up, on two clocks on purpose:
+// The arrow is the light's source. Engaged (a pointer that hovers, or keyboard
+// focus: one engagement however the two overlap) the arrow lights in 80 ms and
+// starts to extend (350 ms); the light spreads from the arrow's end across the
+// label (a feathered mask, 1100 ms on an exponential ease-out: thrown most of
+// the way at once, then crawling over the last of it and gliding to a stop),
+// the gradient under it standing still; the
+// hot spot and the bloom peak near the arrow at 120 ms; by 560 the bloom has
+// settled to a trace, the hot spot to nearly all of it, held while engaged.
+// Released, nothing reverses: the bloom goes in 320 ms, the colour fades
+// everywhere at once over 440 and the arrow comes home in 360. Left before the
+// light has crossed the label, only what it had reached fades; come back while
+// it fades and it carries on from there. A press keeps the colour, drops the
+// bloom and pulls the arrow back to 40%.
 //
-//   The type, at once. The light flares out along the label past where it
-//   settles (--cta-lit-reach), the lit letters bloom and spill, and the line
-//   ignites (it flares and the light it gives off swells), all settling to a
-//   restrained glow: Web Animations from the tokens, each started from wherever
-//   it is, so an interruption never jumps. Once per engagement: moving about
-//   inside does nothing, and coming straight back after leaving
-//   (--cta-burst-cooldown) brings the light up without the burst, so crossing
-//   CTAs doesn't flash.
+// Each value is a registered custom property on the root (cta.css), moved by a
+// small Web Animation from wherever it is, so an interruption never jumps:
+//   --cta-mix     how lit (the light layer and the arrow), 0-1
+//   --cta-reveal  how far the light has spread from the arrow, 0-1
+//   --cta-core / --cta-bloom / --cta-spill   the hot spot and the bloom
+//   --cta-reach   the arrow's extension, 0-1 of --cta-extend
+// The burst plays once per engagement, and not again within 600 ms of the
+// last: crossing between the label and the arrow, or coming straight back,
+// brings the light up without it. Nothing runs at rest or while held.
 //
-//   The line, slowly. Its hottest point drifts after the mouse the way the
-//   Work overview's energy line does (VerticalEnergyLine.jsx), with its two
-//   time constants: control passes between rest and the mouse over
-//   --cta-handoff-damping, and the light follows it over --cta-follow-damping.
-//   Keyboard focus takes it to --cta-focus-position. One custom property on
-//   the body (the line and the lit type both read it), --cta-light-x, written from a requestAnimationFrame loop that
-//   runs only while it is moving and the CTA is on screen: no React state,
-//   nothing at rest. One window listener serves every CTA (sharedMouse).
+// Touch never engages (a tap would leave it stuck lit); it gets the press,
+// held just long enough to be seen. Reduced motion: the whole label lit at
+// once, the ring, no burst and no extension.
 //
-// Touch never engages (a tap would leave it stuck lit); a press of any pointer
-// sets cta--pressed for a brief flare (the whole label lit), held long enough
-// to be seen. Reduced motion: the whole label lit at once with a restrained
-// glow, no burst, and the light stays at rest.
-//
-// `onEngageChange` is there for the scene to listen to later (a fragment
-// answering its project's CTA): called with true when a pointer enters or the
-// control takes focus and false when they leave.
+// `onEngageChange` is there for the scene to listen to (a fragment answering
+// its project's CTA): called with true when a pointer enters or the control
+// takes keyboard focus and false when neither is left.
 
 import React, { useCallback, useEffect, useRef } from 'react';
 
 import { MQ_REDUCED_MOTION } from '../../config/breakpoints';
 import { inPageLinkHandler } from '../../navigation/linkClick';
+import { CtaArrow } from './Arrow';
 
 const VARIANTS = new Set(['primary', 'project', 'secondary']);
-// The type's copies, bottom to top (cta.css).
-const GLOW_LAYERS = ['halo', 'bloom', 'lit'];
+const ARROWS = new Set(['down', 'right', 'up-right']);
 
-// Fallbacks if the tokens can't be read (cta.css).
-const DEFAULTS = {
-  follow: 420, // --cta-follow-damping: the Work line's POINTER_FOLLOW_MS
-  handoff: 520, // --cta-handoff-damping: its POINTER_HANDOFF_MS
-  focusPosition: 0.5,
-  attack: 90,
-  decay: 520,
-  glowExit: 360,
-  cooldown: 600,
-  igniteScaleX: 1.8,
-  igniteScaleY: 1.4,
-  igniteBrightness: 1.6,
-  igniteSettle: 520,
-  lineExit: 700,
-  textExit: 240,
-  // Each copy's strength at rest, engaged and at the burst's peak.
-  rest: { lit: 0.6, bloom: 0, halo: 0 },
-  active: { lit: 1, bloom: 0.55, halo: 0.3 },
-  peak: { lit: 1, bloom: 1, halo: 1 },
-};
-
-// The animations this component starts, told apart from CSS transitions.
-const OWN = 'cta-light';
-
-// Settled: the loop stops.
-const SETTLED_INFLUENCE = 0.002;
-const SETTLED_PX = 0.1;
-// Below this much control the light is home, as on the Work line.
-const HOME_INFLUENCE = 0.01;
-// The burst's fall from its peak: held a moment (the light opening out), then
-// falling away quickly and easing into what it keeps.
-const DECAY_EASING = 'cubic-bezier(0.4, 0, 0.2, 1)';
-// The press flare shows for at least this long, so a quick tap is seen.
+// The choreography (ms). Tune here.
+const LIGHT_IN = 80; // the arrow and the light come up
+const REVEAL_IN = 1100; // the light spreads across the label, to its stop
+const RELIGHT = 340; // caught while fading: what the light had reached comes back
+const BLOOM_PEAK_AT = 120; // into the burst
+const BLOOM_SETTLE = 560; // the burst's length: peak, then down to what it keeps
+const BLOOM_RETURN = 200; // a return inside the cooldown: up to the held glow
+const REACH_IN = 350;
+const LIGHT_OUT = 440; // the colour fades back to ink
+const BLOOM_OUT = 320;
+const REACH_OUT = 360;
+const BLOOM_PRESS = 65;
+const REACH_PRESS = 70;
+const BURST_COOLDOWN = 600;
+// A press shows for at least this long, so a quick tap is seen. It never
+// holds up the click.
 const PRESS_MIN_MS = 140;
+const PRESS_REACH = 0.4;
+
+// The reveal: a true exponential ease-out (1 - 2^-10t, as a linear() curve
+// where the browser has it): half the label in the first tenth, seven eighths
+// by 30%, then a crawl, and a glide into a stop. Elsewhere the nearest cubic.
+// The light coming up and the bloom's return:
+// decelerating, but not spent in the first frames. The exit: a gentle start
+// and a long tail. The arrow keeps its own, snappier extension.
+const REVEAL_EXPO = 10;
+const EASE_REVEAL_FALLBACK = 'cubic-bezier(0.16, 1, 0.3, 1)';
+let easeReveal = null;
+const revealEasing = () => {
+  if (easeReveal) return easeReveal;
+  const expoOut = (t) => (1 - 2 ** (-REVEAL_EXPO * t)) / (1 - 2 ** -REVEAL_EXPO);
+  const curve = `linear(${Array.from({ length: 41 }, (_, i) => {
+    const t = i / 40;
+    return `${expoOut(t).toFixed(4)} ${(t * 100).toFixed(1)}%`;
+  }).join(', ')})`;
+  easeReveal = typeof CSS !== 'undefined' && CSS.supports?.('transition-timing-function', curve)
+    ? curve
+    : EASE_REVEAL_FALLBACK;
+  return easeReveal;
+};
+const EASE_ENTER = 'cubic-bezier(0.3, 0.4, 0.3, 1)';
+const EASE_EXIT = 'cubic-bezier(0.35, 0, 0.25, 1)';
+const EASE_REACH = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const PEAK_RISE = 'ease-out';
+const PEAK_FALL = 'cubic-bezier(0.2, 0.7, 0.25, 1)';
+
+// The light at its peak and what it keeps, before the variant's strength.
+// The hot spot (core) stays nearly at its peak for the whole hover: peak and
+// held differ mostly in the light round the letters (bloom, spill).
+const GLOW = [
+  // property, held, peak, strength token
+  ['--cta-core', 0.9, 1, '--cta-core-strength'],
+  ['--cta-bloom', 0.24, 0.68, '--cta-bloom-strength'],
+  ['--cta-spill', 0.09, 0.36, '--cta-bloom-strength'],
+];
+
+// A project's light (`light`) and the custom property each colour sets.
+const FILL = [
+  ['hot', '--cta-hot'],
+  ['halo', '--cta-halo'],
+  ['vivid', '--cta-vivid'],
+  ['deep', '--cta-deep'],
+  ['trail', '--cta-trail'],
+  ['bloom', '--cta-emit'],
+];
 
 const readNumber = (style, name, fallback) => {
   const value = parseFloat(style.getPropertyValue(name));
   return Number.isFinite(value) ? value : fallback;
 };
 
-const readTokens = (root) => {
-  const style = getComputedStyle(root);
-  return {
-    follow: Math.max(1, readNumber(style, '--cta-follow-damping', DEFAULTS.follow)),
-    handoff: Math.max(1, readNumber(style, '--cta-handoff-damping', DEFAULTS.handoff)),
-    focusPosition: readNumber(style, '--cta-focus-position', DEFAULTS.focusPosition),
-    attack: readNumber(style, '--cta-glow-attack', DEFAULTS.attack),
-    decay: readNumber(style, '--cta-glow-decay', DEFAULTS.decay),
-    glowExit: readNumber(style, '--cta-glow-exit', DEFAULTS.glowExit),
-    cooldown: readNumber(style, '--cta-burst-cooldown', DEFAULTS.cooldown),
-    igniteScaleX: readNumber(style, '--cta-ignite-scale-x', DEFAULTS.igniteScaleX),
-    igniteScaleY: readNumber(style, '--cta-ignite-scale-y', DEFAULTS.igniteScaleY),
-    igniteBrightness: readNumber(style, '--cta-ignite-brightness', DEFAULTS.igniteBrightness),
-    igniteSettle: readNumber(style, '--cta-ignite-settle', DEFAULTS.igniteSettle),
-    lineExit: readNumber(style, '--cta-line-exit-duration', DEFAULTS.lineExit),
-    textExit: readNumber(style, '--cta-exit-duration', DEFAULTS.textExit),
-    emissionRest: readNumber(style, '--cta-emission-rest', 0.3),
-    emissionActive: readNumber(style, '--cta-emission-active', 0.6),
-    // The light's reach, as written (ems of the label): the registered
-    // property resolves them on the root.
-    reach: {
-      rest: style.getPropertyValue('--cta-lit-reach-rest').trim() || '2.25em',
-      active: style.getPropertyValue('--cta-lit-reach-active').trim() || '8em',
-      burst: style.getPropertyValue('--cta-lit-reach-burst').trim() || '14em',
-    },
-    rest: {
-      lit: readNumber(style, '--cta-lit-rest', DEFAULTS.rest.lit),
-      bloom: 0,
-      halo: 0,
-    },
-    active: {
-      lit: readNumber(style, '--cta-lit-active', DEFAULTS.active.lit),
-      bloom: readNumber(style, '--cta-bloom-active', DEFAULTS.active.bloom),
-      halo: readNumber(style, '--cta-halo-active', DEFAULTS.active.halo),
-    },
-    peak: {
-      lit: readNumber(style, '--cta-lit-active', DEFAULTS.peak.lit),
-      bloom: readNumber(style, '--cta-bloom-peak', DEFAULTS.peak.bloom),
-      halo: readNumber(style, '--cta-halo-peak', DEFAULTS.peak.halo),
-    },
-  };
-};
-
-/**
- * The mouse's x anywhere in the window, for every CTA's line: one set of
- * window listeners however many CTAs there are, attached while any is
- * mounted. Touch is left out (a finger isn't a cursor to follow). Scrolling
- * moves the CTAs under a still mouse, so it notifies too.
- */
-const sharedMouse = (() => {
-  const state = { x: 0, inside: false };
-  const subscribers = new Set();
-  const notify = () => subscribers.forEach((callback) => callback());
-
-  const onMove = (event) => {
-    if (event.pointerType === 'touch') return;
-    state.x = event.clientX;
-    state.inside = true;
-    notify();
-  };
-  // Out of the window (no element to go to), or the window put away.
-  const onOut = (event) => {
-    if (event.relatedTarget !== null || !state.inside) return;
-    state.inside = false;
-    notify();
-  };
-  const onBlur = () => {
-    if (!state.inside) return;
-    state.inside = false;
-    notify();
-  };
-
-  return {
-    state,
-    subscribe(callback) {
-      if (subscribers.size === 0) {
-        window.addEventListener('pointermove', onMove, { passive: true });
-        document.addEventListener('pointerout', onOut);
-        window.addEventListener('blur', onBlur);
-        window.addEventListener('scroll', notify, { capture: true, passive: true });
-      }
-      subscribers.add(callback);
-      return () => {
-        subscribers.delete(callback);
-        if (subscribers.size > 0) return;
-        window.removeEventListener('pointermove', onMove);
-        document.removeEventListener('pointerout', onOut);
-        window.removeEventListener('blur', onBlur);
-        window.removeEventListener('scroll', notify, { capture: true });
-      };
-    },
-  };
-})();
-
-/** The line's light and the type's glow: engagement, the burst, the drift. */
-const useCtaLight = (rootRef, onEngageChangeRef) => {
+/** Engagement, the burst and the arrow: one state machine on the root. */
+const useCtaMotion = (rootRef, onEngageChangeRef) => {
   useEffect(() => {
     const root = rootRef.current;
-    const body = root?.querySelector('.cta__body');
-    const line = root?.querySelector('.cta__line');
-    if (!root || !body || !line || typeof window === 'undefined') return undefined;
-    const glows = GLOW_LAYERS.map((name) => [name, root.querySelector(`.cta__glow-text--${name}`)])
-      .filter(([, node]) => node);
-    const rule = root.querySelector('.cta__rule');
-    const emission = root.querySelector('.cta__emission');
+    if (!root || typeof window === 'undefined') return undefined;
     const reducedMotionQuery = window.matchMedia?.(MQ_REDUCED_MOTION);
     const reducedMotion = () => Boolean(reducedMotionQuery?.matches);
 
-    let tokens = readTokens(root);
+    const running = new Map();
+    const current = (prop) => parseFloat(getComputedStyle(root).getPropertyValue(prop)) || 0;
 
-    /* -- the line: Work's pointer follow, along x, from anywhere ---------- */
-
-    const mouse = sharedMouse.state;
-    let pointerInside = false; // over this CTA (lights the type)
-    let focused = false;
-    let onScreen = true;
-    let influence = 0; // how much the pointer (or focus) has the light
-    let current = 0; // where the light is chasing, px from the line's start
-    let frame = 0;
-    let lastTime = 0;
-    let written = null;
-
-    const write = (x) => {
-      const value = `${x.toFixed(2)}px`;
-      if (value === written) return;
-      written = value;
-      body.style.setProperty('--cta-light-x', value);
+    // Stops `prop` where it is, holding that value.
+    const freeze = (prop) => {
+      const value = current(prop);
+      running.get(prop)?.cancel();
+      running.delete(prop);
+      root.style.setProperty(prop, String(value));
     };
 
-    // Where the light is wanted, px from the line's start, kept on the line:
-    // focus's place, else the mouse's x projected onto it.
-    const target = () => {
-      const rect = line.getBoundingClientRect();
-      if (focused) return tokens.focusPosition * rect.width;
-      return Math.min(rect.width, Math.max(0, mouse.x - rect.left));
-    };
-
-    // Rest is 0, the line's start, so the light is current x influence.
-    const tick = (now) => {
-      if (!onScreen) {
-        frame = 0;
-        lastTime = 0;
-        return;
-      }
-      const delta = lastTime ? Math.min(250, now - lastTime) : 16;
-      lastTime = now;
-      const wants = focused || mouse.inside ? 1 : 0;
-      const aim = wants ? target() : 0;
-
-      influence += (wants - influence) * (1 - Math.exp(-delta / tokens.handoff));
-      if (influence < HOME_INFLUENCE && !wants) current = 0;
-      else current += (aim - current) * (1 - Math.exp(-delta / tokens.follow));
-
-      const settledOff = !wants && influence < SETTLED_INFLUENCE;
-      const settledOn = wants && 1 - influence < SETTLED_INFLUENCE && Math.abs(aim - current) < SETTLED_PX;
-      if (settledOff || settledOn) {
-        influence = wants;
-        current = aim;
-        write(current * influence);
-        frame = 0;
-        lastTime = 0;
-        return;
-      }
-      write(current * influence);
-      frame = requestAnimationFrame(tick);
-    };
-
-    const run = () => {
-      if (frame || !onScreen || reducedMotion()) return;
-      lastTime = 0;
-      frame = requestAnimationFrame(tick);
-    };
-
-    const unsubscribe = sharedMouse.subscribe(run);
-    // Off screen, its light waits where it was and catches up on return.
-    const visibility = typeof IntersectionObserver === 'undefined'
-      ? null
-      : new IntersectionObserver(([entry]) => {
-        onScreen = entry.isIntersecting;
-        run();
-      });
-    visibility?.observe(line);
-
-    /* -- the type: lit, the burst and the settle ------------------------- */
-
-    let lit = false;
-    let releasedAt = -Infinity;
-
-    // From wherever the element is now (its computed values for `props`),
-    // replacing any animation of ours already on it. CSS transitions underneath
-    // are left to run: ours sit over them while they play.
-    const animateFrom = (element, props, keyframes, duration, options = {}) => {
-      if (!element) return null;
-      const style = getComputedStyle(element);
-      const from = Object.fromEntries(props.map((prop) => [prop, style.getPropertyValue(prop)]));
-      element.getAnimations().forEach((animation) => {
-        if (animation.id === OWN) animation.cancel();
-      });
-      const animation = element.animate([from, ...keyframes], {
-        duration: Math.max(1, duration),
-        ...options,
-      });
-      animation.id = OWN;
+    // Takes `prop` from its current value to `goal` (through `peak` at
+    // BLOOM_PEAK_AT if given). The goal is written inline first, so when the
+    // animation ends (or never starts) the property is simply there. Returns
+    // the animation, if one runs.
+    const tween = (prop, goal, duration, { easing = EASE_ENTER, peak = null } = {}) => {
+      const from = current(prop);
+      running.get(prop)?.cancel();
+      running.delete(prop);
+      root.style.setProperty(prop, String(goal));
+      if (!duration || reducedMotion() || typeof root.animate !== 'function') return null;
+      if (peak === null && Math.abs(from - goal) < 1e-4) return null;
+      const keyframes = peak === null
+        ? [{ [prop]: String(from) }, { [prop]: String(goal) }]
+        : [
+          { [prop]: String(from), easing: PEAK_RISE },
+          { [prop]: String(peak), offset: BLOOM_PEAK_AT / duration, easing: PEAK_FALL },
+          { [prop]: String(goal) },
+        ];
+      const animation = root.animate(keyframes, { duration, easing: peak === null ? easing : 'linear' });
+      running.set(prop, animation);
+      animation.onfinish = () => {
+        if (running.get(prop) === animation) running.delete(prop);
+      };
       return animation;
     };
 
-    const glowTo = (layer, keyframes, duration) => animateFrom(layer, ['opacity'], keyframes, duration, { fill: 'forwards' });
+    let inside = false;
+    let focused = false;
+    let pressed = false;
+    let engaged = false;
+    let mode = 'rest';
+    let lastPeak = -Infinity;
 
-    // The burst's other parts. The light flares out along the type past where
-    // it settles, and the line ignites: it flares and the light it gives off
-    // swells, settling a little after the type.
-    const ignite = () => {
-      const { attack, decay, igniteScaleX, igniteScaleY, igniteBrightness, igniteSettle, emissionActive, reach } = tokens;
-      const total = attack + decay;
-      animateFrom(root, ['--cta-lit-reach'], [
-        { '--cta-lit-reach': reach.burst, offset: attack / total, easing: DECAY_EASING },
-        { '--cta-lit-reach': reach.active },
-      ], total);
+    const update = () => {
+      const nowEngaged = inside || focused;
+      if (nowEngaged !== engaged) {
+        engaged = nowEngaged;
+        onEngageChangeRef.current?.(engaged);
+      }
 
-      const lineTotal = attack + igniteSettle;
-      const linePeak = attack / lineTotal;
-      animateFrom(rule, ['filter'], [
-        { filter: `brightness(${igniteBrightness})`, offset: linePeak, easing: DECAY_EASING },
-        { filter: 'brightness(1)' },
-      ], lineTotal);
-      animateFrom(emission, ['opacity', 'transform'], [
-        { opacity: 1, transform: `scale(${igniteScaleX}, ${igniteScaleY})`, offset: linePeak, easing: DECAY_EASING },
-        { opacity: emissionActive, transform: 'scale(1)' },
-      ], lineTotal);
-    };
+      const next = pressed ? 'press' : engaged ? 'held' : 'rest';
+      if (next === mode) return;
+      const previous = mode;
+      mode = next;
+      root.dataset.ctaState = next;
 
-    // Engagement over, mid-burst or not: everything eases back from where it
-    // is, and is handed back to the stylesheet once there.
-    const extinguish = () => {
-      const exit = reducedMotion() ? 1 : tokens.lineExit;
-      const reach = animateFrom(root, ['--cta-lit-reach'], [{ '--cta-lit-reach': tokens.reach.rest }], exit, {
-        easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)',
-      });
-      if (reach) reach.onfinish = () => reach.cancel();
-      animateFrom(rule, ['filter'], [{ filter: 'brightness(1)' }], reducedMotion() ? 1 : tokens.textExit);
-      animateFrom(emission, ['opacity', 'transform'], [
-        { opacity: tokens.emissionRest, transform: 'scale(1)' },
-      ], reducedMotion() ? 1 : tokens.lineExit, { easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)' });
-    };
-
-    const lightUp = () => {
-      if (lit) return;
-      lit = true;
-      tokens = readTokens(root);
-      root.classList.add('cta--lit');
-      onEngageChangeRef.current?.(true);
-
+      const reduced = reducedMotion();
+      const held = next === 'held';
+      const active = next !== 'rest';
       const now = performance.now();
-      const burst = !reducedMotion() && now - releasedAt > tokens.cooldown;
-      const { attack, decay, active, peak } = tokens;
-      const total = attack + decay;
-      if (burst) ignite();
-      glows.forEach(([name, layer]) => {
-        if (!burst) {
-          glowTo(layer, [{ opacity: active[name] }], reducedMotion() ? 1 : attack);
-          return;
-        }
-        // Up at once, then falling away to what it keeps.
-        glowTo(layer, [
-          { opacity: peak[name], offset: attack / total, easing: DECAY_EASING },
-          { opacity: active[name] },
-        ], total);
-      });
-    };
+      const burst = held && previous === 'rest' && !reduced && now - lastPeak > BURST_COOLDOWN;
+      if (burst) lastPeak = now;
 
-    const lightDown = () => {
-      if (!lit) return;
-      lit = false;
-      releasedAt = performance.now();
-      root.classList.remove('cta--lit');
-      onEngageChangeRef.current?.(false);
-      extinguish();
-      glows.forEach(([name, layer]) => {
-        const fade = glowTo(layer, [{ opacity: tokens.rest[name] }], reducedMotion() ? 1 : tokens.glowExit);
-        // At rest: hand the layer back to its stylesheet (the press flare).
-        fade.onfinish = () => fade.cancel();
-      });
-    };
+      if (active) {
+        // The light comes up, and goes on spreading from wherever it had got
+        // to, over what is left of the label. Caught while it was fading, what
+        // it had reached brightens back gently rather than in a flash.
+        const lit = current('--cta-mix');
+        const revealed = current('--cta-reveal');
+        const resuming = lit > 0.01 && revealed > 0.01;
+        tween('--cta-mix', 1, resuming ? Math.max(LIGHT_IN, Math.round(RELIGHT * (1 - lit))) : LIGHT_IN);
+        tween('--cta-reveal', 1, reduced ? 0 : Math.round(REVEAL_IN * (1 - revealed)), { easing: revealEasing() });
+      } else {
+        // Nothing reverses: the reveal stops where it is and what it had
+        // reached fades as one. Once dark, it starts again from the arrow.
+        freeze('--cta-reveal');
+        const fade = tween('--cta-mix', 0, LIGHT_OUT, { easing: EASE_EXIT });
+        const reset = () => {
+          if (mode === 'rest') tween('--cta-reveal', 0, 0);
+        };
+        if (fade) fade.finished.then(reset, () => {});
+        else reset();
+      }
 
-    const engagedChanged = () => {
-      if (pointerInside || focused) lightUp();
-      else lightDown();
-      run();
+      const style = getComputedStyle(root);
+      GLOW.forEach(([prop, hold, peak, strengthToken]) => {
+        const strength = readNumber(style, strengthToken, 1);
+        const goal = held && !reduced ? hold * strength : 0;
+        if (burst) tween(prop, goal, BLOOM_SETTLE, { peak: peak * strength });
+        else if (held) tween(prop, goal, BLOOM_RETURN);
+        else if (next === 'press') tween(prop, goal, BLOOM_PRESS);
+        else tween(prop, goal, BLOOM_OUT, { easing: EASE_EXIT });
+      });
+
+      const reach = reduced ? 0 : next === 'press' ? PRESS_REACH : held ? 1 : 0;
+      if (next === 'press') tween('--cta-reach', reach, REACH_PRESS, { easing: EASE_REACH });
+      else if (held) tween('--cta-reach', reach, REACH_IN, { easing: EASE_REACH });
+      else tween('--cta-reach', reach, REACH_OUT, { easing: EASE_EXIT });
     };
 
     /* -- input ------------------------------------------------------------ */
 
     const onEnter = (event) => {
       if (event.pointerType === 'touch') return;
-      tokens = readTokens(root);
-      pointerInside = true;
-      engagedChanged();
+      inside = true;
+      update();
     };
 
     const onLeave = () => {
-      if (!pointerInside) return;
-      pointerInside = false;
-      engagedChanged();
+      inside = false;
+      update();
     };
 
     // Keyboard focus only (:focus-visible): a click focuses too, and the
     // pointer already has it.
     const onFocus = () => {
-      if (!root.matches(':focus-visible')) return;
-      focused = true;
-      engagedChanged();
+      focused = root.matches(':focus-visible');
+      update();
     };
 
     const onBlur = () => {
-      if (!focused) return;
       focused = false;
-      engagedChanged();
+      pressed = false;
+      update();
     };
 
-    // Pressed, by any pointer. :active alone isn't enough: on touch, Chrome
-    // holds it back while it decides whether the finger is scrolling, and
-    // iOS Safari doesn't apply it at all without a touch listener.
+    // Pressed, by any pointer or by Enter / Space. :active alone isn't enough:
+    // on touch, Chrome holds it back while it decides whether the finger is
+    // scrolling, and iOS Safari doesn't apply it at all without a touch
+    // listener.
     let pressedAt = 0;
     let releaseTimer = 0;
-    const onDown = () => {
+    const press = () => {
       window.clearTimeout(releaseTimer);
       pressedAt = performance.now();
-      root.classList.add('cta--pressed');
+      pressed = true;
+      update();
     };
-    const onUp = () => {
+    const release = () => {
       if (!pressedAt) return;
-      const held = performance.now() - pressedAt;
+      const heldFor = performance.now() - pressedAt;
       pressedAt = 0;
-      releaseTimer = window.setTimeout(
-        () => root.classList.remove('cta--pressed'),
-        Math.max(0, PRESS_MIN_MS - held),
-      );
+      releaseTimer = window.setTimeout(() => {
+        pressed = false;
+        update();
+      }, Math.max(0, PRESS_MIN_MS - heldFor));
     };
-    const onLeaveOrCancel = (event) => {
-      onUp();
-      onLeave(event);
+    const onDown = (event) => {
+      if (event.button !== 0) return;
+      press();
+    };
+    const onLeaveOrCancel = () => {
+      release();
+      onLeave();
+    };
+    const onKeyDown = (event) => {
+      if (event.repeat) return;
+      if (event.key === 'Enter' || (event.key === ' ' && root.tagName === 'BUTTON')) press();
+    };
+    const onKeyUp = (event) => {
+      if (event.key === 'Enter' || event.key === ' ') release();
+    };
+    // Settles into the current state under the new rule, without a burst.
+    const onReducedMotionChange = () => {
+      mode = '';
+      update();
     };
 
     root.addEventListener('pointerenter', onEnter);
     root.addEventListener('pointerleave', onLeaveOrCancel);
     root.addEventListener('pointercancel', onLeaveOrCancel);
     root.addEventListener('pointerdown', onDown);
-    root.addEventListener('pointerup', onUp);
+    root.addEventListener('pointerup', release);
     root.addEventListener('focus', onFocus);
     root.addEventListener('blur', onBlur);
+    root.addEventListener('keydown', onKeyDown);
+    root.addEventListener('keyup', onKeyUp);
+    reducedMotionQuery?.addEventListener?.('change', onReducedMotionChange);
+    root.dataset.ctaState = mode;
     return () => {
       root.removeEventListener('pointerenter', onEnter);
       root.removeEventListener('pointerleave', onLeaveOrCancel);
       root.removeEventListener('pointercancel', onLeaveOrCancel);
       root.removeEventListener('pointerdown', onDown);
-      root.removeEventListener('pointerup', onUp);
+      root.removeEventListener('pointerup', release);
       root.removeEventListener('focus', onFocus);
       root.removeEventListener('blur', onBlur);
+      root.removeEventListener('keydown', onKeyDown);
+      root.removeEventListener('keyup', onKeyUp);
+      reducedMotionQuery?.removeEventListener?.('change', onReducedMotionChange);
       window.clearTimeout(releaseTimer);
-      unsubscribe();
-      visibility?.disconnect();
-      if (frame) cancelAnimationFrame(frame);
-      [...glows.map(([, layer]) => layer), rule, emission, root].forEach((element) => {
-        element?.getAnimations().forEach((animation) => {
-          if (animation.id === OWN) animation.cancel();
-        });
-      });
+      running.forEach((animation) => animation.cancel());
+      running.clear();
     };
   }, [rootRef, onEngageChangeRef]);
 };
 
 const Cta = React.forwardRef(({
   children,
-  /** primary (warm light), project (`accent`), secondary (primary, quieter). */
+  /** primary (hero, résumé), project (`light`), secondary (the primary, quieter). */
   variant = 'primary',
-  /** The project's colour, full strength: the line, its light, the glow. */
-  accent = null,
-  /** The light's colour on the type, if not `accent` (made legible). */
+  /** down (leads, the hero), right or up-right (trail), or none. */
+  arrow = 'right',
+  /** Extra attributes for the arrow's box: the hero's rail anchor. */
+  arrowProps = null,
+  /**
+   * A project's light, over the scene: { hot, halo, vivid, deep, trail,
+   * bloom }, the fill from the arrow's edge (hot, which is also the hot
+   * spot's core, and halo, round it) to the far edge, and the light that
+   * escapes the letters. Without it, the project lights with accentText.
+   */
+  light = null,
+  /** The colour the label lights with, made legible (lib/ctaInk.js). */
   accentText = null,
   /** The type at rest, if not the warm ivory (a light backdrop's dark ink). */
   ink = null,
-  /** Over a light backdrop: the light is laid on, not dodged, and not white. */
+  /** Over a light backdrop: the light is laid on, with no pool, core or bloom. */
   onLight = false,
   /** A link to this URL; a plain click still runs `onClick` in place. */
   href = null,
   onClick = null,
   target,
   rel,
-  /** Before the label, decorative (aria-hidden): the hero's arrow. */
-  lead = null,
   /** A smaller, raised note after the label, part of its name: "PDF". */
   annotation = null,
   onEngageChange = null,
@@ -507,21 +378,29 @@ const Cta = React.forwardRef(({
   }, [forwardedRef]);
   const onEngageChangeRef = useRef(onEngageChange);
   onEngageChangeRef.current = onEngageChange;
-  useCtaLight(rootRef, onEngageChangeRef);
+  useCtaMotion(rootRef, onEngageChangeRef);
 
   const kind = VARIANTS.has(variant) ? variant : 'primary';
+  const direction = ARROWS.has(arrow) ? arrow : null;
+  const leads = direction === 'down';
   const classes = [
     'cta',
     `cta--${kind}`,
+    direction && `cta--arrow-${direction}`,
+    leads && 'cta--lead',
     onLight && 'cta--on-light',
+    annotation && 'cta--annotated',
+    'type-cta',
     className,
   ].filter(Boolean).join(' ');
 
-  const colours = {
-    ...(accent && { '--cta-accent': accent }),
-    ...(accentText && { '--cta-accent-text': accentText }),
-    ...(ink && { '--cta-ink': ink }),
-  };
+  // A project's light, or failing that its legible accent all the way across.
+  const colours = {};
+  FILL.forEach(([key, prop]) => {
+    const value = light?.[key] ?? accentText;
+    if (value) colours[prop] = value;
+  });
+  if (ink) colours['--cta-ink'] = ink;
 
   // A real space before the annotation, so the name reads "View Résumé PDF".
   const text = (
@@ -531,33 +410,41 @@ const Cta = React.forwardRef(({
     </>
   );
 
-  // The lit copies draw the label as generated content (cta.css), so the page
-  // holds its words once: not three more times for find-in-page, copying or
-  // the prerendered HTML. A label that isn't plain text isn't lit.
+  // The light and the bloom draw the label as generated content (cta.css), so
+  // the page holds its words once: not three more times for find-in-page,
+  // copying or the prerendered HTML. A label that isn't plain text stays ink,
+  // and only its arrow lights.
   const glowText = typeof children === 'string' || typeof children === 'number'
     ? `${children}${annotation ? ' ' : ''}`
     : null;
   const glowNote = typeof annotation === 'string' ? annotation : undefined;
 
+  const arrowNode = direction && <CtaArrow direction={direction} {...arrowProps} />;
+
   const content = (
     <>
-      {lead && <span className="cta__lead" aria-hidden="true">{lead}</span>}
-      <span className="cta__body">
-        {glowText !== null && GLOW_LAYERS.map((name) => (
-          <span
-            key={name}
-            className={`cta__glow-text cta__glow-text--${name} type-cta`}
-            aria-hidden="true"
-            data-text={glowText}
-            data-annotation={glowNote}
-          />
-        ))}
-        <span className="cta__label type-cta">{text}</span>
-        <span className="cta__line" aria-hidden="true">
-          <span className="cta__rule"><span className="cta__heat" /></span>
-          <span className="cta__emission" />
-        </span>
+      {leads && arrowNode}
+      <span className="cta__text">
+        {glowText !== null && (
+          <>
+            <span className="cta__bloom-mask cta__bloom-mask--spill" aria-hidden="true">
+              <span className="cta__bloom-box">
+                <span className="cta__glow cta__glow--spill" data-text={glowText} data-annotation={glowNote} />
+              </span>
+            </span>
+            <span className="cta__bloom-mask" aria-hidden="true">
+              <span className="cta__bloom-box">
+                <span className="cta__glow cta__glow--bloom" data-text={glowText} data-annotation={glowNote} />
+              </span>
+            </span>
+          </>
+        )}
+        <span className="cta__label">{text}</span>
+        {glowText !== null && (
+          <span className="cta__glow cta__lit" aria-hidden="true" data-text={glowText} data-annotation={glowNote} />
+        )}
       </span>
+      {!leads && arrowNode}
     </>
   );
 

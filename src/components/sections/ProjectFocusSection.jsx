@@ -310,13 +310,13 @@ const ProjectFocusSection = ({
               reaches the copy block besides the title.
 
               The site's CTA (Cta.jsx, cta.css): the label flush with the title
-              and copy, over a line in the project's colour as long as the
-              label. At rest the label is ivory (over a
-              light wash, the copy's dark ink: ivory would vanish) and the line
-              holds the colour; engaged, its light reaches along the label in
-              the accent, made legible on the bare scene only as far as contrast needs
-              (lib/ctaInk.js). On a phone the label and line are the card's ink
-              and the row is the card's last, beside the facet map's disc
+              and copy, its arrow after it. At rest the label is ivory (over a
+              light wash, the copy's dark ink: ivory would vanish); engaged,
+              the project's light comes up in the letters nearest the arrow
+              (`ctaLight`, projects.js; over a light wash with no hot spot or
+              glow), or without one its accent made legible (lib/ctaInk.js). On a phone the label is
+              the card's ink in every state and only the arrow answers; the row
+              is the card's last, beside the facet map's disc
               (project-card.css). */}
           {displayProject.cta && (
             <animated.div
@@ -325,7 +325,7 @@ const ProjectFocusSection = ({
             >
               <Cta
                 variant="project"
-                accent={isMobile ? cardFg : headlineColor}
+                light={isMobile ? null : project.ctaLight}
                 accentText={isMobile ? cardFg : ctaAccentText}
                 ink={isMobile ? cardFg : (tone.inverted ? copyInk : null)}
                 onLight={!isMobile && tone.inverted}

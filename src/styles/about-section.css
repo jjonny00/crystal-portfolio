@@ -61,9 +61,19 @@
    grow with their width. At 30vw, capped at 440px, the two columns end within
    about 20px of each other from 1280px up. */
 .about-section__content {
-  --about-ink: #fffcee;
-  /* The portfolio's accent (index.css): the metrics, the résumé, focus. */
-  --about-accent: var(--accent-primary);
+  /* Three roles, kept apart. Resting text is the warm ivory: the copy, the
+     metrics and the links at rest. Interaction is the primary CTA's
+     signature teal: the tertiary links' hover and the focus rings, so colour here
+     means "you're on it". Decoration (the hairlines, the dividers) is the
+     ivory turned down. The site's interface accent (--accent-* in index.css)
+     isn't used here. */
+  --about-ink: var(--cta-ivory, #fffcee);
+  --about-interactive: #00f1dd;
+  --about-ink-quiet: rgb(from var(--about-ink) r g b / 0.75);
+  --about-rule: rgb(from var(--about-ink) r g b / 0.12);
+  /* The tertiary links' colour change: quick in, slow out. */
+  --about-link-in: 180ms;
+  --about-link-out: 320ms;
 
   position: relative;
   width: 100%;
@@ -119,15 +129,21 @@
   transition: filter 160ms ease;
 }
 
-/* A quiet relation of the CTAs' line (cta.css): a hairline that starts under
-   the label at full ivory and thins away past it, then takes the accent on
-   hover and focus, on the CTAs' timings. No light or particle: it stays a caption. */
+/* A small editorial caption under the panel, quieter than the CTAs: ivory
+   with a hairline that thins away past it. On hover and focus the text, its
+   arrow and the hairline go solid teal and the arrow steps 3px on. No light,
+   gradient or bloom. */
 .about-section__comics-label {
   position: relative;
   justify-self: start;
   padding-block-end: 0.2em;
   color: var(--about-ink);
-  transition: color var(--cta-exit-duration) var(--cta-ease-exit);
+  transition: color var(--about-link-out) var(--cta-ease-exit);
+}
+
+.about-section__comics-arrow {
+  display: inline-block;
+  transition: translate 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .about-section__comics-label::after {
@@ -139,7 +155,7 @@
   block-size: 1px;
   background: linear-gradient(90deg, currentColor 0%, currentColor calc(100% - 1.5em), transparent 100%);
   opacity: 0.55;
-  transition: opacity var(--cta-exit-duration) var(--cta-ease-exit);
+  transition: opacity var(--about-link-out) var(--cta-ease-exit);
 }
 
 .about-section__comics:hover .about-section__comics-panel {
@@ -147,19 +163,23 @@
 }
 
 .about-section__comics:is(:hover, :focus-visible) .about-section__comics-label {
-  color: var(--about-accent);
-  transition-duration: var(--cta-text-in-duration);
+  color: var(--about-interactive);
+  transition-duration: var(--about-link-in);
   transition-timing-function: ease-out;
 }
 
 .about-section__comics:is(:hover, :focus-visible) .about-section__comics-label::after {
   opacity: 1;
-  transition-duration: var(--cta-text-in-duration);
-  transition-timing-function: var(--cta-ease);
+  transition-duration: var(--about-link-in);
+  transition-timing-function: ease-out;
+}
+
+.about-section__comics:is(:hover, :focus-visible) .about-section__comics-arrow {
+  translate: 3px 0;
 }
 
 .about-section__comics:focus-visible {
-  outline: 2px solid var(--about-accent);
+  outline: 2px solid var(--about-interactive);
   outline-offset: 4px;
   border-radius: 4px;
 }
@@ -177,14 +197,8 @@
   margin-top: clamp(1.75rem, 3.8svh, 2.5rem);
 }
 
-/* A size down from the project and hero CTAs: About's title is a smaller
-   heading than theirs, and the pair sits inside a paragraph column. */
-.about-section__cta {
-  --cta-font-size: clamp(22px, calc(1.1vw + 13.5px), 32.5px);
-}
-
 .about-section__bluesky:focus-visible {
-  outline: 2px solid var(--about-accent);
+  outline: 2px solid var(--about-interactive);
   outline-offset: 3px;
 }
 
@@ -196,17 +210,21 @@
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.25em;
+  transition: color var(--about-link-out) var(--cta-ease-exit);
 }
 
-.about-section__bluesky:hover {
-  color: var(--about-accent);
+/* A tertiary link: the label, its underline and the butterfly (which draws
+   in currentColor) go solid teal together, and nothing else moves. */
+.about-section__bluesky:is(:hover, :focus-visible) {
+  color: var(--about-interactive);
+  transition-duration: var(--about-link-in);
+  transition-timing-function: ease-out;
 }
 
 .about-section__bluesky-mark {
   flex: none;
   width: 1.15em;
   height: auto;
-  color: #1185fe;
 }
 
 /* ---- Copy column ---- */
@@ -263,11 +281,11 @@
 
 .about-section__stat {
   padding: clamp(1rem, 2.4svh, 1.5rem) 0;
-  border-top: 1px solid rgba(226, 220, 195, 0.16);
+  border-top: 1px solid var(--about-rule);
 }
 
 .about-section__stat:last-child {
-  border-bottom: 1px solid rgba(226, 220, 195, 0.16);
+  border-bottom: 1px solid var(--about-rule);
 }
 
 .about-section__stat-value {
@@ -279,7 +297,8 @@
   line-height: 1.05;
   letter-spacing: -0.01em;
   text-transform: uppercase;
-  color: var(--about-accent);
+  /* Neutral: the metrics are content, not something to click. */
+  color: var(--about-ink);
   margin: 0;
 }
 
@@ -289,7 +308,7 @@
   font-weight: 300;
   line-height: 1.4;
   letter-spacing: -0.01em;
-  color: rgb(from #FFFCEE r g b / 0.8);
+  color: var(--about-ink-quiet);
   margin: 0.4rem 0 0;
 }
 
@@ -351,11 +370,6 @@
 
   .about-section__stat-value {
     font-size: clamp(1.5rem, 6.5vw, 1.75rem); /* 24 -> 26 */
-  }
-
-  /* Stacked, the CTAs take the phone's CTA size (cta.css). */
-  .about-section__cta {
-    --cta-font-size: clamp(21px, 5.9vw, 25px);
   }
 
   .about-section__actions {

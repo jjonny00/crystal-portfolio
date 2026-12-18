@@ -25,20 +25,14 @@
 :root {
   --page-bg: #050505;
 
-  /* The portfolio's own interface colours: the hero CTA, the résumé, About's
-     metrics, focus rings, the art wall's links. Change the accent here and every
-     portfolio-level control follows. A project's own controls take the
-     project's colour instead (projects.js), and the scene's light, particles
-     and materials have their own colours; none of them read these.
-
-       --accent-primary     glacial blue, the primary action and its line
-       --accent-highlight   what the primary brightens to on hover, focus, press
-       --accent-secondary   warm ivory, the secondary action (the About ink)
-       --accent-specular    the brief reflection that runs along a CTA's line */
+  /* The portfolio's interface accent: glacial blue, for the chrome round the
+     content, not the content itself. Read by the keyboard focus rings
+     (here, the accessibility dialog, Simple view's --simple-focus), the
+     scrollbar and the accessibility dialog's switches, and the art wall
+     (--art-wall-accent). The CTAs and About have their own colours (cta.css,
+     about-section.css: ivory at rest, the CTA light when engaged), and a
+     project's controls take the project's colour; none of them read this. */
   --accent-primary: #A8DFFF;
-  --accent-highlight: #E4F5FF;
-  --accent-secondary: #FFFCEE;
-  --accent-specular: #FFFFFF;
 
   /* The sky behind the crystal as it renders (the default gradient in
      projectBackgrounds.js, after tone mapping), top and bottom: the loader's

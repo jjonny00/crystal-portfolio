@@ -129,18 +129,13 @@ div.simple-view::before {
   font-weight: 700;
 }
 
-/* The hero's CTA (Cta.jsx, cta.css), as on the scene: the arrow, then the
-   label over its line. */
+/* The hero's CTA (Cta.jsx, cta.css), as on the scene: the ↓, then the
+   label, at the CTAs' own size. */
 .simple-hero__cta {
   margin-top: clamp(1.75rem, 4svh, 2.5rem);
-  --cta-font-size: clamp(23px, calc(1.6vw + 15.4px), 43px);
-  --cta-lead-gap: 0.6em;
-}
-
-.simple-hero__cta-arrow {
-  display: block;
-  inline-size: 0.62em;
-  block-size: calc(1cap + var(--cta-rule-offset) + var(--cta-rule-thickness));
+  /* The copy's shade above, as filters: a text-shadow would sit over the
+     label's clipped fill (cta.css). drop-shadow's blur is half text-shadow's. */
+  --cta-label-shade: drop-shadow(0 1px 7px rgba(4, 6, 22, 0.6)) drop-shadow(0 0 1.5px rgba(4, 6, 22, 0.45));
 }
 
 /* ---- Notice ---- */

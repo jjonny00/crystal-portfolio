@@ -1,220 +1,177 @@
 /* src/styles/cta.css
  *
- * The portfolio's calls to action (components/ui/Cta.jsx): a line of display
- * type over a lit line, and nothing else. No fill, no outline, no corners.
+ * The portfolio's calls to action (components/ui/Cta.jsx): condensed capitals
+ * and a plain directional arrow, nothing else. No fill, outline, underline or
+ * corners, and nothing moves at rest.
  *
- * The line is a light, and the type is lit by it. One continuous line exactly
- * as long as the label; its hottest point follows the mouse's x anywhere in the
- * window (kept on the line: under the first letter while the mouse is left of
- * it, the last while it's right of it), drifting after it with the Work
- * overview's energy line's slow inertia (VerticalEnergyLine.jsx). With no mouse
- * it rests under the first letter. The type at rest is warm ivory, and the
- * letters just above the hottest point catch a little of its light, so it runs
- * through them as the mouse crosses the page.
+ * At rest the whole thing is warm ivory (over a light backdrop, the copy's own
+ * dark ink). Engaged (a hovering pointer, keyboard focus) the arrow is the
+ * light's source: it lights, and light spreads from the arrow's end of the
+ * label across it, revealing a crisp gradient clipped to the type: white-hot
+ * at the arrow's edge, quickly an intense saturated colour, then a long run
+ * into a deeper one, with a white hot spot inside the letters by the arrow.
+ * The hot spot and a little bloom (light escaping the letter edges, only round
+ * that spot) peak once; the bloom subsides, the hot spot holds nearly all of
+ * it for as long as the control is engaged. The arrow extends a few pixels, its tail anchored. The text
+ * never moves, scales or blurs, and its ink is always there underneath.
  *
- * Engaged (a hovering pointer, keyboard focus) the light opens up: it reaches
- * along the type from wherever it is, the letters taking its colour most where
- * it's nearest and blooming only there, and the line flares. Light from below,
- * not a sign lit from inside: the colour falls off along the label, and nothing
- * glows that the light hasn't reached. The type answers at once, the light
- * underneath catches up, on purpose.
+ * Layers, bottom to top (all but the label aria-hidden):
  *
- * Layers (all but the label aria-hidden), bottom to top:
+ *   .cta__bloom-mask--spill    masks to the hot spot's wide neighbourhood
+ *     .cta__glow--spill        the label, blurred wide   (--cta-spill)
+ *   .cta__bloom-mask           masks to its close neighbourhood
+ *     .cta__glow--bloom        the label, blurred a little (--cta-bloom)
+ *   .cta__label                the label: real text, solid ink, always
+ *   .cta__lit                  the label again, painted with the light
+ *                              (background-clip: text) and revealed from the
+ *                              arrow's end by a feathered mask (--cta-reveal)
+ *   .cta__arrow                shaft + chevron; the chevron moves, the shaft
+ *                              lengthens by the same amount
  *
- *   .cta__glow-text--halo    the lit type, blurred wide: the light's spill
- *   .cta__glow-text--bloom   the lit type, blurred a little: its bloom
- *   .cta__line               the line's box: the label's width
- *     .cta__rule             the whole line:
- *       ::before             its gradient, dimming along its length
- *       .cta__heat           the moving light, clipped to the line
- *     .cta__emission         the light the hottest point gives off, unclipped
- *   .cta__label              the type, ivory, never blurred or faded
- *   .cta__glow-text--lit     the type again, painted with the light: its
- *                            colour where the light reaches, clear elsewhere
- *
- * The three copies are one gradient (where the light is, and how far it
- * reaches) clipped to the letters; the two below are that, blurred, so their
- * glow is only ever where the type is lit.
- *
- * Cta.jsx moves one thing, --cta-light-x on .cta__body (where the hottest
- * point is, px from the label's start), and fades the copies; the reach is
- * --cta-lit-reach, here, which it flares at the burst. Everything else is here,
- * and every number worth tuning is a token below. A variant or a layout
- * overrides tokens rather than restating rules. Timings Cta.jsx reads are in ms.
- *
- *   primary     ivory type, the light warm (hero, résumé)
- *   project     ivory type, the project's colour (set inline by Cta.jsx)
- *   secondary   the primary, quieter (Learning to Make Games)
- *
- * These colours are the CTA's own. The site's shared accent (--accent-* in
- * index.css: focus rings, About's metrics, the art wall) is left as it is.
+ * Cta.jsx animates six numbers on the root, all registered below so they
+ * interpolate: --cta-mix (how lit: the light layer and the arrow), --cta-reveal
+ * (how far the light has spread), --cta-core, --cta-bloom, --cta-spill (the
+ * hot spot and bloom) and --cta-reach (the arrow's extension, 0-1 of
+ * --cta-extend). Its timings are constants at the top of Cta.jsx; everything
+ * else is a token here.
  */
 
-/* How far along the type the light reaches: animated (Cta.jsx's burst, the
-   transitions below), so it's typed. */
-@property --cta-lit-reach {
-  syntax: '<length>';
+@property --cta-mix {
+  syntax: '<number>';
   inherits: true;
-  initial-value: 0px;
+  initial-value: 0;
+}
+
+@property --cta-reveal {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --cta-core {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --cta-bloom {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --cta-spill {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --cta-reach {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
 }
 
 :root {
-  /* --- type (the label is .type-cta, type.css) --- */
-  --cta-font-size: clamp(24px, calc(1.25vw + 14.4px), 36px); /* 36 at 1728, 30 at 1280 */
-  --cta-font-weight: 700;
-  --cta-letter-spacing: 0.025em;
+  /* --- type (.type-cta, type.css, reads these) --- */
+  --cta-font-size: clamp(24px, calc(0.23vw + 22px), 26px); /* 24 at 870, 26 at 1740 */
+  --cta-font-weight: 600;
+  --cta-letter-spacing: 0.023em;
 
-  /* --- the palette --- */
-  /* The primary's light is the crystal's own warm rim light, the one warm
-     thing in a cold scene, falling off into the rose of its far edge. */
-  --cta-ivory: #FFFCEE;      /* the headings' warm ivory: every label at rest */
-  --cta-light: #FFB98A;
-  --cta-light-deep: #C24A6E;
-  --cta-white: #FFFFFF;
+  /* --- the palette (the primary's; a project sets its own, Cta.jsx) --- */
+  /* The fill, from the arrow's end of the label: white-hot, quickly into an
+     intense saturated colour, then a long run into a deeper one. */
+  --cta-ivory: #FFFCEE;
+  --cta-light-hot: #FFFFFF;    /* the hot spot, and the fill at the arrow's edge */
+  --cta-light-halo: #A6FFF3;   /* nearly white, round the hot spot */
+  --cta-light-vivid: #3DF5D6;  /* the saturated body, and the lit arrow */
+  --cta-light-deep: #00DCCB;
+  --cta-light-trail: #0092C7;  /* the far end of the label */
+  --cta-light-emit: #00F1DD;   /* the light that escapes the letters */
 
-  /* --- the line --- */
-  /* From the baseline to the line, and its weight (the same all along it). It
-     is as long as the label. */
-  --cta-rule-offset: 8px;
-  --cta-rule-thickness: 2px;
-  /* Its gradient, along its whole length: the accent at its start, still the
-     accent (at --cta-line-glow-alpha) by --cta-line-stop-glow, the deep colour
-     by --cta-line-stop-deep, dimmed to --cta-line-end-alpha at the last letter,
-     so the line visibly reaches it. And how strong the whole is, at rest and
-     engaged. */
-  --cta-line-stop-glow: 30%;
-  --cta-line-stop-deep: 72%;
-  --cta-line-glow-alpha: 0.8;
-  --cta-line-deep-alpha: 0.55;
-  --cta-line-end-alpha: 0.32;
-  --cta-line-rest: 0.8;
-  --cta-line-active: 1;
-
-  /* --- the moving light along it --- */
-  /* Its length (the gradient's width), centred on the hottest point; its
-     falloff's strength; how strong it is at rest and engaged; how it meets the
-     line. */
-  --cta-heat-width: 9em;
-  --cta-heat-glow-alpha: 0.75;
-  --cta-heat-deep-alpha: 0.4;
-  --cta-heat-rest: 0.9;
-  --cta-heat-active: 1;
-  --cta-heat-blend: color-dodge;
-
-  /* --- the light the hottest point gives off --- */
-  /* A soft ellipse of the accent round the hottest point: its size, its
-     strength at rest and engaged, and how it meets what's behind it. */
-  --cta-emission-width: 136px;
-  --cta-emission-height: 36px;
-  --cta-emission-rest: 0.3;
-  --cta-emission-active: 0.6;
-  --cta-emission-blend: screen;
-
-  /* --- following the mouse (read by Cta.jsx) --- */
-  /* The Work energy line's two time constants, unchanged: how fast control
-     passes between rest and the mouse (as it comes into or leaves the
-     window), and how fast the light chases it. Keyboard focus moves the light
-     to this fraction of the label. */
-  --cta-follow-damping: 420ms;   /* POINTER_FOLLOW_MS */
-  --cta-handoff-damping: 520ms;  /* POINTER_HANDOFF_MS */
-  --cta-focus-position: 0.5;
-
-  /* --- the light on the type --- */
-  /* An ellipse of light centred on the hottest point, --cta-lit-drop below the
-     baseline (where the line is), clipped to the letters. Its reach is its
-     half-width: at rest, engaged, at the burst's peak (read by Cta.jsx), and
-     the whole label (a press, which has no mouse to follow, and reduced
-     motion). Its half-height grows with it, --cta-lit-rise of the reach over
-     --cta-lit-height, so a short reach lights the letters' feet and a long one
-     all of them. The colour: white-hot at the centre (--cta-lit-hot-accent of
-     the colour, the rest white), the colour itself by --cta-lit-core, gone at
-     the edge. And how strong the lit copy is at rest and engaged. */
-  --cta-lit-reach-rest: 2.25em;
-  --cta-lit-reach-active: 8em;
-  --cta-lit-reach-burst: 14em;
-  --cta-lit-reach-full: 40em;
-  --cta-lit-rise: 0.3;
-  --cta-lit-height: 1.3em;
-  --cta-lit-drop: 0.35em;
-  --cta-lit-hot-accent: 40%;
-  --cta-lit-core: 26%;
-  --cta-lit-rest: 0.6;
-  --cta-lit-active: 1;
-  /* Its bloom and spill: blur, strength at the burst's peak, what each keeps
-     engaged. */
+  /* --- the light's shape: one source for the whole label --- */
+  /* Where the fill reaches each colour, from the arrow's edge (0%) to the
+     far edge (100%). */
+  --cta-halo-at: 15%;
+  --cta-vivid-at: 40%;
+  --cta-deep-at: 70%;
+  /* The reveal's soft edge, as a share of the label: the light fades in over
+     this much of it ahead of where it has fully reached, on an S-curve
+     (smoothstep), so neither end of the edge shows as a line. */
+  --cta-reveal-feather: 100%;
+  /* The hot spot: how far in from the arrow's edge (a share of the label),
+     how high above the last line's baseline, and its size. The core (white,
+     through the halo colour) is about two letters wide; the pool, a softer
+     lift of the halo colour, a little wider. Radii, in em so a long label's
+     spot is the size of a short one's. */
+  --cta-spot-inset: 0.065;
+  --cta-spot-rise: 0.4cap;
+  --cta-core-size: 0.55em 0.42em;
+  --cta-pool-size: 1.2em 0.65em;
+  /* The hot spot's rim and pool are the halo colour lifted this far toward
+     the hot one, so the white reads the same size whatever the palette: a
+     dark halo (Flying Axes' red) would otherwise swallow it. */
+  --cta-hot-spread: 50%;
+  /* The bloom round the spot: the tight bloom's neighbourhood, the spill's
+     (wider and much softer), how far past the label the light may spread,
+     and their blurs. */
+  --cta-bloom-size: 1.7em 0.95em;
+  --cta-spill-size: 3.4em 1.5em;
+  --cta-bloom-bleed: 1.2em;
   --cta-bloom-blur: 0.14em;
-  --cta-bloom-peak: 1;
-  --cta-bloom-active: 0.55;
-  --cta-halo-blur: 0.55em;
-  --cta-halo-peak: 1;
-  --cta-halo-active: 0.3;
+  --cta-spill-blur: 0.44em;
 
-  /* --- timing --- */
-  /* The light reaching along the type, and back. */
-  --cta-lit-in-duration: 220ms;
+  /* --- the composition --- */
+  --cta-gap: 0.4em;
+  --cta-arrow-size: 0.75em;
+  --cta-extend: 6px;
+
+  /* --- timing (About's comics caption shares these) --- */
   --cta-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --cta-ease-exit: cubic-bezier(0.25, 0.1, 0.25, 1);
-  --cta-text-in-duration: 80ms;  /* About's hairline answers on this */
+  --cta-text-in-duration: 80ms;
   --cta-exit-duration: 240ms;
-  /* The burst (read by Cta.jsx): up to its peak, then down to what it keeps;
-     the fade when engagement ends; and how soon after leaving a return brings
-     the light back without another burst. */
-  --cta-glow-attack: 90ms;
-  --cta-glow-decay: 520ms;
-  --cta-glow-exit: 360ms;
-  --cta-burst-cooldown: 600ms;
-  /* The line igniting at the burst: it flares to --cta-ignite-brightness, and
-     the light it gives off swells by the two scales at full strength, both
-     settling over --cta-ignite-settle (read by Cta.jsx). */
-  --cta-ignite-brightness: 1.6;
-  --cta-ignite-scale-x: 1.8;
-  --cta-ignite-scale-y: 1.4;
-  --cta-ignite-settle: 520ms;
-  /* The line's own brightening, slower than the type's. */
-  --cta-line-in-duration: 260ms;
-  --cta-line-exit-duration: 700ms;
-  --cta-press-duration: 60ms;
 
   /* --- the target --- */
   --cta-min-target: 44px;
-  --cta-focus-offset: 8px;
+  --cta-focus-offset: 6px;
 }
 
 @media (max-width: 767px) {
   :root {
-    --cta-font-size: clamp(21px, 5.9vw, 25px); /* 23.7 at 402 */
-    --cta-heat-width: 8em;
-    --cta-emission-width: 112px;
-    --cta-emission-height: 30px;
+    --cta-font-size: clamp(19px, 5.2vw, 21px); /* 19 at 365, 21 at 404 */
   }
 }
 
 /* --- the control ---------------------------------------------------------- */
 
 .cta {
-  /* The variant's colours:
-       ink           the type at rest
-       accent        the line, its light and its glow
-       accent-text   the light on the type (the accent, made legible if need be)
-       deep          the line's colour as it fades
-       hot           the hottest point
-       lead          the lead (the hero's arrow)
-       focus         the focus ring */
+  /* The variant's colours. A project sets hot/halo/vivid/deep/trail/emit
+     inline (Cta.jsx). */
   --cta-ink: var(--cta-ivory);
-  --cta-accent: var(--cta-light);
-  --cta-accent-text: var(--cta-accent);
+  --cta-hot: var(--cta-light-hot);
+  --cta-halo: var(--cta-light-halo);
+  --cta-vivid: var(--cta-light-vivid);
   --cta-deep: var(--cta-light-deep);
-  --cta-hot: var(--cta-white);
-  --cta-lead: var(--cta-accent);
-  --cta-focus: var(--cta-accent);
-  --cta-lit-hot: color-mix(in oklab, var(--cta-accent-text) var(--cta-lit-hot-accent), white);
-
-  --cta-lit-reach: var(--cta-lit-reach-rest);
+  --cta-trail: var(--cta-light-trail);
+  --cta-emit: var(--cta-light-emit);
+  --cta-focus: var(--cta-vivid);
+  /* How strong the light is: the pool (CSS), the core and the bloom (Cta.jsx
+     scales their peaks and holds by these). */
+  --cta-lit-strength: 1;
+  --cta-pool-strength: 1;
+  --cta-core-strength: 1;
+  --cta-bloom-strength: 1;
+  /* Where the light is: the arrow's end of the label. A trailing arrow by
+     default; .cta--lead (the hero's ↓) mirrors it. The fill runs, and the
+     light spreads, along --cta-angle: away from the arrow. */
+  --cta-spot-x: calc(1 - var(--cta-spot-inset));
+  --cta-angle: 270deg;
 
   position: relative;
   display: inline-flex;
   align-items: flex-end;
-  gap: var(--cta-lead-gap, 0.55em);
+  gap: var(--cta-gap);
   max-inline-size: 100%;
   margin: 0;
   padding: 0;
@@ -222,19 +179,18 @@
   border-radius: 2px;
   background: none;
   color: var(--cta-ink);
-  font: inherit;
-  /* The label's size, here as well, so every em in the composition (the gap,
-     the arrow, the line's light, its reach) is an em of the label. */
-  font-size: var(--cta-font-size);
   text-align: start;
   text-decoration: none;
+  /* An inherited text-shadow is painted OVER a background-clip: text fill and
+     dims it; a layout that wants its copy's shade under the label sets
+     --cta-label-shade (drop-shadow filters) instead. */
+  text-shadow: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: --cta-lit-reach var(--cta-line-exit-duration) var(--cta-ease-exit);
 }
 
 /* The hit area: at least --cta-min-target tall whatever the type size, centred
-   on the control and invisible. The drawn line and type never depend on it. */
+   on the control and invisible. */
 .cta::before {
   content: '';
   position: absolute;
@@ -242,305 +198,354 @@
   inset-block: min(-2px, calc((100% - var(--cta-min-target)) / 2));
 }
 
-/* The project's colour (Cta.jsx sets --cta-accent from it) all the way: the
-   line keeps the hue as it fades. */
-.cta--project {
-  --cta-deep: var(--cta-accent);
-  --cta-lead: var(--cta-accent);
+.cta--lead {
+  --cta-spot-x: var(--cta-spot-inset);
+  --cta-angle: 90deg;
 }
 
-/* The primary, turned down: a fainter line, a shorter reach, less bloom. */
+/* A label ending in a raised note (the résumé's PDF): the note is the
+   arrow's edge and takes the fill's white-hot end, but the hot spot sits
+   further in, on the letters of the last word, not the small note. */
+.cta--annotated {
+  --cta-spot-inset: 0.19;
+}
+
+/* The secondary: a little quieter, and its bloom at 62% of the primary's. */
 .cta--secondary {
-  --cta-line-rest: 0.5;
-  --cta-line-active: 0.75;
-  --cta-heat-rest: 0.55;
-  --cta-heat-active: 0.8;
-  --cta-emission-rest: 0.12;
-  --cta-emission-active: 0.32;
-  --cta-lit-rest: 0.35;
-  --cta-lit-active: 0.85;
-  --cta-lit-reach-active: 6em;
-  --cta-lit-reach-burst: 9em;
-  --cta-bloom-peak: 0.6;
-  --cta-bloom-active: 0.3;
-  --cta-halo-peak: 0.5;
-  --cta-halo-active: 0.12;
+  --cta-font-weight: 500;
+  --cta-bloom-strength: 0.62;
 }
 
 /* Over a light backdrop (FundSeeder's wash) light can't be added, only laid
-   on: no dodge or screen, the hottest point and the lit type the legible
-   accent itself (a white one would vanish), and no bloom. */
+   on: the label goes to its legible accent (Cta.jsx sets every stop of the
+   fill to accentText), with no pool, core or bloom. */
 .cta--on-light {
-  --cta-hot: var(--cta-accent-text);
-  --cta-lit-hot: var(--cta-accent-text);
-  --cta-heat-blend: normal;
-  --cta-emission-blend: normal;
-  --cta-emission-rest: 0.16;
-  --cta-emission-active: 0.3;
-  --cta-bloom-peak: 0;
-  --cta-bloom-active: 0;
-  --cta-halo-peak: 0;
-  --cta-halo-active: 0;
+  --cta-pool-strength: 0;
+  --cta-core-strength: 0;
+  --cta-bloom-strength: 0;
 }
 
-/* Something before the label (the hero's arrow), drawn in --cta-lead. */
-.cta__lead {
-  flex: none;
-  display: block;
-  color: var(--cta-lead);
+/* The arrow's reach is reserved, so the control's box (its target, its focus
+   ring, the hero's rail anchor) is the same at rest and extended. */
+.cta--arrow-right {
+  padding-inline-end: var(--cta-extend);
 }
 
-.cta__lead > svg {
-  display: block;
+.cta--arrow-down {
+  --cta-extend: 5px;
+  padding-block-end: var(--cta-extend);
 }
 
-/* The label and its line. The bottom padding is where the line sits. */
-.cta__body {
+.cta--arrow-up-right {
+  --cta-extend: 5px;
+  /* 5px along the diagonal: 3.54px across and up. */
+  padding-block-start: calc(var(--cta-extend) * 0.7072);
+  padding-inline-end: calc(var(--cta-extend) * 0.7072);
+}
+
+/* --- the label ---------------------------------------------------------------- */
+
+.cta__text {
   position: relative;
   display: block;
+  flex: 0 1 auto;
   min-inline-size: 0;
-  padding-block-end: calc(var(--cta-rule-offset) + var(--cta-rule-thickness));
+  isolation: isolate;
 }
 
 /* Trimmed to its capitals, so the box starts at the cap line and ends on the
-   baseline and the line's offset is measured from the visible lettering. The
-   baseline sits --cta-baseline em from the top of a line-height-1 box on this
-   face (Acumin at the CTA's settings, measured in Chrome Dec 2026); `cap` is
-   the face's own cap height (0.676em). The copies are laid out the same way,
-   so they sit exactly on it. */
+   baseline and the arrow centres on the capitals. The baseline sits
+   --cta-baseline em from the top of a line-height-1 box on this face (Acumin
+   at the CTA's settings, measured in Chrome Dec 2026); `cap` is the face's own
+   cap height. The glow copies are laid out the same way. */
 .cta__label,
-.cta__glow-text {
+.cta__glow {
   --cta-baseline: 0.87;
   display: block;
   margin-block: calc(1cap - var(--cta-baseline) * 1em) calc((var(--cta-baseline) - 1) * 1em);
   text-wrap: balance;
 }
 
+/* The label: the name, in solid ink, in every state. The light is laid over
+   it (.cta__lit), so the words never depend on it. */
 .cta__label {
   position: relative;
   z-index: 1;
-  color: inherit;
+  color: var(--cta-ink);
+  filter: var(--cta-label-shade, none);
+}
+
+/* The light: the label again, exactly over it, painted from the arrow's end
+   (white-hot at the edge, quickly the halo colour and the vivid one, then a
+   long run through the deep colour to the trail; over that a pool of the
+   halo colour and a white core at the spot, about two letters across) and
+   clipped to the letters. The paint stands still; the mask moves, letting
+   the light spread from the arrow across the label with a
+   --cta-reveal-feather soft edge. --cta-mix fades it as a whole. Shown only
+   where text can be painted this way; elsewhere the label stays ink and the
+   arrow alone lights. */
+.cta__lit {
+  display: none;
+  /* Room above and below the line for accents (É) and descenders: the mask
+     clips to the box, so the box reaches past the letters, the text held in
+     place by the margin, and the light placed within the line itself. */
+  --cta-lit-bleed: 0.35em;
+  padding-block: var(--cta-lit-bleed);
+  margin-block-start: calc(1cap - var(--cta-baseline) * 1em - var(--cta-lit-bleed));
+}
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  /* Both classes: the layer is also a .cta__glow, whose emission colour
+     (below, same specificity, later) would otherwise paint solid text over
+     the gradient. Its text must be transparent for the paint to show. */
+  .cta__glow.cta__lit {
+    /* The spot, in this box: --cta-spot-x across it, and --cta-spot-rise
+       above the last line's baseline (the box's bottom less its bleed and
+       the line's descent), so it sits beside the arrow on a wrapped label. */
+    --cta-spot: calc(var(--cta-spot-x) * 100%)
+      calc(100% - var(--cta-lit-bleed) - (1 - var(--cta-baseline)) * 1em - var(--cta-spot-rise));
+    /* Where the reveal's soft edge ends (the light just starting). */
+    --cta-edge: calc(var(--cta-reveal) * (100% + var(--cta-reveal-feather)));
+    display: block;
+    z-index: 2;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    background-image:
+      radial-gradient(
+        ellipse var(--cta-core-size) at var(--cta-spot),
+        color-mix(in srgb, var(--cta-hot) calc(var(--cta-core) * 100%), transparent) 0%,
+        color-mix(in srgb, var(--cta-hot) calc(var(--cta-core) * 85%), transparent) 30%,
+        color-mix(in srgb, color-mix(in oklab, var(--cta-hot) var(--cta-hot-spread), var(--cta-halo)) calc(var(--cta-core) * 45%), transparent) 65%,
+        transparent 100%
+      ),
+      radial-gradient(
+        ellipse var(--cta-pool-size) at var(--cta-spot),
+        color-mix(in srgb, color-mix(in oklab, var(--cta-hot) var(--cta-hot-spread), var(--cta-halo)) calc(var(--cta-pool-strength) * 60%), transparent) 0%,
+        color-mix(in srgb, color-mix(in oklab, var(--cta-hot) var(--cta-hot-spread), var(--cta-halo)) calc(var(--cta-pool-strength) * 20%), transparent) 50%,
+        transparent 100%
+      ),
+      linear-gradient(
+        var(--cta-angle),
+        var(--cta-hot) 0%,
+        var(--cta-halo) var(--cta-halo-at),
+        var(--cta-vivid) var(--cta-vivid-at),
+        var(--cta-deep) var(--cta-deep-at),
+        var(--cta-trail) 100%
+      );
+    -webkit-background-clip: text;
+    background-clip: text;
+    opacity: calc(var(--cta-mix) * var(--cta-lit-strength));
+    -webkit-mask-image: linear-gradient(
+      var(--cta-angle),
+      #000 calc(var(--cta-edge) - var(--cta-reveal-feather) * 1),
+      rgb(0 0 0 / 0.844) calc(var(--cta-edge) - var(--cta-reveal-feather) * 0.75),
+      rgb(0 0 0 / 0.5) calc(var(--cta-edge) - var(--cta-reveal-feather) * 0.5),
+      rgb(0 0 0 / 0.156) calc(var(--cta-edge) - var(--cta-reveal-feather) * 0.25),
+      transparent var(--cta-edge)
+    );
+    mask-image: linear-gradient(
+      var(--cta-angle),
+      #000 calc(var(--cta-edge) - var(--cta-reveal-feather) * 1),
+      rgb(0 0 0 / 0.844) calc(var(--cta-edge) - var(--cta-reveal-feather) * 0.75),
+      rgb(0 0 0 / 0.5) calc(var(--cta-edge) - var(--cta-reveal-feather) * 0.5),
+      rgb(0 0 0 / 0.156) calc(var(--cta-edge) - var(--cta-reveal-feather) * 0.25),
+      transparent var(--cta-edge)
+    );
+  }
+
+  /* The label under the light gives way to it: wherever the light has
+     reached, the ink fades as the light comes up (the light's own mask,
+     inverted, by --cta-mix), so the two cross-fade rather than stack. Stacked,
+     the ink's anti-aliased edges ring a dark fill in a pale outline. Unlit
+     (or where the light is off, --cta-lit-strength 0: the phone's card) the
+     ink is whole. The box reaches past the line like the light's, for the
+     accents, without moving the text. */
+  .cta__label {
+    --cta-lit-bleed: 0.35em;
+    --cta-ink-under-light: calc(1 - var(--cta-mix) * var(--cta-lit-strength));
+    --cta-edge: calc(var(--cta-reveal) * (100% + var(--cta-reveal-feather)));
+    padding-block: var(--cta-lit-bleed);
+    margin-block:
+      calc(1cap - var(--cta-baseline) * 1em - var(--cta-lit-bleed))
+      calc((var(--cta-baseline) - 1) * 1em - var(--cta-lit-bleed));
+    -webkit-mask-image: linear-gradient(
+      var(--cta-angle),
+      rgb(0 0 0 / var(--cta-ink-under-light)) calc(var(--cta-edge) - var(--cta-reveal-feather) * 1),
+      rgb(0 0 0 / calc(var(--cta-ink-under-light) + (1 - var(--cta-ink-under-light)) * 0.156)) calc(var(--cta-edge) - var(--cta-reveal-feather) * 0.75),
+      rgb(0 0 0 / calc(var(--cta-ink-under-light) + (1 - var(--cta-ink-under-light)) * 0.5)) calc(var(--cta-edge) - var(--cta-reveal-feather) * 0.5),
+      rgb(0 0 0 / calc(var(--cta-ink-under-light) + (1 - var(--cta-ink-under-light)) * 0.844)) calc(var(--cta-edge) - var(--cta-reveal-feather) * 0.25),
+      #000 var(--cta-edge)
+    );
+    mask-image: linear-gradient(
+      var(--cta-angle),
+      rgb(0 0 0 / var(--cta-ink-under-light)) calc(var(--cta-edge) - var(--cta-reveal-feather) * 1),
+      rgb(0 0 0 / calc(var(--cta-ink-under-light) + (1 - var(--cta-ink-under-light)) * 0.156)) calc(var(--cta-edge) - var(--cta-reveal-feather) * 0.75),
+      rgb(0 0 0 / calc(var(--cta-ink-under-light) + (1 - var(--cta-ink-under-light)) * 0.5)) calc(var(--cta-edge) - var(--cta-reveal-feather) * 0.5),
+      rgb(0 0 0 / calc(var(--cta-ink-under-light) + (1 - var(--cta-ink-under-light)) * 0.844)) calc(var(--cta-edge) - var(--cta-reveal-feather) * 0.25),
+      #000 var(--cta-edge)
+    );
+  }
 }
 
 /* A smaller, raised note after the label (PDF): half its size, the tops of
    their capitals level. At half size, raising its baseline by its own cap
    height does that. */
-.cta__annotation {
+.cta__annotation,
+.cta__glow::after {
   font-size: 0.5em;
   letter-spacing: 0.06em;
   vertical-align: 1cap;
 }
 
-/* --- the light on the type ----------------------------------------------------
-   The label again (Cta.jsx gives it the words), exactly over it, painted with
-   the light: an ellipse on the hottest point, clipped to the letters. Cta.jsx
-   fades each copy (the lit one rests at --cta-lit-rest, the blurred ones at
-   nothing). */
+/* --- the bloom -----------------------------------------------------------------
+   Light escaping the letter edges, round the hot spot: two blurred copies of
+   the label (Cta.jsx gives them its words as generated content, so the page
+   holds them once) under it, each masked to an ellipse round the spot: the
+   bloom close in, the spill wider and much softer. Each mask reaches
+   --cta-bloom-bleed past the label so the blur isn't cut square; neither is
+   touched by the reveal's mask. */
 
-.cta__glow-text {
+.cta__bloom-mask {
+  --cta-mask-size: var(--cta-bloom-size);
+  /* The spot in this box: the label's, offset by the bleed. The label box
+     ends on the last line's baseline. */
+  --cta-mask-spot: calc(var(--cta-bloom-bleed) + (100% - 2 * var(--cta-bloom-bleed)) * var(--cta-spot-x))
+    calc(100% - var(--cta-bloom-bleed) - var(--cta-spot-rise));
+  position: absolute;
+  inset: calc(var(--cta-bloom-bleed) * -1);
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(
+    ellipse var(--cta-mask-size) at var(--cta-mask-spot),
+    #000 15%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse var(--cta-mask-size) at var(--cta-mask-spot),
+    #000 15%,
+    transparent 100%
+  );
+}
+
+.cta__bloom-mask--spill {
+  --cta-mask-size: var(--cta-spill-size);
+}
+
+/* The label's own box, inside the mask's bleed. */
+.cta__bloom-box {
+  position: absolute;
+  inset: var(--cta-bloom-bleed);
+}
+
+.cta__glow {
   position: absolute;
   inset-inline: 0;
   inset-block-start: 0;
-  color: transparent;
-  background-image: radial-gradient(
-    var(--cta-lit-reach) calc(var(--cta-lit-reach) * var(--cta-lit-rise) + var(--cta-lit-height))
-      at var(--cta-light-x, 0px) calc(100% + var(--cta-lit-drop)),
-    var(--cta-lit-hot) 0%,
-    var(--cta-accent-text) var(--cta-lit-core),
-    rgb(from var(--cta-accent-text) r g b / 0.5) 64%,
-    rgb(from var(--cta-accent-text) r g b / 0) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  opacity: 0;
+  color: var(--cta-emit);
   pointer-events: none;
   user-select: none;
 }
 
-/* Its words: the label's, and its annotation's, set as the label sets them. */
-.cta__glow-text::before {
+.cta__glow::before {
   content: attr(data-text);
 }
 
-.cta__glow-text::after {
+.cta__glow::after {
   content: attr(data-annotation);
-  font-size: 0.5em;
-  letter-spacing: 0.06em;
-  vertical-align: 1cap;
 }
 
-/* The lit type, over the label: where the light is, the letters are its
-   colour; where it isn't, the ivory shows through. */
-.cta__glow-text--lit {
-  z-index: 2;
-  opacity: var(--cta-lit-rest);
-}
-
-/* Under the label, the same light blurred: a bloom on the lit letters, and a
-   spill round them. Never where the type isn't lit. */
-.cta__glow-text--bloom {
+.cta__glow--bloom {
   filter: blur(var(--cta-bloom-blur));
+  opacity: var(--cta-bloom);
 }
 
-.cta__glow-text--halo {
-  filter: blur(var(--cta-halo-blur));
+.cta__glow--spill {
+  filter: blur(var(--cta-spill-blur));
+  opacity: var(--cta-spill);
 }
 
-/* Engaged: the light reaches along the type. */
-.cta--lit {
-  --cta-lit-reach: var(--cta-lit-reach-active);
-  transition: --cta-lit-reach var(--cta-lit-in-duration) var(--cta-ease);
-}
+/* --- the arrow -------------------------------------------------------------------
+   The site's arrow (Arrow.jsx), in two pieces: the shaft, from the tail, and
+   the open chevron. Drawn pointing right in a --cta-arrow-size square and
+   turned as a whole for ↓ and ↗, so its extension, a translation along its
+   own axis, is the direction it points. The chevron moves --cta-reach of
+   --cta-extend and the shaft lengthens by exactly that: the tail stays put,
+   the stroke and the chevron never scale. In the vivid colour once engaged. */
 
-/* --- the line ------------------------------------------------------------- */
-
-/* The line's box: from the label's first letter to its last, the line's
-   height, at the bottom of the body. Its start is where the light rests. */
-.cta__line {
-  position: absolute;
-  inset-inline-start: 0;
-  inset-block-end: 0;
-  inline-size: 100%;
-  block-size: var(--cta-rule-thickness);
+.cta__arrow {
+  --cta-unit: calc(var(--cta-arrow-size) / 21);
+  --cta-arrow-shift: calc(var(--cta-reach) * var(--cta-extend));
+  position: relative;
+  flex: none;
+  display: block;
+  inline-size: var(--cta-arrow-size);
+  block-size: var(--cta-arrow-size);
+  /* Centred on the capitals of the label's last line. */
+  margin-block-end: calc((1cap - var(--cta-arrow-size)) / 2);
+  /* Lit, the fill's vivid colour: the same light as the letters beside it,
+     a little less bright than their white-hot edge. */
+  color: color-mix(in oklab, var(--cta-vivid) calc(var(--cta-mix) * 100%), var(--cta-ink));
   pointer-events: none;
 }
 
-/* The whole line, one piece, the label's width. It clips the moving light to
-   itself. */
-.cta__rule {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
+.cta__arrow--down {
+  transform: rotate(90deg);
 }
 
-/* The line under the light: the accent dimming along its length. */
-.cta__rule::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    var(--cta-accent) 0%,
-    rgb(from var(--cta-accent) r g b / var(--cta-line-glow-alpha)) var(--cta-line-stop-glow),
-    rgb(from var(--cta-deep) r g b / var(--cta-line-deep-alpha)) var(--cta-line-stop-deep),
-    rgb(from var(--cta-deep) r g b / var(--cta-line-end-alpha)) 100%
-  );
-  opacity: var(--cta-line-rest);
-  transition: opacity var(--cta-line-exit-duration) var(--cta-ease-exit);
+.cta__arrow--up-right {
+  transform: rotate(-45deg);
 }
 
-/* The moving light: the hottest point at its centre, its ends nothing.
-   Centred on --cta-light-x; at either end of the line half of it is clipped,
-   so the line is brightest at that end. */
-.cta__heat {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  inline-size: var(--cta-heat-width);
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgb(from var(--cta-deep) r g b / var(--cta-heat-deep-alpha)) 16%,
-    rgb(from var(--cta-accent) r g b / var(--cta-heat-glow-alpha)) 36%,
-    var(--cta-hot) 50%,
-    rgb(from var(--cta-accent) r g b / var(--cta-heat-glow-alpha)) 64%,
-    rgb(from var(--cta-deep) r g b / var(--cta-heat-deep-alpha)) 84%,
-    transparent 100%
-  );
-  mix-blend-mode: var(--cta-heat-blend);
-  opacity: var(--cta-heat-rest);
-  transform: translateX(calc(var(--cta-light-x, 0px) - 50%));
-  transition: opacity var(--cta-line-exit-duration) var(--cta-ease-exit);
-}
-
-/* The light the hottest point gives off: a soft ellipse of the accent on it,
-   falling off fast, past the line and past its ends. It moves with the
-   light; the line stays sharp through it, and the label is above it. */
-.cta__emission {
+.cta__shaft {
   position: absolute;
   inset-inline-start: 0;
-  inset-block-start: 50%;
-  inline-size: var(--cta-emission-width);
-  block-size: var(--cta-emission-height);
-  background: radial-gradient(
-    closest-side,
-    rgb(from var(--cta-accent) r g b / 0.9) 0%,
-    rgb(from var(--cta-accent) r g b / 0.42) 26%,
-    rgb(from var(--cta-accent) r g b / 0.12) 56%,
-    transparent 100%
-  );
-  mix-blend-mode: var(--cta-emission-blend);
-  opacity: var(--cta-emission-rest);
-  /* Placed by translate, so the ignition's swell (a transform, Cta.jsx) is
-     about its own centre wherever it is. */
-  translate: calc(var(--cta-light-x, 0px) - 50%) -50%;
-  transition: opacity var(--cta-line-exit-duration) var(--cta-ease-exit);
+  inset-block-start: calc(50% - 1.5 * var(--cta-unit));
+  inline-size: calc(19 * var(--cta-unit) + var(--cta-arrow-shift));
+  block-size: calc(3 * var(--cta-unit));
+  background: currentColor;
 }
 
-/* Engaged, the line brightens too, on its own slower clock. */
-.cta--lit .cta__rule::before {
-  opacity: var(--cta-line-active);
-  transition: opacity var(--cta-line-in-duration) ease-out;
+.cta__head {
+  position: absolute;
+  inset-inline-start: calc(9 * var(--cta-unit));
+  inset-block-start: calc(50% - 9.5 * var(--cta-unit));
+  inline-size: calc(12 * var(--cta-unit));
+  block-size: calc(19 * var(--cta-unit));
+  overflow: visible;
+  translate: var(--cta-arrow-shift) 0;
 }
 
-.cta--lit .cta__heat {
-  opacity: var(--cta-heat-active);
-  transition: opacity var(--cta-line-in-duration) ease-out;
-}
+/* --- focus ---------------------------------------------------------------------- */
 
-.cta--lit .cta__emission {
-  opacity: var(--cta-emission-active);
-  transition: opacity var(--cta-line-in-duration) ease-out;
-}
-
-/* Keyboard focus also takes a ring, round the type and the line. */
-.cta:focus-visible {
+/* Keyboard focus takes the hover's light and a ring, clear of the arrow's
+   extended tip (its reach is inside the control's box). Doubled to outrank
+   the pages' own link rings (index.css, Simple view's .simple-view a). */
+.cta.cta:focus-visible {
   outline: 2px solid var(--cta-focus);
   outline-offset: var(--cta-focus-offset);
 }
 
-/* --- pressed: a mouse or a finger ----------------------------------------- */
+/* --- fallbacks ------------------------------------------------------------------ */
 
-/* A brief flare. On a touch screen this is the whole response: with no mouse
-   for the light to follow, it lights the whole label at once, and the line's
-   light comes up. Cta.jsx sets cta--pressed for any pointer and holds it long
-   enough to be seen; :active covers the keyboard (Space on a button). */
-.cta:active,
-.cta--pressed {
-  --cta-lit-reach: var(--cta-lit-reach-full);
-  transition: --cta-lit-reach var(--cta-press-duration) linear;
-}
-
-.cta:active .cta__glow-text--lit,
-.cta--pressed .cta__glow-text--lit {
-  opacity: var(--cta-lit-active);
-  transition: opacity var(--cta-press-duration) linear;
-}
-
-.cta:active .cta__emission,
-.cta--pressed .cta__emission {
-  opacity: var(--cta-emission-active);
-  transition: opacity var(--cta-press-duration) linear;
-}
-
-.cta:active .cta__heat,
-.cta--pressed .cta__heat {
-  opacity: var(--cta-heat-active);
-  transition: opacity var(--cta-press-duration) linear;
-}
-
-/* Reduced motion: Cta.jsx neither moves the light nor bursts, so engaged, the
-   light reaches the whole label at once (index.css shortens every transition)
-   and the bloom comes straight up to what it keeps. */
-@media (prefers-reduced-motion: reduce) {
-  .cta--lit {
-    --cta-lit-reach: var(--cta-lit-reach-full);
-  }
-}
-
-/* Forced colours paint every copy as plain text: the label is enough. */
+/* Forced colours: plain link text, the arrow in it, no light. */
 @media (forced-colors: active) {
-  .cta__glow-text {
+  .cta__label {
+    color: LinkText;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .cta__glow.cta__lit,
+  .cta__bloom-mask {
     display: none;
+  }
+
+  .cta__arrow {
+    forced-color-adjust: none;
+    color: LinkText;
+  }
+
+  .cta.cta:focus-visible {
+    outline-color: Highlight;
   }
 }
