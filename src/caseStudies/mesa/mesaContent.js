@@ -5,9 +5,12 @@
 // composed in MesaCaseStudy.jsx, not described here.
 //
 // Copy is the finishing pass (November 2026): six sections, the
-// returning-player point folded into the ending. The power key is shown as its
-// Steal row only: the full key and the ability cards disagree on Draw and
-// Freeze, so the whole key waits on the shipped build or final balance sheet.
+// returning-player point folded into the ending. The overhaul (December 2026)
+// adds the launch outcomes beside that ending and puts the whole power key
+// (ME-01, an asset slot: ../assetSlots.js) in place of its Steal row. The key's
+// values are the shipped key's (power-key.webp); the ability cards disagree on
+// Draw and Freeze, so check the crop against the shipped build before
+// publishing it. Until it is supplied, production keeps the Steal row.
 //
 // `**bold**` is supported inline. Media entries without a `src` render the
 // system placeholder at the correct size; supplying `src`/`fullSrc` later is the
@@ -25,6 +28,7 @@ import tightOpenTight01 from './assets/tight-open-tight01.webp';
 import tightOpenTight02 from './assets/tight-open-tight02.webp';
 import tightOpenTight03 from './assets/tight-open-tight03.webp';
 import powerKeySteal from './assets/power-key-steal.webp';
+import { slotMedia } from '../assetSlots';
 
 export const mesaContent = {
   projectName: 'MESA',
@@ -173,11 +177,16 @@ export const mesaContent = {
   powers: {
     title: 'Steal Is Worth More Than Its Five Damage',
     body: [
-      'New players often passed over Steal. Experienced players saw a way to take a tile from an opponent’s slot, interrupt their match, and finish their own. That match could earn another power. The damage number told you what the hit was worth. Reading both players’ slots told you what the move was worth.',
+      'Given the choice between a power that deals twenty damage and one that deals five, new players often passed over Steal.',
+      'Experienced players saw an opportunity to take a tile from an opponent’s slot, interrupt their match and finish their own. That match could earn another power.',
+      'The damage number told you what the hit was worth. Reading both players’ slots told you what the move was worth.',
     ],
-    // Steal's row of the shipped power key, the one value both artifacts agree
-    // on (−5). Shown at about its own size: it is a 506px crop.
-    media: {
+    // All six powers in the key's own order, with the Remaining column
+    // (ME-01). Its alt text carries every damage value.
+    key: slotMedia('ME-01', { fit: 'contain', expandable: true }),
+    // Until ME-01 is supplied, production keeps Steal's row of the shipped
+    // power key, at about its own size (a 506px crop), with its own caption.
+    stealRow: {
       src: powerKeySteal,
       alt: 'The Steal row of Mesa’s power key: the Steal icon, −5 damage, and 2 of 21 matching tiles remaining.',
       aspectRatio: '506 / 70',
@@ -187,9 +196,13 @@ export const mesaContent = {
   },
 
   // The replay point lives here now; the retention explanation is a design
-  // reflection, not a causal measurement. No outcome tiles: the launch figures
-  // are in the hero.
+  // reflection, not a causal measurement. The launch figures sit beside it as
+  // outcomes (the hero's intro keeps its launch context).
   conclusion: {
+    outcomes: [
+      { value: '150K', detail: 'downloads in the first week' },
+      { value: 'Top 5', detail: 'in the iOS App Store Free Games chart within three days' },
+    ],
     lessonsTitle: 'A Strong First Week Needed a Stronger Second Month',
     lessons: [
       'Players could keep several matches going. When they came back, their opponent’s last move replayed so they could see what had changed. We had designed for someone returning to a match. After the first month, we saw how little we had given them to return to once that match was over.',

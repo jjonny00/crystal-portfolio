@@ -93,3 +93,11 @@
   width: 100%;
   max-width: 460px;
 }
+
+/* The whole power key (ME-01): square, all six rows and their counts. Held
+   to a size that reads beside the copy rather than filling the bleeding media
+   column, where a square would run as tall as the screen. */
+.mesa-key {
+  width: 100%;
+  max-width: 560px;
+}

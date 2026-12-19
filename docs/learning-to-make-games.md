@@ -11,7 +11,7 @@ facet map, no Next Project block, not a devlog entry.
 |---|---|
 | `src/caseStudies/learning-to-make-games/learningToMakeGamesContent.js` | All the copy, and the twelve media slots (numbered placeholders, each with its visual direction in a comment) |
 | `src/caseStudies/learning-to-make-games/LearningToMakeGamesPage.jsx` | The composition: the case-study system's sections, in order |
-| `src/caseStudies/learning-to-make-games/learningToMakeGames.css` | The few page-level touches: reading measure, closing lines, the chapter diamond. No breakpoints |
+| `src/caseStudies/learning-to-make-games/learningToMakeGames.css` | The few page-level touches: reading measure, closing lines, the chapter crystal (`public/assets/ui/crystal-year.svg`, inlined in the page). No breakpoints |
 | `src/caseStudies/learning-to-make-games/learningToMakeGames.js` | What the hosts need without the page: the stand-in record the overlay renders it through (colours: the portfolio's dark and cream), the origins, the devlog's path |
 | `src/data/siteCopy.js` | Its title and subtitle (also its search description), and the two Back labels |
 

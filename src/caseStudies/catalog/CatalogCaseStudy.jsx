@@ -38,10 +38,14 @@ const CatalogCaseStudy = ({ project, onClose }) => {
       onClose={onClose}
     >
       {/* --- CaseStudyHero ------------------------------------------------ */}
+      {/* `mark` sets a project's mark opposite its name. Here it is an asset
+          slot, so it shows (as a labelled square) only in dev and editorial
+          builds; a real mark is { src, optical } from assetSlots.js' slotMark. */}
       <CaseStudyHero
         tone="a"
         projectName={c.projectName}
         title={c.title}
+        mark={c.hero.mark}
         intro={c.hero.intro}
         media={c.hero.media}
         metadata={c.hero.metadata}

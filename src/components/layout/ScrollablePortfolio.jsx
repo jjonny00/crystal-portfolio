@@ -244,8 +244,17 @@ const ScrollablePortfolio = ({
             pointerEvents: 'auto'
           }}
         >
-          <HeroSection visible={revealed && settledSectionId === 'hero'} isMobile={isMobileViewport} />
         </section>
+
+        {/* The hero's copy, in a layer of its own that holds still at the top of
+            the screen for the whole scroll (hero-section.css, .hero-layer), so
+            leaving the hero fades the copy out where it stands rather than
+            scrolling it away. After #hero so it paints over that section, before
+            the rest so they paint over it; it takes no room in the scroll, and
+            hidden it is inert, so nothing under it loses a click. */}
+        <div className="hero-layer">
+          <HeroSection visible={revealed && settledSectionId === 'hero'} isMobile={isMobileViewport} />
+        </div>
 
         <section
           id="overview"

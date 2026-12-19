@@ -21,6 +21,16 @@ hero: {
 },
 ```
 
+## Asset slots (December 2026)
+
+The overhaul's missing artwork is listed in the slot manifest,
+`src/caseStudies/assetSlots.js` (BR-01, ME-01): file name, crop, ratio, drafted
+alt text and caption for each. Until a slot has its file, development builds
+show a labelled placeholder with the crop note, and production builds leave it
+out (or fall back, where noted below). To fill one, put the file here under the
+manifest's name, import it in `assetSlots.js` and set the slot's `src` (and
+`alt`).
+
 ## Status
 
 Slots follow the finishing pass (November 2026).
@@ -31,7 +41,8 @@ Slots follow the finishing pass (November 2026).
 | `overview.gallery` | `prototype01.webp` · `prototype02.webp` · `prototype03.webp` |
 | `turnSequence.steps` | `one-turn/one-turn-01.webp` … `-05.webp` — rendered by `MediaRail` |
 | `board.stages` | `tight-open-tight01.webp` · `02` · `03` — rendered by `TightOpenTightStages.jsx`, captioned as a conceptual match rhythm |
-| `powers.media` | `power-key-steal.webp` (506×70) — the Steal row of the power key, shown at about its own size |
+| `powers.key` | ME-01 (slot): the whole power key, once its values are checked |
+| `powers.stealRow` | `power-key-steal.webp` (506×70) — the Steal row of the power key, shown at about its own size; the fallback until ME-01 arrives |
 
 Not on the page:
 

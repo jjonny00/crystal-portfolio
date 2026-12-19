@@ -218,8 +218,7 @@
 }
 
 /* A node: a hairline box with a heavier rule down its leading edge. */
-.fa-modes__mode,
-.fa-venues__node {
+.fa-modes__mode {
   display: grid;
   align-content: start;
   gap: 0.7em;
@@ -257,13 +256,6 @@
   color: var(--fa-muted);
 }
 
-/* The original rules card, smaller than the diagram: a page to read, not a
-   picture to look at. */
-.fa-modes__booklet {
-  width: 100%;
-  max-width: 640px;
-}
-
 @media (max-width: 767.98px) {
   .fa-modes__pair {
     grid-template-columns: minmax(0, 1fr);
@@ -271,67 +263,199 @@
 }
 
 /* --------------------------------------------------------------------------
-   One venue (VenueSystem, the venues stage)
+   Around the World, from the booklet (the freeform stage)
+   The two pages side by side, and beside them a line from the booklet set as
+   a quote, in the devlog's editorial style: a rule down its leading edge,
+   the section's full ink. Stacked on narrow screens, pages first.
+   -------------------------------------------------------------------------- */
+
+.fa-booklet {
+  display: grid;
+  gap: clamp(20px, 2.6vw, 44px);
+  align-items: start;
+  max-width: 1280px;
+}
+
+.fa-booklet[data-pages] {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+}
+
+.fa-booklet__quote {
+  margin: 0;
+  max-width: 26em;
+}
+
+.fa-booklet__quote blockquote {
+  margin: 0;
+  padding-inline-start: clamp(16px, 1.6vw, 28px);
+  border-inline-start: 2px solid var(--cs-fg);
+  color: var(--cs-fg);
+}
+
+.fa-booklet__quote figcaption {
+  margin-top: 0.6em;
+  padding-inline-start: clamp(16px, 1.6vw, 28px);
+}
+
+@media (max-width: 1023.98px) {
+  .fa-booklet[data-pages] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   How a venue runs a game (VenueSystem, the venues stage)
+   The figure, drawn in code with the shared diagram parts (it replaced FA-04):
+   inside one venue, then across the three. Its caption, then the legend,
+   numbered as the drawing is, in live text; two columns of it where there is
+   room.
    -------------------------------------------------------------------------- */
 
 .fa-venues {
   display: grid;
   gap: clamp(12px, 1.2vw, 18px);
-  max-width: calc(880px + 2 * (var(--cs-edge) - var(--cs-bleed-inset)));
+  max-width: calc(1160px + 2 * (var(--cs-edge) - var(--cs-bleed-inset)));
 }
 
-.fa-venues__devices {
+/* The two views side by side where both fit at the size they are drawn,
+   one over the other below that, and each switches to its narrow drawing
+   on a phone. Decided by the figure's own width. */
+.fa-venues__figure {
+  container-type: inline-size;
   display: grid;
-  gap: 0.5em;
+  gap: clamp(14px, 1.4vw, 22px);
+  margin-block: clamp(4px, 0.6vw, 10px);
+}
+
+.fa-venues__views {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(28px, 3.2vw, 48px);
+}
+
+@container (min-width: 1120px) {
+  .fa-venues__views {
+    grid-template-columns: minmax(0, 520fr) minmax(0, 560fr);
+    column-gap: 40px;
+  }
+}
+
+.fa-venues__view {
+  display: grid;
+  align-content: start;
+  gap: clamp(12px, 1.2vw, 18px);
+}
+
+.fa-venues__view-label {
+  color: var(--cs-fg);
+}
+
+.fa-venues__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.fa-venues__svg--wide {
+  max-width: 560px;
+}
+
+.fa-venues__svg--narrow {
+  display: none;
+  max-width: 400px;
+}
+
+@container (max-width: 539.98px) {
+  .fa-venues__svg--wide {
+    display: none;
+  }
+
+  .fa-venues__svg--narrow {
+    display: block;
+  }
+}
+
+/* The legend's chip, drawn: the number knocked out of a filled square. */
+.fa-venues__chip {
+  fill: var(--cs-fg);
+}
+
+.fa-venues__chip-number {
+  fill: var(--cs-bg);
+  font-family: var(--type-font-sans);
+  font-size: var(--cs-type-meta-label);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The local system in miniature, inside each venue. */
+.fa-venues__motif-part {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.fa-venues__motif .cs-diagram__line {
+  stroke-width: 1.5;
+}
+
+.fa-venues__caption {
+  color: var(--cs-fg);
+}
+
+.fa-venues__legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7em clamp(20px, 2.4vw, 40px);
   padding: 0;
   list-style: none;
 }
 
-.fa-venues__device {
+.fa-venues__item {
   display: grid;
-  grid-template-columns: minmax(9em, auto) minmax(0, 1fr);
-  gap: 0 1em;
-  padding-block-start: 0.5em;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0 0.7em;
+  padding-block-start: 0.55em;
   border-block-start: 1px solid var(--fa-rule);
 }
 
-@media (max-width: 479.98px) {
-  .fa-venues__device {
+/* The drawing's reference numbers: the chip the scoreboard callouts use. */
+.fa-venues__number {
+  min-width: 1.6em;
+  padding: 0.15em 0 0.1em;
+  background-color: var(--cs-fg);
+  color: var(--cs-bg);
+  font-size: var(--cs-type-meta-label);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.fa-venues__term {
+  font-weight: 600;
+  color: var(--cs-fg);
+}
+
+@media (max-width: 767.98px) {
+  .fa-venues__legend {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* The connector: a stroke down from the venue, its note beside it, an arrow
-   into the three venues. */
-.fa-venues__bridge {
-  position: relative;
-  margin-inline-start: clamp(18px, 1.6vw, 26px);
-  padding: 0.6em 0 1.6em clamp(14px, 1.2vw, 20px);
-  border-inline-start: 1.5px solid currentColor;
-  color: var(--fa-muted);
+/* The optional early concept (FA-11), apart from the system above it. */
+.fa-venues-concept {
+  margin-top: clamp(28px, 3.2vw, 56px);
+  padding-inline: calc(var(--cs-edge) - var(--cs-bleed-inset));
+  max-width: calc(960px + 2 * (var(--cs-edge) - var(--cs-bleed-inset)));
 }
 
-.fa-venues__bridge::after {
-  content: '';
-  position: absolute;
-  inset-block-end: -1px;
-  inset-inline-start: -6px;
-  border-top: 8px solid var(--cs-fg);
-  border-inline: 5px solid transparent;
-}
-
-.fa-venues__locations {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5em;
-  padding: 0;
-  list-style: none;
-}
-
-.fa-venues__location {
-  padding: 0.55em 0.9em;
-  border: 1px solid var(--fa-rule);
-  border-radius: 2px;
+@media (max-width: 767.98px) {
+  .fa-venues-concept {
+    padding-inline: var(--cs-edge);
+  }
 }
 
 /* The build strip under the diagram (a MediaRail, the stage's own child). */

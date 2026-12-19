@@ -4,21 +4,28 @@
 // (metadata, outcomes, media) and left as prose arrays everywhere else — the
 // page itself is composed in ForestGiantCaseStudy.jsx, not described here.
 //
-// Copy is the finishing pass (November 2026). First-person reflections are
-// Jon's to approve; nothing is credited to a participant.
+// Copy is the finishing pass (November 2026), reworked in the overhaul
+// (December 2026): the critique section is gone, the guide opens on Phase I,
+// and the pre-meeting worksheet for GE's centers leads into the GE case study
+// that follows. First-person reflections are Jon's to approve; nothing is
+// credited to a participant.
 //
-// `**bold**` is supported inline. The critique method is set in body copy
-// until the actual worksheet turns up; the studio gallery is studio credits,
-// with individual project roles added only where confirmed.
+// "Project manager" in the narrative; the guide's own pages say "Product
+// Manager", and their descriptions keep what the pages say.
+//
+// The worksheet excerpts (FG-01, FG-02) are asset slots (../assetSlots.js):
+// placeholders in dev, left out of production until supplied. Only the three
+// questions are shown: never the whole worksheet, its contact details or
+// answers.
+//
+// `**bold**` is supported inline. The studio gallery is studio credits, with
+// individual project roles added only where confirmed.
 import heroImage from './assets/hero.webp';
 import quantified from './assets/quantified.webp';
 import rothRiver from './assets/roth-river.webp';
 import gross from './assets/gross.webp';
 import storywise from './assets/storywise.webp';
 import studioFloor from './assets/studio-floor.webp';
-import critiqueNotes from './assets/critique-notes.webp';
-import guidePage03 from './assets/guide/page-03.webp';
-import guidePage03Full from './assets/guide/page-03-full.webp';
 import guidePage06 from './assets/guide/page-06.webp';
 import guidePage06Full from './assets/guide/page-06-full.webp';
 import guidePage09 from './assets/guide/page-09.webp';
@@ -34,6 +41,7 @@ import guidePage44Full from './assets/guide/page-44-full.webp';
 import onSite from './assets/studio-life/on-site.webp';
 import warmItUp from './assets/studio-life/warmitupfg.webp';
 import gridlockShow from './assets/studio-life/gridlock-show.webp';
+import { slotMedia } from '../assetSlots';
 
 export const forestGiantContent = {
   projectName: 'FOREST GIANT',
@@ -41,7 +49,8 @@ export const forestGiantContent = {
 
   hero: {
     intro: [
-      'As Forest Giant grew, too many decisions still came back to the CTO or me. I co-founded the studio as Visual Scientists. Over fifteen years we grew to more than 30 people, building everything from mobile apps to interactive environments. As Chief Creative Officer, I wanted teams to have the same freedom to shape the work that we’d had when we started.',
+      'When I co-founded Forest Giant, our CTO and I were involved in nearly every project. Fifteen years later, we had grown to more than thirty people and too many decisions were still coming back to the two of us.',
+      'As Chief Creative Officer, I wanted our teams to have the same freedom to shape the work that we’d had when we started.',
     ],
     media: {
       src: heroImage,
@@ -103,7 +112,8 @@ export const forestGiantContent = {
     title: 'What We Knew Instinctively Had to Be Explicit',
     body: [
       'Our CTO and I had been making things together since we were sixteen. We knew when to bring each other in. A new project lead had no way to know which technical question needed answering before a client meeting, or who was responsible for getting the answer.',
-      'The leadership team mapped the work from the first client conversation through launch and support. I represented design. We agreed on what each role owed the others at each stage, leaving the creative and technical choices with the people doing the work.',
+      'Our leadership team mapped the work from the first client conversation through launch and support. Along with design, I helped define the responsibilities of sales and project management. I’d spent years helping land projects, shape proposals and get teams ready to start the work. A lot of what I knew about those early conversations had never been written down.',
+      'Together, we worked through what each person needed from the others and when they needed it.',
     ],
     // Context for the scale of the studio, not evidence of a troubled project:
     // several kinds of work at once. 16:9 rather than the usual 3:2, because a
@@ -116,41 +126,20 @@ export const forestGiantContent = {
     },
   },
 
-  // Directly after the tacit-knowledge problem. The method is in the copy; the
-  // photo, people writing notes at a table-sized map, is a general working
-  // session and is labelled as one.
-  critique: {
-    title: 'Give Feedback Before Proposing Solutions',
-    body: [
-      'Everyone wrote down feedback before the discussion. We saved proposed solutions for a separate session so the designer could hear how people experienced the work before having to defend it or change it.',
-    ],
-    media: {
-      src: critiqueNotes,
-      alt: 'A working session around a table-sized paper map: one man writes on a blue sticky note while a woman and another man look up toward someone out of frame.',
-      aspectRatio: '3 / 2',
-      caption: 'A working session in the studio',
-    },
-  },
-
   practice: {
     title: 'Give Project Leads Something They Can Use',
     intro: [
-      'During project prep, the product manager identified the client stakeholders, agreed on how they wanted to communicate, and clarified the internal team’s responsibilities. Technology leads shared constraints, and design brought developers into feasibility discussions. Those were concrete things a lead could do before a project got into trouble.',
+      'At the beginning of each phase, the project leads met to review the work ahead. They walked through the milestones together, agreed on who was responsible for each one and identified where they needed help from another lead.',
+      'During project prep, the project manager identified the client stakeholders, agreed on how they wanted to communicate and clarified the team’s responsibilities. Technology leads shared constraints, and design brought developers into feasibility discussions.',
     ],
-    // Rendered by MediaRail: seven whole pages of the process guide
-    // (FG-Process-FlowChart-V0-0-1.pdf, pages 3, 6, 9, 18, 19, 31 and 44),
-    // uncropped, in the guide's order: its opening quote, the Product
-    // Manager's Phase I, the Phase II overview, the Technology and UX Leads'
-    // Phase III, the Design Lead's Phase V, and the Phase VII overview. Each
-    // opens at full resolution in the viewer.
+    // Rendered by MediaRail: six whole pages of the process guide
+    // (FG-Process-FlowChart-V0-0-1.pdf, pages 6, 9, 18, 19, 31 and 44),
+    // uncropped, in the guide's order, led by the Product Manager's Phase I
+    // milestones: then the Phase II overview, the Technology and UX Leads'
+    // Phase III, the Design Lead's Phase V, and the Phase VII overview. (The
+    // guide's opening quotation, page 3, is no longer shown.) Each opens at
+    // full resolution in the viewer.
     pages: [
-      {
-        key: 'guide-page-03',
-        src: guidePage03,
-        fullSrc: guidePage03Full,
-        alt: 'Process guide, opening page: a quotation from Zig Ziglar, “You were born to win, but to be a winner, you must plan to win, prepare to win, and expect to win,” beside a dark panel of hand-drawn squiggles.',
-        aspectRatio: '1600 / 1237',
-      },
       {
         key: 'guide-page-06',
         src: guidePage06,
@@ -198,12 +187,41 @@ export const forestGiantContent = {
       'The guide connected each project stage to responsibilities for individual leads and the wider team.',
   },
 
-  // The reflection, on its own: the outcome is its subject, so no outcome tile
-  // restates it.
+  // The questions a lead brought to a first client meeting, from the worksheet
+  // for GE's experience centers: question 4 (what visitors should take
+  // away), 13 (who runs the space) and 15 (its physical conditions), in the
+  // worksheet's own numbering. The GE case study comes next.
+  questions: {
+    title: 'Ask the Right Questions Before the Work Begins',
+    body: [
+      'A project lead preparing for an initial client meeting had a collection of tools to draw from. One was a worksheet that helped the team identify what they needed to understand before getting started.',
+      'For GE’s experience centers, we asked what airline executives and engineers should take away from a visit. We also wanted to know who would run the space every day, what they needed to do their jobs and what physical constraints we would be working within.',
+      'Those questions gave the team a starting point for conversations that would shape everything from the software to the hardware installed in the room.',
+    ],
+    excerpts: [
+      slotMedia('FG-01', { fit: 'contain' }),
+      slotMedia('FG-02', { fit: 'contain' }),
+    ].filter(Boolean),
+    caption: 'The pre-meeting worksheet for GE’s experience centers.',
+  },
+
+  // The team's results as outcomes, qualitative (no figures were kept), and
+  // the personal reflection beside them. The outcomes don't repeat the
+  // heading.
   conclusion: {
-    lessonsTitle: 'More Decisions Stayed with the Team',
+    outcomes: [
+      {
+        value: 'Greater team autonomy',
+        detail: 'Fewer decisions required founder involvement',
+      },
+      {
+        value: 'More confident project leads',
+        detail: 'Project managers explained progress directly to clients',
+      },
+    ],
+    lessonsTitle: 'What I Would Ask of Leadership Today',
     lessons: [
-      'Project managers became more confident explaining progress to clients. Teams could make more decisions without asking the CTO or me to step in, and I had time to contribute directly to design again. Looking back, I would have made leadership’s obligations just as explicit, including regular conversations about where the practice was helping and where it needed to change.',
+      'I had time to contribute directly to design again. Looking back, I would have made leadership’s obligations just as explicit, including regular conversations about where the practice was helping and where it needed to change.',
     ],
   },
 

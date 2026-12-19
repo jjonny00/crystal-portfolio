@@ -22,6 +22,12 @@
 // loading, alt text, aspect-ratio reservation, and placeholders; opening any one
 // of them hands the whole rail to the viewer, in order.
 //
+// On a phone no item is wider than about nine tenths of the rail: a landscape
+// item there is sized by the rail's width rather than its height (shorter, so
+// it fits whole, with the next one peeking in), a portrait one is held under
+// most of the screen's height. Each item publishes its ratio as a number
+// (--cs-rail-item-ratio) for the stylesheet to do that with.
+//
 // When the row is wider than the rail, a pair of arrows sits above it at the
 // top right, stepping one item at a time. They exist only while there is
 // something to scroll to: a row that fits renders no controls at all, and
@@ -31,9 +37,10 @@ import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef,
 import CaseStudyMedia from './CaseStudyMedia';
 import { useMediaViewer } from './MediaViewer';
 import { CaseStudyInline } from './CaseStudyText';
+import { parseAspectRatio } from './aspectRatio';
 
 const MediaRail = ({
-  items = [],
+  items: suppliedItems = [],
   /** Row height at desktop. Any CSS length; omit for the stylesheet's default. */
   height = null,
   /** Row height on phones, where the rail scrolls. Usually the taller of the two. */
@@ -46,6 +53,9 @@ const MediaRail = ({
   ...rest
 }) => {
   const viewer = useMediaViewer();
+  // An asset slot with nothing to show is null (assetSlots.js): left out, so
+  // the row, its order and the viewer's count close up round it.
+  const items = useMemo(() => suppliedItems.filter(Boolean), [suppliedItems]);
   const railRef = useRef(null);
   const railId = useId();
   // null while the row fits; otherwise which ends are still out of view.
@@ -184,11 +194,13 @@ const MediaRail = ({
           // An item's `key` identifies it in content ('rotate', 'confirm', …);
           // it is React's key here, not a prop to spread onto the media.
           const { key: itemKey, ...media } = item || {};
+          const ratio = parseAspectRatio(media.aspectRatio);
 
           return (
             <CaseStudyMedia
               key={itemKey || media.src || `item-${index}`}
               className="cs-rail__item"
+              style={ratio ? { ...media.style, '--cs-rail-item-ratio': ratio.toFixed(4) } : media.style}
               fit={fit}
               expandable={expandable}
               onExpand={slides.length ? () => viewer.open(slides, slideIndex) : null}

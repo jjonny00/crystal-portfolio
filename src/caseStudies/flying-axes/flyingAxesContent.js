@@ -4,20 +4,37 @@
 // (metadata, outcomes, media) and left as prose arrays everywhere else — the
 // page itself is composed in FlyingAxesCaseStudy.jsx, not described here.
 //
-// Copy is the finishing pass (November 2026). "About a year in" is Jon's
-// approximate timeline, not a dated record.
+// Copy is the finishing pass (November 2026), with the overhaul's passages
+// (December 2026): Around the World in place of Twenty-One, the venue system
+// as one drawing with a live legend, and league night before the ending.
+// "About a year in" is Jon's approximate timeline, not a dated record.
 //
-// `**bold**` is supported inline. Two diagrams are drawn live from the data
-// here: `freeform.formats` by GameModesComparison.jsx and `venues.system` by
-// VenueSystem.jsx.
+// New artwork is an asset slot (../assetSlots.js): FA-01 to FA-07, and the
+// optional FA-08 to FA-11. In dev each shows as a placeholder; in production a
+// slot with nothing in it is left out, and the hero keeps the original photo
+// and caption until FA-01 is supplied.
+//
+// `**bold**` is supported inline. `freeform.formats` is drawn live by
+// GameModesComparison.jsx; `venues.legend` is the live text beside the venue
+// drawing (VenueSystem.jsx), and reads on its own without it.
 import venueLanes from './assets/venue-lanes.webp';
 import scoreboard from './assets/scoreboard.webp';
 import coachTablet from './assets/coach-tablet.webp';
 import scorecard from './assets/scorecard.webp';
-import bookletTwentyOne from './assets/booklet-twenty-one.webp';
 import buildDisplayTest from './assets/build-display-test.webp';
 import scoreboardHardware from './assets/scoreboard-hardware.webp';
 import buildInstall from './assets/build-install.webp';
+import { slotMedia } from '../assetSlots';
+
+// The original hero, kept as the fallback until FA-01 is supplied: the cage,
+// uncropped, a group at the table behind the throwing line, a coach among
+// them, the scoreboard above the lanes. Its caption goes with it.
+const ORIGINAL_HERO = {
+  src: venueLanes,
+  alt: 'A group at the table behind a throwing cage, a coach in a red Coach hoodie among them, as a player celebrates a throw beneath the lit scoreboard between the two lanes.',
+  aspectRatio: '3 / 2',
+  caption: 'Players and spectators can follow the same scoreboard from behind the throwing line.',
+};
 
 export const flyingAxesContent = {
   projectName: 'FLYING AXES',
@@ -27,14 +44,9 @@ export const flyingAxesContent = {
     intro: [
       'A Flying Axes coach taught people to throw, helped beginners find their footing, and kept a whole group involved between turns. I led the design of the venue experience, the scoreboard, and the controls coaches used to run a game. About a year in, coaches were inventing their own games, so we added a freeform mode to support them.',
     ],
-    // The cage, uncropped: a group at the table behind the throwing line, a
-    // coach among them, the scoreboard above the lanes.
-    media: {
-      src: venueLanes,
-      alt: 'A group at the table behind a throwing cage, a coach in a red Coach hoodie among them, as a player celebrates a throw beneath the lit scoreboard between the two lanes.',
-      aspectRatio: '3 / 2',
-      caption: 'Players and spectators can follow the same scoreboard from behind the throwing line.',
-    },
+    // A coach with the group (FA-01), and its own caption; until it is
+    // supplied, production keeps the original hero and its caption.
+    media: slotMedia('FA-01') ?? ORIGINAL_HERO,
     metadata: [
       {
         label: 'Role',
@@ -63,8 +75,9 @@ export const flyingAxesContent = {
   },
 
   // One section for what the journey, the scoreboard and quick entry each
-  // showed before: the annotated scoreboard straight after the copy about
-  // sightlines, then score entry and the scorecard.
+  // showed before, in the order of a session: the coach entering a score, the
+  // annotated scoreboard the group reads, and the scorecard they take home.
+  // Each item captions itself; the set has no caption of its own.
   coach: {
     title: 'Keep the Coach’s Attention on the Group',
     intro: [
@@ -89,33 +102,38 @@ export const flyingAxesContent = {
         { key: 'throws', label: 'Throw count', side: 'right', x: '58%', y: '39%' },
       ],
     },
-    gallery: [
-      {
-        key: 'coach-tablet',
-        src: coachTablet,
-        alt: 'A coach in a Flying Axes hoodie tapping a score into the coach app on a small tablet, with a thrower waiting in the lane behind.',
-        aspectRatio: '3 / 2',
-        caption: 'A score entered on the coach’s tablet',
-      },
-      {
-        key: 'scorecard',
-        src: scorecard,
-        alt: 'A printed Flying Axes scorecard beside an axe, listing six players with their total score, bullseye hits, scoring streak, accuracy average, and win–loss record.',
-        aspectRatio: '3 / 2',
-        caption: 'The scorecard the group took home',
-      },
-    ],
-    caption: 'What the group saw, what the coach entered, and what the group took home.',
+    tablet: {
+      key: 'coach-tablet',
+      src: coachTablet,
+      alt: 'A coach in a Flying Axes hoodie tapping a score into the coach app on a small tablet, with a thrower waiting in the lane behind.',
+      aspectRatio: '3 / 2',
+      caption: 'A score entered on the coach’s tablet',
+    },
+    scorecard: {
+      key: 'scorecard',
+      src: scorecard,
+      alt: 'A printed Flying Axes scorecard beside an axe, listing six players with their total score, bullseye hits, scoring streak, accuracy average, and win–loss record.',
+      aspectRatio: '3 / 2',
+      caption: 'The scorecard the group took home',
+    },
+    // Optional (FA-08): the coach app's prototype, beside the copy about the
+    // coach's controls and apart from the three-step sequence. Off until
+    // enabled with a readable source.
+    prototype: slotMedia('FA-08', { fit: 'contain', expandable: true }),
   },
 
   freeform: {
     title: 'Coaches Invented Games. We Changed the App.',
     intro: [
-      'Our original app expected the official five-throw format. Coaches were finding ways to keep groups playing when that format didn’t suit them. In Twenty-One, for example, the first player or team to reach 21 points wins the round, however many throws it takes.',
-      'We interviewed the coaches and gave them three controls in freeform: enter custom scores, keep playing beyond five throws, and declare a winner. League nights kept the official game. A booklet at each cage let another coach pick up a variation and try it with their next group.',
+      'Our original app expected a five-throw game. About a year after opening, we discovered our coaches were inventing their own.',
+      'In Around the World, a coach might challenge a group to hit the one, three and five-point rings in order. Hit a bullseye when you’re supposed to hit a three and you’re back to the beginning. For experienced throwers, the coach could make the sequence considerably more difficult.',
+      'After interviewing the coaches, we introduced a freeform mode that let them enter custom scores, continue beyond five throws and decide when someone had won. League nights kept the official format.',
+      'We collected the games in a booklet so a coach could pick up someone else’s idea and try it with their next group.',
     ],
     // Drawn by GameModesComparison: the two formats as steps, side by side,
-    // stacked on narrow screens. Then the original Twenty-One rules card.
+    // stacked on narrow screens. The coach runs freeform: sets the challenge,
+    // enters the scores, calls the winner. The app keeps score; it doesn't
+    // detect hits, and has no mode of its own for any one game.
     formats: {
       label: 'Who decides when play ends?',
       modes: [
@@ -123,8 +141,8 @@ export const flyingAxesContent = {
           key: 'official',
           title: 'Official game',
           steps: [
-            'Enter a throw score.',
-            'Repeat through five throws.',
+            'Two throwers go one-on-one.',
+            'The coach enters a score for each of their five throws.',
             'Official scoring determines the winner.',
           ],
         },
@@ -132,19 +150,25 @@ export const flyingAxesContent = {
           key: 'freeform',
           title: 'Freeform',
           steps: [
-            'Enter a custom score.',
-            'Keep playing while the group wants another throw.',
+            'The coach sets the challenge, such as a sequence to hit and when to start over.',
+            'The coach enters custom scores for as many throws as the game needs.',
             'The coach declares the winner.',
           ],
         },
       ],
     },
-    // Index_Prep_Cards.pdf page 13, rendered flat.
+    // Around the World's two pages from the coaches' booklet (FA-02, FA-03),
+    // side by side, with a line from the booklet beside them.
     booklet: {
-      src: bookletTwentyOne,
-      alt: 'Booklet page, Twenty-One: three rounds per match, the first player or team to reach 21 points wins the round, and players change lanes each round.',
-      aspectRatio: '5 / 3',
-      caption: 'Twenty-One, from the coaches’ booklet.',
+      pages: [
+        slotMedia('FA-02', { fit: 'contain' }),
+        slotMedia('FA-03', { fit: 'contain' }),
+      ].filter(Boolean),
+      caption: 'Around the World, from the coaches’ booklet.',
+      quote: {
+        text: 'A Coach is limited solely by their imagination and the tools available to them.',
+        source: 'Flying Axes coaches’ booklet, page 10',
+      },
     },
   },
 
@@ -154,36 +178,47 @@ export const flyingAxesContent = {
       'Forest Giant was already developing a decentralized edge platform. We chose it as the venue’s backbone from the beginning, connecting the coach controls, scoreboards, and venue displays.',
       'Louisville, Covington, and Nashville each ran a local system. We could carry a change to the coach app across venues, and staff could swap a failed scoreboard for a backup within minutes. That let us keep improving the game after the cages were built.',
     ],
-    // Drawn by VenueSystem: the local functions of one venue, and the shared
-    // app update. How each device is wired or talks to the platform isn't
-    // documented, so none is drawn.
+    // Drawn by VenueSystem.jsx (it replaced the FA-04 slot): one venue's
+    // devices, numbered as the legend is, and the three venues as peers with
+    // the same app update reaching each. The legend says what each part does,
+    // in live text, once. Local devices only: nothing here claims wiring, a
+    // protocol, a central service or links between the venues.
     system: {
-      label: 'How one venue runs a game',
-      hub: {
-        title: 'Coach tablet → local edge platform',
-        body: 'The coach enters scores and controls the game.',
-      },
-      devices: [
+      label: 'How a venue runs a game',
+      views: { one: 'Inside one venue', three: 'Across three venues' },
+      venues: ['Louisville', 'Covington', 'Nashville'],
+      update: 'Same coach app update',
+      caption: 'Each venue ran its own games. We could roll out the same app improvement across all three.',
+      description:
+        'In each venue, the coach’s tablet connects to the venue’s local platform, which runs the scoreboards and the venue displays and printer. Louisville, Covington and Nashville each run their own local system, with no links between them and nothing central needed to play. The same coach app update reaches all three.',
+      // The legend, in the drawing's order; `lines` is how a name breaks in
+      // the drawing.
+      legend: [
+        { key: 'tablet', term: 'Coach tablet', text: 'The coach enters scores and controls the game.' },
+        { key: 'platform', term: 'Local platform', text: 'Connects the devices within a venue.' },
         {
-          key: 'scoreboard',
-          name: 'Scoreboard',
-          text: 'Shows the active thrower, lane, throw count, and score.',
+          key: 'scoreboards',
+          term: 'Scoreboards',
+          text: 'Show the active player, lane, score and throw count.',
         },
-        { key: 'displays', name: 'Venue displays', text: 'Carry information through the venue.' },
         {
-          key: 'printer',
-          name: 'Scorecard printer',
-          text: 'Gives the group a record at the end of the session.',
+          key: 'displays',
+          term: 'Venue displays and printer',
+          lines: ['Venue displays', 'and printer'],
+          text: 'Share information around the venue and give the group a printed scorecard.',
         },
       ],
-      bridge: 'The same coach-app improvement can be deployed to each local system.',
-      locations: ['Louisville', 'Covington', 'Nashville'],
     },
-    // Rendered by MediaRail under the diagram, in the order the scoreboard
-    // was made: tested, wired, installed. Each ratio is the photo's own — the
-    // hardware shot is two photographs side by side, and the rail keeps the
-    // row level at any mix of shapes. It supports reproducibility and
-    // replacement; it does not explain the network.
+    // Optional (FA-11): an early concept, apart from the shipped system and
+    // captioned as one.
+    concept: slotMedia('FA-11', { fit: 'contain', frame: 'none', expandable: true }),
+    // Rendered by MediaRail under the drawing, in the order the scoreboard
+    // was made: the exposed LED prototype, its panel up close (optional,
+    // FA-09), the open enclosure and its electronics, then the installation.
+    // Each ratio is the photo's own: the hardware shot is two photographs side
+    // by side, and the rail keeps the row level at any mix of shapes. It
+    // supports reproducibility and replacement; it does not explain the
+    // network.
     steps: [
       {
         key: 'display-test',
@@ -191,6 +226,7 @@ export const flyingAxesContent = {
         alt: 'The LED panel propped against a wall during development, cables trailing, showing both players’ scores, the throw indicators, and the round indicator.',
         aspectRatio: '3 / 4',
       },
+      slotMedia('FA-09'),
       {
         key: 'hardware',
         src: scoreboardHardware,
@@ -203,23 +239,36 @@ export const flyingAxesContent = {
         alt: 'Two of the team installing a scoreboard in a venue: one on a ladder at the top of the cage, the other lifting the open housing up to him.',
         aspectRatio: '3 / 2',
       },
-    ],
+    ].filter(Boolean),
     caption:
       'The scoreboard was designed to be reproduced across venues and replaced within minutes when a unit failed.',
   },
 
+  // League night, just before the ending (FA-05 to FA-07, and optionally
+  // FA-10). The league played the official format.
+  league: {
+    photos: [
+      slotMedia('FA-05'),
+      slotMedia('FA-06'),
+      slotMedia('FA-07'),
+      slotMedia('FA-10'),
+    ].filter(Boolean),
+    caption: 'League night at Flying Axes.',
+  },
+
   conclusion: {
+    // The interview result is said here once, not again in the reflection.
     outcomes: [
-      { value: '3 venues', detail: 'Louisville · Covington · Nashville' },
-      { value: 'Coaches enjoyed the role more', detail: 'Reported in follow-up interviews' },
+      { value: '3 venues', detail: 'Louisville, Covington and Nashville' },
       {
         value: 'Recurring league nights',
-        detail: 'American Axe Throwing League across multiple seasons',
+        detail: 'Across multiple seasons of the American Axe Throwing League',
       },
+      { value: 'Coaches enjoyed the role more', detail: 'Reported in follow-up interviews' },
     ],
     lessonsTitle: 'Design for the Person Running the Game',
     lessons: [
-      'My job was to give coaches controls that supported their judgment. They could tell when a beginner needed another throw or a group wanted a different challenge. In follow-up interviews, coaches told us they enjoyed the role more.',
+      'My job was to give coaches controls that supported their judgment. They could tell when a beginner needed another throw or a group wanted a different challenge.',
     ],
   },
 };

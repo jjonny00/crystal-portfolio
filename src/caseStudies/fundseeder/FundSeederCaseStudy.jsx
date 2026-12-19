@@ -5,7 +5,8 @@
 // goes in each section's media slot. Everything else is content in
 // fundseederContent.js.
 //
-// Nine sections (globe media pass, November 2026). The hero and the tiers
+// Nine sections (globe media pass, November 2026; Signal rewritten as "Look
+// Beyond the Rank" in the December 2026 overhaul). The hero and the tiers
 // paint no background, so the crystal shows through them, as on every case
 // study; the rest sit on colour B. Those two are load-bearing: the registry
 // entry must stay `reveal`, and the overlay keeps the renderer awake whenever
@@ -22,8 +23,9 @@ import {
   ConclusionSection,
   MediaRail,
 } from '../system';
+import { slotMark } from '../assetSlots';
 import StrategyPaths from './StrategyPaths';
-import TierLadder from './TierLadder';
+import TierComparison from './TierComparison';
 import { fundseederContent } from './fundseederContent';
 
 const FundSeederCaseStudy = ({ project, onClose }) => {
@@ -41,21 +43,29 @@ const FundSeederCaseStudy = ({ project, onClose }) => {
         tone="a"
         background="none"
         projectName={c.projectName}
+        mark={slotMark('BR-02')}
         title={c.title}
         intro={c.hero.intro}
         media={c.hero.media}
         metadata={c.hero.metadata}
       />
 
-      {/* What one added strategy sets off: split, one link across, merge at S.
-          The whole trader's view beside it, before Rivals zooms in. */}
+      {/* One row: the copy, and beside it what happens when a trader adds a
+          strategy. Under both, the two views a strategy opens, in one strip
+          across the section: the trader's analytics dashboard (FS-01, left out
+          until supplied), then the whole leaderboard view. The strip's height
+          fits both across a desktop screen without scrolling; on a phone it is
+          the usual swipe. */}
       <CaseStudyOverview
         tone="b"
         title={c.overview.title}
         body={c.overview.body}
-        media={<StrategyPaths {...c.overview.paths} />}
-        aside={c.overview.traderView}
+        aside={<StrategyPaths {...c.overview.paths} />}
+        asideLayout="figure"
       />
+      <SequenceSection tone="b" continues>
+        <MediaRail items={[c.overview.dashboard, c.overview.traderView]} height="29.5vw" />
+      </SequenceSection>
 
       <SplitSection
         tone="b"
@@ -65,7 +75,7 @@ const FundSeederCaseStudy = ({ project, onClose }) => {
         media={c.rivals.media}
       />
 
-      {/* The tiers on mint, the crystal behind them. */}
+      {/* What determines a tier, on mint, the crystal behind it. */}
       <FeatureSection
         tone="a"
         background="none"
@@ -73,7 +83,7 @@ const FundSeederCaseStudy = ({ project, onClose }) => {
         title={c.tiers.title}
         intro={c.tiers.intro}
       >
-        <TierLadder {...c.tiers.ladder} />
+        <TierComparison {...c.tiers.comparison} />
       </FeatureSection>
 
       <FeatureSection
@@ -103,18 +113,19 @@ const FundSeederCaseStudy = ({ project, onClose }) => {
         caption={c.compare.pinned.caption}
       />
 
-      {/* Signal's two details at one shared height, so mixed ratios stay level:
-          the pairwise table at its own height, the connection strip beside it. */}
-      <FeatureSection tone="b" align="start" title={c.signal.title} intro={c.signal.intro}>
-        <MediaRail items={c.signal.media} height="275px" mobileHeight="220px" />
-      </FeatureSection>
+      {/* Signal, one view in the wide stage so it reads (FS-02). Until it is
+          supplied, production shows the copy alone. */}
+      <SequenceSection
+        tone="b"
+        title={c.signal.title}
+        intro={c.signal.intro}
+        media={c.signal.media}
+      />
 
-      {/* Counts, so set as figures: 0 → 20 seeded leads, $256M is secondary,
-          and the date is said once for the pair. */}
+      {/* The shared outcome treatment: two peer figures, the date said once. */}
       <ConclusionSection
         tone="b"
         outcomeTitle="Outcomes"
-        outcomeStyle="figure"
         outcomes={c.conclusion.outcomes}
         outcomeNote={c.conclusion.outcomeNote}
         lessonsTitle={c.conclusion.lessonsTitle}

@@ -256,8 +256,10 @@ export const projects = [
     subtitle: 'Connected Venue System · Multi-Location',
     tagline: 'Connected Venue System · Multi-Location',
     shortTagline: 'Connected Venues',
+    // The preview's copy on every screen and in Simple view: one source, so
+    // `mobile` doesn't restate it.
     description:
-      'A connected venue system built to make axe throwing feel tactile, social, and instantly legible. Scoreboards, coach tablets, and venue displays ran on an edge network that made the system easy to swap, reassign, and deploy across locations without losing the atmosphere of the game. The result was a more resilient platform behind the scenes and a more established game experience on the floor.',
+      'We built Flying Axes around the relationship between a coach and a group of throwers. When coaches started inventing their own games, I redesigned the tools they used to run them.',
     secondaryCopy: 'Deployed across 3 venues.',
     roles: 'Co-Founder · Experience Design · Systems + Game Design',
     cta: 'Making Room for Play',
@@ -269,8 +271,6 @@ export const projects = [
       b: '#e2e0d8'
     },
     mobile: {
-      description:
-        'A connected venue system that made axe throwing tactile, social, and instantly legible. A resilient edge network unified scoreboards, coaching tablets, and displays across three venues.',
       secondaryCopy: null,
       metrics: null,
       roles: null
@@ -371,7 +371,7 @@ export const projects = [
     seo: {
       title: 'GE Experience Centers: A Space That Follows the Conversation',
       description:
-        'Case study: evolving GE’s collaboration centers in Dubai, Shanghai, and Austin into a shared platform that guides reshape around each visit.',
+        'Case study: evolving GE’s collaboration centers in Dubai, Shanghai, and Austin into a shared platform that hosts reshape around each visit.',
       image: '/og/ge-experience-centers.jpg'
     },
     facetKey: 'project06',
@@ -387,8 +387,9 @@ export const projects = [
     subtitle: 'Creative Direction · Shared Experience Platform',
     tagline: 'Creative Direction · Shared Experience Platform',
     shortTagline: 'Creative Direction',
+    // One source for the preview's copy, phone and Simple view included.
     description:
-      'I led the evolution of GE’s collaboration centers into a shared platform, giving guides the freedom to reshape a space around the needs of a visit.',
+      'I led the evolution of GE’s collaboration centers into a shared platform, giving hosts the freedom to reshape a space around the needs of a visit.',
     secondaryCopy: 'Deployed in Dubai, Shanghai, and Austin.',
     roles: 'Project Lead · Creative Direction',
     cta: 'Explore the Case Study',
@@ -404,8 +405,6 @@ export const projects = [
     mobile: {
       title: 'GE Experience Centers',
       subtitle: 'Creative Direction · Shared Experience Platform',
-      description:
-        'I led the evolution of GE’s collaboration centers into a shared platform, giving guides the freedom to reshape a space around the needs of a visit.',
       secondaryCopy: null,
       metrics: null,
       roles: null,

@@ -13,15 +13,20 @@
      case study          headline (project name), headline-sm (case study
                          title and section headers), body, caption (under
                          media), caption-caps (the metadata's categories),
-                         subhead-sm (labels above lists: outcomes), body-sm
-                         (the entries beside or under those labels)
-     loader              caption-caps (the status inside the rings)
+                         subhead-sm (labels above lists), body-sm (the
+                         entries beside or under those labels),
+                         outcome-figure and outcome-statement (a conclusion's
+                         outcomes: a figure, a result in words)
+     loader              status (the status inside the rings)
      calls to action     cta (the hero's, a project's, About's; cta.css)
 
    caption-caps is caption set in capitals, a size down (~87%) so its capitals
    read at the caption's size: capitals at the same size look much larger than
    mixed case, and tracked a touch. Every other metric is caption's, and
    follows it.
+
+   status is caption-caps lighter, smaller and tracked out: the loader's two
+   short lines inside the rings.
 
    The fluid sizes interpolate between the case-study system's two reference
    widths (402px mobile, 1728px desktop), so at those widths each style lands on
@@ -34,6 +39,9 @@
 
 :root {
   --type-font-sans: 'acumin-variable', 'Acumin VF', sans-serif;
+  /* headline-sm's size, kept here so the outcome styles can be a share of it
+     at every width (the phone step below changes it). */
+  --type-headline-sm-size: clamp(24px, calc(1.81vw + 16.77px), 48px);
 }
 
 .type-headline-lg,
@@ -48,6 +56,9 @@
 .type-body-sm,
 .type-caption,
 .type-caption-caps,
+.type-status,
+.type-outcome-figure,
+.type-outcome-statement,
 .type-cta {
   font-family: var(--type-font-sans);
   font-style: normal;
@@ -103,7 +114,7 @@
 }
 
 .type-headline-sm {
-  font-size: clamp(24px, calc(1.81vw + 16.77px), 48px);
+  font-size: var(--type-headline-sm-size);
   font-weight: 600;
   font-stretch: 68%;
   --wdth: 68;
@@ -111,6 +122,32 @@
   letter-spacing: -0.02em;
   text-transform: uppercase;
   text-wrap: balance;
+}
+
+/* A conclusion's outcomes (ConclusionSection): headline-sm's face, a step
+   under the section titles beside them. A figure ("150K", "3 venues") at
+   about 83% of the title, a result in words ("Recurring league nights") at
+   about 77%, so the evidence under each stays the quieter line and a long
+   statement doesn't outweigh a number. Both a share of headline-sm, so they
+   follow it at every width; the phone step takes them a little further down
+   (80% and 75%) so the difference still shows at its smaller sizes. */
+.type-outcome-figure,
+.type-outcome-statement {
+  font-weight: 600;
+  font-stretch: 68%;
+  --wdth: 68;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.type-outcome-figure {
+  font-size: calc(var(--type-headline-sm-size) * 0.83);
+}
+
+.type-outcome-statement {
+  font-size: calc(var(--type-headline-sm-size) * 0.77);
 }
 
 .type-subhead-sm {
@@ -159,6 +196,19 @@
 .type-caption-caps {
   font-size: clamp(12px, calc(0.15vw + 11.39px), 14px);
   letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* The loader's status (LoaderV2): caption-caps at 81% of its size, light (200
+   against its 400), tracked out to 0.16em. Its leading is the loader's,
+   which stacks the two lines tighter. */
+.type-status {
+  font-size: clamp(9.8px, calc(0.124vw + 9.25px), 11.4px);
+  font-weight: 200;
+  font-stretch: 87.5%;
+  --wdth: 87.5;
+  line-height: 1.45;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
@@ -230,8 +280,16 @@
     font-size: clamp(2.35rem, 12.4vw, 3.125rem); /* 46.4 -> 50 */
   }
 
-  .type-headline-sm {
-    font-size: clamp(24px, 6.5vw, 28px); /* 24 -> 26 */
+  :root {
+    --type-headline-sm-size: clamp(24px, 6.5vw, 28px); /* 24 -> 26 */
+  }
+
+  .type-outcome-figure {
+    font-size: calc(var(--type-headline-sm-size) * 0.8);
+  }
+
+  .type-outcome-statement {
+    font-size: calc(var(--type-headline-sm-size) * 0.75);
   }
 
   .type-subhead-sm {
@@ -252,6 +310,10 @@
 
   .type-caption-caps {
     font-size: clamp(13px, 3.5vw, 14.5px); /* 12 -> 14 */
+  }
+
+  .type-status {
+    font-size: clamp(10.5px, 2.85vw, 12px); /* caption-caps' 81% */
   }
 }
 

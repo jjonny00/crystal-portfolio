@@ -1,8 +1,11 @@
 // scripts/generate-share-images.mjs
 //
 // Writes the site's share cards (public/og/*.jpg, 1200×630, what LinkedIn, Slack,
-// iMessage and X show for a link) and its icons (public/favicon.svg,
-// favicon-48.png, apple-touch-icon.png).
+// iMessage and X show for a link) and the iOS touch icon (public/apple-touch-icon.png).
+//
+// The favicon itself is supplied artwork, public/favicon.ico (16 to 256px in one
+// file), and is not generated; the touch icon is taken from its largest size.
+// `--icons-only` writes the touch icon alone, without redrawing the cards.
 //
 // Run by hand when a project's art or title changes, and commit the output:
 //   npm run build:share-images
@@ -113,34 +116,49 @@ const homeCard = async () => {
     .toBuffer();
 };
 
-// A faceted crystal in the site's ink, on its ground: legible in a light or dark
-// tab strip, and the same shape the scene is built around.
-const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="${GROUND}"/>
-  <path d="M32 8 L50 26 L32 56 L14 26 Z" fill="${INK}" fill-opacity="0.18"/>
-  <path d="M32 8 L50 26 L32 56 L14 26 Z" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M14 26 H50 M32 8 L24 26 L32 56 L40 26 Z" fill="none" stroke="${INK}" stroke-width="2.25" stroke-linejoin="round"/>
-</svg>
-`;
+const ICONS_ONLY = process.argv.includes('--icons-only');
 
-await mkdir(out('og'), { recursive: true });
+// The touch icon from the supplied favicon's largest size. An .ico is a header,
+// a directory of entries and their images; the large ones are PNGs.
+const largestIconPng = (ico) => {
+  const count = ico.readUInt16LE(4);
+  let best = null;
+  for (let i = 0; i < count; i++) {
+    const entry = 6 + 16 * i;
+    const size = ico[entry] || 256;
+    const length = ico.readUInt32LE(entry + 8);
+    const offset = ico.readUInt32LE(entry + 12);
+    const image = ico.subarray(offset, offset + length);
+    const isPng = image.subarray(0, 4).toString('hex') === '89504e47';
+    if (isPng && (!best || size > best.size)) best = { size, image };
+  }
+  if (!best) throw new Error('public/favicon.ico has no PNG image to make the touch icon from.');
+  return best.image;
+};
 
-for (const card of CARDS) {
-  await writeFile(out('og', `${card.slug}.jpg`), await projectCard(card));
+// iOS masks its own corners and shows black through transparency, so the
+// favicon's rounded corners are filled with its own ground (the navy gradient,
+// top to foot) before it is squared off.
+const TOUCH_SIZE = 180;
+const touchIcon = async () => {
+  const ico = await readFile(out('favicon.ico'));
+  const ground = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${TOUCH_SIZE}" height="${TOUCH_SIZE}">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#09051b"/><stop offset="1" stop-color="#0c1c36"/></linearGradient></defs>
+  <rect width="100%" height="100%" fill="url(#g)"/>
+</svg>`);
+  const art = await sharp(largestIconPng(ico)).resize(TOUCH_SIZE, TOUCH_SIZE).png().toBuffer();
+  return sharp(ground).composite([{ input: art }]).png().toBuffer();
+};
+
+if (!ICONS_ONLY) {
+  await mkdir(out('og'), { recursive: true });
+  for (const card of CARDS) {
+    await writeFile(out('og', `${card.slug}.jpg`), await projectCard(card));
+  }
+  await writeFile(out('og', 'home.jpg'), await homeCard());
 }
-await writeFile(out('og', 'home.jpg'), await homeCard());
 
-await writeFile(out('favicon.svg'), FAVICON_SVG);
-const faviconSource = Buffer.from(FAVICON_SVG);
-await writeFile(out('favicon-48.png'), await sharp(faviconSource, { density: 300 }).resize(48, 48).png().toBuffer());
-// iOS masks its own corners, so the touch icon is the full square.
-await writeFile(
-  out('apple-touch-icon.png'),
-  await sharp(Buffer.from(FAVICON_SVG.replace('rx="14"', 'rx="0"')), { density: 600 })
-    .resize(180, 180)
-    .png()
-    .toBuffer()
-);
+await writeFile(out('apple-touch-icon.png'), await touchIcon());
 
 // Vite's starter icon, no longer referenced anywhere.
 const legacyIcon = out('vite.svg');
@@ -151,4 +169,8 @@ try {
   // Already gone.
 }
 
-console.log(`[share-images] wrote ${CARDS.length + 1} share cards and 3 icons to public/.`);
+console.log(
+  ICONS_ONLY
+    ? '[share-images] wrote the touch icon to public/.'
+    : `[share-images] wrote ${CARDS.length + 1} share cards and the touch icon to public/.`
+);

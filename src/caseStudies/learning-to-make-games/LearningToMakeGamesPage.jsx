@@ -45,15 +45,17 @@ import { learningToMakeGamesContent } from './learningToMakeGamesContent';
 import { devlogArchivePath, normalizeRetrospectiveOrigin } from './learningToMakeGames';
 import './learningToMakeGames.css';
 
-// The crystal's diamond (public/assets/ui/diamond.svg, as LoaderV2 draws it):
-// tall and narrow, its spine down the middle.
-const DIAMOND_POINTS = '21.14,1.5 40.79,53.95 21.14,106.4 1.5,53.95';
+// The crystal (public/assets/ui/crystal-year.svg, inlined so it takes the
+// heading's colour): its outline and the facet lines inside it, the same
+// crystal as the loader's and the favicon's.
+const CRYSTAL_OUTLINE = 'M418 0 662 232 718 775 614 1428 362 1685 151 1394 87 1129 0 667 84 340Z';
+const CRYSTAL_FACETS = 'M84 340 443 542 662 232M443 542 445 1214M151 1394 445 1214 614 1428';
 
 const ChapterMark = ({ label, filled = false }) => (
   <span className="ltmg-chapter" data-filled={filled ? '' : undefined}>
-    <svg className="ltmg-chapter__diamond" viewBox="0 0 42.29 107.9" aria-hidden="true" focusable="false">
-      <polygon points={DIAMOND_POINTS} />
-      <line x1="21.14" y1="1.5" x2="21.14" y2="106.4" />
+    <svg className="ltmg-chapter__diamond" viewBox="-55 -63 828 1811" aria-hidden="true" focusable="false">
+      <path className="ltmg-chapter__outline" d={CRYSTAL_OUTLINE} />
+      <path className="ltmg-chapter__facets" d={CRYSTAL_FACETS} />
     </svg>
     <span>{label}</span>
   </span>

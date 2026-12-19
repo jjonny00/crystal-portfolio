@@ -48,7 +48,7 @@ const projectSection = (projectId) => `${PROJECT_PREFIX}${projectId}`;
  */
 export const findSectionLanding = (sectionId) => {
   if (document.querySelector('.cs-overlay')) return null;
-  if (sectionId === 'hero') return document.querySelector('#hero h1');
+  if (sectionId === 'hero') return document.querySelector('.hero-layer h1');
   if (sectionId === 'overview') return document.querySelector('ul[aria-label="Selected work"]');
   if (sectionId === 'about') return document.querySelector('#about .about-section__title');
   if (sectionId?.startsWith(PROJECT_PREFIX)) return document.querySelector(`#${sectionId} h2`);

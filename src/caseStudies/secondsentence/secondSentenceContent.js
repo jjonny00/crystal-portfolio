@@ -46,7 +46,7 @@ export const secondSentenceContent = {
       },
       {
         name: 'Contracts',
-        text: 'Take on increasingly dangerous assignments, balancing the risk of pressing deeper against the rewards of extraction and a reduced sentence.',
+        text: 'Take on increasingly difficult objectives. At each qualifying tier, you can initiate warp shutdown to secure the time you’ve earned or push further for a greater reduction to your sentence. Get downed before shutdown completes and you lose that progress.',
       },
       {
         name: 'Echo Suits',

@@ -55,6 +55,9 @@ const quickScheduleStart = () => {
 // Shown without waiting if the intro was expected but never starts.
 const INTRO_START_FALLBACK_MS = 2000;
 const HIDE_MS = 300;
+// Hidden, a headline line goes back to where its next rise starts this long
+// after it began to fade: a beat after it is out of sight, never during.
+const RESET_AFTER_HIDE_MS = HIDE_MS + 200;
 const RISE_PX = 24;
 
 /**
@@ -128,6 +131,11 @@ const HeroSection = ({
     return {
       opacity: shown ? 1 : 0,
       y: shown || reducedMotion || !riseMs ? 0 : RISE_PX,
+      // Leaving only fades: the copy holds still where it stands (.hero-layer),
+      // and a line drops back to where its next rise starts once it is out of
+      // sight, not while it fades.
+      delay: (key) => (!shown && key === 'y' ? RESET_AFTER_HIDE_MS : 0),
+      immediate: (key) => !shown && key === 'y',
       // The fade on a gentler curve than the rise, so the longer fade reads as a
       // fade rather than a quick pop with a long, invisible tail.
       config: (key) => ({
@@ -172,6 +180,15 @@ const HeroSection = ({
     <div className="hero-section" inert={visible ? undefined : ''}>
       <div className="hero-section__content">
         <div className="hero-section__headline-block">
+          {/* Phones: the scrim under the copy (hero-section.css), from a little
+              above the headline to the screen's foot. It comes and goes with
+              the headline's first line, so the intro's crystal is never
+              darkened before there is copy to hold. */}
+          <animated.div
+            className="hero-section__scrim"
+            aria-hidden="true"
+            style={{ opacity: springs[0].opacity }}
+          />
           {/* Block, not Headline's default inline-block: the lines are sized to
               the column, so the heading's box should be the column too. */}
           {/* The type class goes on each line, not the heading: the lines are two

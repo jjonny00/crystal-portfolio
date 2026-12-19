@@ -132,10 +132,13 @@ copy link) behave like normal links.
 - `src/seo/site.js`: `SITE_URL` (canonical origin), name, job title,
   `sameAs` profile links for structured data, and `CONTACT_EMAIL` (null keeps
   CONTACT inert; an address makes it a `mailto:`).
-- Share cards (`public/og/*.jpg`, 1200×630) and icons (`favicon.svg`,
-  `favicon-48.png`, `apple-touch-icon.png`) come from
-  `npm run build:share-images` (`scripts/generate-share-images.mjs`, sharp).
-  Run it when a project's art or title changes and commit the output.
+- The favicon is supplied artwork, `public/favicon.ico` (16 to 256px), linked
+  from `index.html` and `catalog.html`. Share cards (`public/og/*.jpg`,
+  1200×630) and the touch icon (`apple-touch-icon.png`, from the favicon's
+  largest size) come from `npm run build:share-images`
+  (`scripts/generate-share-images.mjs`, sharp; `-- --icons-only` for the touch
+  icon alone). Run it when a project's art or title changes, or the favicon
+  does, and commit the output.
 
 ## Adding a project
 

@@ -54,8 +54,14 @@ const DOCK_GLYPH_HEIGHT = 72;
  * ratio is written there too.
  */
 const PANEL_GLYPH_HEIGHT = 260;
-/** The map's height in the phone's disc, chosen on device. */
-const BUTTON_GLYPH_HEIGHT = 32;
+/**
+ * The map's height in the phone's disc, chosen on device: 40 (from 32, Dec
+ * 2026), the six fragments a quarter larger about the disc's centre with room
+ * to spare inside its 49px. The disc itself, its target and offsets are
+ * unchanged; the index's map grows out of this one (facet-map.css's
+ * --map-from-*, written against the same 40px).
+ */
+const BUTTON_GLYPH_HEIGHT = 40;
 /**
  * The map in the index that rises from the disc takes half the index's width,
  * as on the dock's, up to this tall: about the list's height beside it.

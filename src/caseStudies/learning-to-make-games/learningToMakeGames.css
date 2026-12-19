@@ -50,9 +50,9 @@
 }
 
 /* --------------------------------------------------------------------------
-   Chapter marks: the year, with the crystal's diamond beside it (the
-   eyebrow of the chapter's SectionHeading). Outlined for the years, filled
-   for Now.
+   Chapter marks: the year, with the crystal beside it (the eyebrow of the
+   chapter's SectionHeading; public/assets/ui/crystal-year.svg). Drawn in
+   lines for the years, filled for Now.
    -------------------------------------------------------------------------- */
 
 .ltmg-chapter {
@@ -61,36 +61,40 @@
   gap: 0.7em;
 }
 
+/* The file's own size, 16 by 35, at the desktop eyebrow (2.5em of its 14px),
+   following the type down on phones. Its strokes are in its own units, so they
+   scale with it. */
 .ltmg-chapter__diamond {
   flex: none;
   inline-size: auto;
-  block-size: 1.6em;
-  aspect-ratio: 42.29 / 107.9;
+  block-size: 2.5em;
+  aspect-ratio: 828 / 1811;
   overflow: visible;
 }
 
-.ltmg-chapter__diamond polygon,
-.ltmg-chapter__diamond line {
+.ltmg-chapter__outline,
+.ltmg-chapter__facets {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.25;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
+  stroke-linejoin: miter;
+  stroke-linecap: butt;
 }
 
-.ltmg-chapter__diamond line {
-  stroke-width: 1;
-  opacity: 0.7;
+.ltmg-chapter__outline {
+  stroke-width: 72;
 }
 
-/* Now: the diamond filled, its spine cut in the ground's colour. */
-.ltmg-chapter[data-filled] .ltmg-chapter__diamond polygon {
+.ltmg-chapter__facets {
+  stroke-width: 51;
+}
+
+/* Now: the crystal filled, its facets cut in the ground's colour. */
+.ltmg-chapter[data-filled] .ltmg-chapter__outline {
   fill: currentColor;
 }
 
-.ltmg-chapter[data-filled] .ltmg-chapter__diamond line {
+.ltmg-chapter[data-filled] .ltmg-chapter__facets {
   stroke: var(--cs-bg);
-  opacity: 1;
 }
 
 /* --------------------------------------------------------------------------

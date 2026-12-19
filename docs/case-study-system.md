@@ -108,12 +108,12 @@ another one:
 
 | Component | Shape |
 | --- | --- |
-| `CaseStudyHero` | Project name, case study title, intro, hero media, and the project's `metadata` (role, team, platform…) under the intro as a spec sheet: one ruled row per category, the label in small muted caps in its own column, the values stacked beside it. An optional `after` is a full-width row under it all (Forest Giant's compact gallery). Mobile is a different composition, not a shrunk grid. |
-| `CaseStudyOverview` | Narrative + media in a content column. An optional `aside` puts one more piece of media in a right-hand column (46/54), level with the first paragraph and bleeding off the right edge; it stacks after the narrative below 1200px. |
+| `CaseStudyHero` | Project name, case study title, intro, hero media, and the project's `metadata` (role, team, platform…) under the intro as a spec sheet: one ruled row per category, the label in small muted caps in its own column, the values stacked beside it. An optional `mark` sets the project's mark opposite the name, exactly the name's font size tall (1em, square, centred on its capitals), in the section's foreground colour (a monochrome SVG used as a mask; `slotMark` in `assetSlots.js`); Second Sentence has none. An optional `after` is a full-width row under it all (Forest Giant's compact gallery). Mobile is a different composition, not a shrunk grid. |
+| `CaseStudyOverview` | Narrative + media in a content column. An optional `aside` puts one more piece of media in a right-hand column (46/54), level with the first paragraph and bleeding off the right edge; it stacks after the narrative below 1200px. `asideLayout="figure"` is for a drawn figure instead (FundSeeder's strategy paths): text 45 / figure 55, inside the gutters, the text block and the figure centred on each other, the figure's caption kept with it. |
 | `SplitSection` | `direction="text-left"` / `"text-right"`. Media bleeds off the outer edge. Mobile collapses to title → body → media → caption. An optional `takeaway` closes the text column, since the media is beside it rather than above. |
 | `SequenceSection` | Title, intro, a wide stage, caption, optional takeaway. |
 | `FeatureSection` | Centred title, intro, a full-bleed stage, caption, optional takeaway. |
-| `ConclusionSection` | Outcome items and reflection; two columns on desktop, stacked on mobile. `outcomeStyle="figure"` sets counts as large numerals with the unit beneath; `outcomeNote` is one line under them (a reporting date, said once). With no outcomes the reflection runs alone at the overview's measure. |
+| `ConclusionSection` | Outcome items and reflection; two columns on desktop, stacked on mobile. Every case study sets outcomes the same way: the value as a line in the heading face and the detail under it as a line of evidence. A value with a digit in it is a figure (`type-outcome-figure`, about 83% of the section title; 80% on phones); a result in words is a statement (`type-outcome-statement`, about 77%; 75% on phones); an outcome's `kind` overrides the guess. Details, the note and the reflection read the tone's foreground at 70% and 90%; a palette where that falls under 4.5:1 passes `ink` (a colour, or `{ a, b }` per tone) and they all take it (Flying Axes `#B51D2A`, Forest Giant 95%, GE full strength). `outcomeNote` is one line under them (a reporting date, said once). With no outcomes the reflection runs alone at the overview's measure. (`outcomeStyle="figure"`, `from` and `secondary` still work, but no case study uses them.) |
 
 A body is a string, an array of strings, or React nodes mixed into that array —
 which is how a list, a pull quote, or a one-off element enters a section without
@@ -190,7 +190,9 @@ one column on phones) and hands the whole set to the viewer when one is opened.
 horizontally when it overflows. Height is what it fixes and width follows each
 item's own ratio — the reverse of `MediaGallery` — so a row of mixed ratios still
 reads as one band. On phones it stays a row and becomes a scroller, with the next
-item peeking past the edge; `height` and `mobileHeight` are the two dials, because
+item peeking past the edge; no item is wider than 90% of the rail, so a landscape
+picture is never cut off at the edge and each arrow press shows the next whole
+item (the item's height gives way for a wide one, through `--cs-rail-item-ratio`); `height` and `mobileHeight` are the two dials, because
 what reads well at each size depends on the media. At every width it runs the
 full width of the viewport, with no inset on either side: the stages it sits in
 hold other media off the edge, and the rail takes that back, so it belongs in a
@@ -202,7 +204,9 @@ never opts in. Mesa's "Every Move Changes the Board for Both Players" uses it fo
 the five screens of a turn. An item may caption itself (a step label): the
 caption wraps to the item's picture rather than widening it, and a placeholder
 item takes the rail's height and its declared ratio, like the image it stands in
-for.
+for. From 768px up an item's caption is inset from the picture's edge by
+`--cs-bleed-inset`, since the rail runs edge to edge; phones keep the stage's own
+inset.
 
 `FeaturedGallery` is the shape `MediaGallery` cannot make: one lead item beside a
 grid of supporting ones, for a set too large for `3-up` with one member that is
@@ -216,9 +220,53 @@ overview, and a process-guide page beside two readable excerpts. The lead is
 stretched out of flow on desktop, so it takes no caption of its own; caption the
 supporting items or the set.
 
+### Diagrams
+
+A process diagram is drawn in live SVG with the primitives in
+`system/diagram.jsx` and styled by the `.cs-diagram` rules: `Box` (a step, or a
+`frame` round other parts), `Connector` (orthogonal points with rounded bends;
+the last point is the tip, which sits on the target box's outer edge, `edge()`;
+the line stops at the head's base; `dashed` for a secondary path), `TextLines`.
+One line weight, one head, one dash, all in the tone's colours, and the text
+takes the type classes. Every arrow keeps at least `MIN_SHAFT` (16 units) of
+straight line after its last bend (dev warns otherwise). A diagram draws a
+wide and a narrow arrangement and picks one with a container query, so it
+answers to the width it is given rather than the viewport; the drawing itself
+is `aria-hidden` and the figure carries one written description of the same
+facts. FundSeeder's `StrategyPaths` and `TierComparison` (plain HTML) and Flying
+Axes' `VenueSystem` are the examples.
+
 Media with no `src` renders `PlaceholderMedia` at the exact size the real asset
 will occupy, naming the expected asset (always to assistive tech, and on screen
 in dev builds). Replacing a placeholder is a content change, never a layout one.
+
+### Asset slots
+
+Artwork that is still to be made is listed once, in `src/caseStudies/assetSlots.js`:
+an ID (`BR-01`, `FS-02`…), the file name it will have, its ratio, the crop or
+drawing note, and the drafted alt text and caption. Content asks for one with
+`slotMedia(id, extra)` (or `slotMark(id)` for a hero mark), which returns:
+
+- the real media descriptor, once the slot has a `src` (and `alt`, unless it is a
+  mark) and, for an optional slot, `enabled: true`;
+- in dev and editorial builds, a labelled placeholder at the slot's ratio with
+  the note under it (`SlotPlaceholder`, `SlotNote` in `PlaceholderMedia.jsx`): never
+  a link, focus target, zoom or download;
+- in a default production build, `null`. Galleries and rails drop `null` items, and
+  a case study can fall back to an existing picture (`slotMedia('FA-01') ?? …`)
+  or leave a section out when it has nothing to show.
+
+The notes are written as `SHOW_EDITORIAL && '…'` (`system/editorial.js`), so a
+production build drops them along with the placeholders. `SHOW_EDITORIAL` is
+true in dev and in `npx vite build --mode editorial` (then `npm run preview`),
+for showing the placeholders to someone without a dev server. Optional slots
+are hidden even there until `localStorage.caseStudyOptionalSlots = 'on'` and a
+reload.
+
+To fill a slot: put the file in the case study's `assets/` folder under the
+manifest's name, import it in `assetSlots.js`, set the slot's `src` (and check
+its `alt`, `caption` and `ratio` against the real picture); for an optional
+slot, also `enabled: true`.
 
 ### Enlargement
 
@@ -310,3 +358,9 @@ frame renders. Do not remove it if you touch `frameloop`.
 between the two supplied reference widths (402px and 1728px) so both endpoints
 land on the design. A case study should not need breakpoint CSS of its own; a
 custom diagram dropped into a stage handles its own internal transformation.
+
+The first heading (or a devlog entry's back link) clears the site's wordmark by
+22px of visible space at scroll 0. `useNavClearance` (`CaseStudyPage`) measures
+the wordmark's ink, however many lines it wraps to, and the first content's
+ink offset, and sets `--cs-nav-clearance-measured` on the root; it re-measures
+on resize and font load. The CSS keeps a fallback for the first paint.

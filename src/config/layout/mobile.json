@@ -627,7 +627,7 @@
     "rightColumn": 0.665,
     "connectorGap": 5,
     "connectorRadius": 32,
-    "connectorWidth": 1,
+    "connectorWidth": 1.5,
     "connectorLift": 0.15,
     "rightAlign": true,
     "items": {

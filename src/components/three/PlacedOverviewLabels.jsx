@@ -18,7 +18,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import Headline from '../ui/Headline';
 import { inPageLinkHandler } from '../../navigation/linkClick';
 import { projectPath } from '../../navigation/routes';
-import { OVERVIEW_TITLE_INK, connectorColor, connectorRoute } from './overviewLabelPlacement';
+import { OVERVIEW_TITLE_INK, connectorColor, connectorRoute, liftColor } from './overviewLabelPlacement';
 import { MARK_GLOW, MARK_OUTLINE } from '../facetMap/facetMapData';
 
 // The least room kept between a label and the screen's right edge: where the
@@ -28,6 +28,23 @@ const EDGE_CLEARANCE_PX = 16;
 // How far round a connector's dot its glow is drawn: past where the widest
 // halo (25px blur) fades out.
 const DOT_GLOW_REACH_PX = 48;
+
+// Holding the line over bright artwork (Flying Axes' red, Forest Giant's
+// coral, GE's light sky) as well as dark: a dark glow under it, not an edge. A
+// stroke this much wider than the line, blurred, so the shade falls off softly
+// either side.
+const SHADE_EXTRA_PX = 3;
+const SHADE_OPACITY = 0.1;
+const SHADE_BLUR_PX = 4.6; // standard deviation
+// Room round the line for the blur, past where it fades out.
+const SHADE_REACH_PX = 10;
+// The dot's own dark glow, close round it (inside its coloured halos).
+// Spread a little past the dot first, so the shade shows round it rather than
+// hiding under it.
+const DOT_SHADE = { spreadPx: 0.25, blurPx: 0.5, opacity: 0.45 };
+// The dot at the fragment, lifted toward white past the line's own colour so
+// the end reads brighter than the run.
+const DOT_LIFT = 0.35;
 
 const PlacedLabel = ({
   project,
@@ -107,8 +124,10 @@ const PlacedLabel = ({
   }, [connector?.d]);
 
   const color = connectorColor(project, config);
+  const dotColor = liftColor(color, DOT_LIFT);
   const gradientId = `overview-connector-${runtimeKey}`;
   const glowId = `overview-connector-glow-${runtimeKey}`;
+  const shadeId = `overview-connector-shade-${runtimeKey}`;
 
   return (
     <li
@@ -151,9 +170,23 @@ const PlacedLabel = ({
               <stop offset="0" stopColor={color} stopOpacity="0.8" />
               <stop offset="1" stopColor={color} stopOpacity="1" />
             </linearGradient>
+            {/* The line's dark glow: the under-stroke blurred. In user space,
+                round the line's ends (its one turn stays between them), since
+                a 1px svg gives the filter no box of its own. */}
+            <filter
+              id={shadeId}
+              filterUnits="userSpaceOnUse"
+              x={Math.min(connector.start.x, connector.end.x) - SHADE_REACH_PX}
+              y={Math.min(connector.start.y, connector.end.y) - SHADE_REACH_PX}
+              width={Math.abs(connector.end.x - connector.start.x) + SHADE_REACH_PX * 2}
+              height={Math.abs(connector.end.y - connector.start.y) + SHADE_REACH_PX * 2}
+            >
+              <feGaussianBlur stdDeviation={SHADE_BLUR_PX} />
+            </filter>
             {/* The facet map's mark: two soft halos in the dot's own colour
-                under it. In user space, around the dot, so the wide halo has
-                room on a 1px svg. */}
+                under it, and a close dark one between them and the dot. In
+                user space, around the dot, so the wide halo has room on a 1px
+                svg. */}
             <filter
               id={glowId}
               filterUnits="userSpaceOnUse"
@@ -171,12 +204,27 @@ const PlacedLabel = ({
                   <feGaussianBlur in={`shape${index}`} stdDeviation={blurPx / 2} result={`glow${index}`} />
                 </React.Fragment>
               ))}
+              <feFlood floodColor={MARK_OUTLINE} floodOpacity={DOT_SHADE.opacity} result="shadeFlood" />
+              <feComposite in="shadeFlood" in2="SourceAlpha" operator="in" result="shadeShape" />
+              <feMorphology in="shadeShape" operator="dilate" radius={DOT_SHADE.spreadPx} result="shadeSpread" />
+              <feGaussianBlur in="shadeSpread" stdDeviation={DOT_SHADE.blurPx} result="shade" />
               <feMerge>
                 {[...MARK_GLOW.keys()].reverse().map((index) => <feMergeNode key={index} in={`glow${index}`} />)}
+                <feMergeNode in="shade" />
                 <feMergeNode in="SourceGraphic" />
               </feMerge>
             </filter>
           </defs>
+          {/* The dark glow under it: same path, same draw-in, blurred. */}
+          <path
+            className="placed-connector-line placed-connector-under"
+            d={connector.d}
+            stroke={MARK_OUTLINE}
+            strokeOpacity={SHADE_OPACITY}
+            strokeWidth={config.connectorWidth + SHADE_EXTRA_PX}
+            filter={`url(#${shadeId})`}
+            style={{ '--connector-length': `${pathLength}px` }}
+          />
           <path
             ref={pathRef}
             className="placed-connector-line"
@@ -185,16 +233,13 @@ const PlacedLabel = ({
             strokeWidth={config.connectorWidth}
             style={{ '--connector-length': `${pathLength}px` }}
           />
-          {/* A 2px stroke painted under the fill, so 1px of dark shows outside. */}
+          {/* No rim: its dark glow (in the filter) sets it off instead. */}
           <circle
             className="placed-connector-dot"
             cx={connector.end.x}
             cy={connector.end.y}
-            r="2.5"
-            fill={color}
-            stroke={MARK_OUTLINE}
-            strokeWidth="2"
-            paintOrder="stroke"
+            r="2.75"
+            fill={dotColor}
             filter={`url(#${glowId})`}
           />
         </svg>

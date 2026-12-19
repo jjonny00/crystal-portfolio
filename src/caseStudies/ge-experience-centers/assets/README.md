@@ -15,6 +15,16 @@ embeds its photo at full camera resolution under a burned-in slide title, and
 pulling the embedded image out leaves the title behind. Page numbers are the
 file's page order, starting at 1.
 
+## Asset slots (December 2026)
+
+The overhaul's missing artwork is listed in the slot manifest,
+`src/caseStudies/assetSlots.js` (BR-05): file name, crop, ratio, drafted
+alt text and caption for each. Until a slot has its file, development builds
+show a labelled placeholder with the crop note, and production builds leave it
+out (or fall back, where noted below). To fill one, put the file here under the
+manifest's name, import it in `assetSlots.js` and set the slot's `src` (and
+`alt`).
+
 ## Status
 
 Slots follow the finishing pass (November 2026): the hero, then straight to
@@ -30,7 +40,7 @@ the selector and a rail under the ending.
 | `hosts.selector.crops` | `selector-wide.webp` · `selector-narrow.webp` | The same screen cut to 2332×1250 (both columns) and 1140×1250 (the left column only, for phones) |
 | `hosts.states` | `display-content-wall.webp` · `display-ambient.webp` | `7R3A7359.jpg`, resized · PDF page 23, embedded image `Im53`, resized |
 | `hosts.more` | `wall-layers.webp` · `touch-table.webp` · `concept-visualization.webp` · `shanghai-experiences.webp` | `gecWall.png` · `touch2.jpg` · `3d1.jpg` · `gecMulti.png`. The slide exports (`.png`) lose the screenshot tab on their right edge (12px) and, where there is one, the slide number in the corner (160px off the bottom), at 2000px. The JPEGs are native size. |
-| `conclusion.photos` | `locations.webp` · `shanghai-install.webp` · `ascend-platform.webp` | `locations.png` · `7R3A7069.jpg` (2400px) · `ascendGP.png`. `locations` and `ascend-platform` are whole, not trimmed (Jon's call), at 2000px. |
+| `conclusion.photos` | `shanghai-install.webp` · `ascend-platform.webp` · `locations.webp` (reordered December 2026) | `locations.png` · `7R3A7069.jpg` (2400px) · `ascendGP.png`. `locations` and `ascend-platform` are whole, not trimmed (Jon's call), at 2000px. |
 
 Callout positions in the content file are measured against the selector crops,
 so re-cropping either means re-measuring its callouts. The approach diagram is

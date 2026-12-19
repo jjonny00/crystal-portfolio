@@ -4,9 +4,17 @@
 // (metadata, outcomes, media) and left as prose arrays everywhere else — the
 // page itself is composed in FundSeederCaseStudy.jsx, not described here.
 //
-// Copy is the finishing pass (November 2026). The figures are FundSeeder's
-// own, as of October 7, 2026: 20 traders seeded since relaunch (from none
-// before it) and $256M allocated to them. "Seeded", never "funded".
+// Copy is the finishing pass (November 2026), with the overhaul's passages
+// (December 2026): the overview, ranking that is daily, and Signal as "Look
+// Beyond the Rank". The figures are FundSeeder's own, as of October 7, 2026:
+// 20 traders seeded since relaunch and $256M allocated to seeded traders, two
+// separate figures (not every seeded trader has an allocation). "Seeded",
+// never "funded".
+//
+// Artwork still to come (FS-01, FS-02) is an asset slot (../assetSlots.js):
+// a placeholder in dev, left out of production until supplied. Signal's
+// earlier screens (assets/signal/) are no longer imported, so no build ships
+// them.
 //
 // The product images and loops show sample data, and the page says so once,
 // under the hero. The outcomes are real, and carry their own date.
@@ -29,14 +37,9 @@ const MEDIA = '/media/fundseeder';
 // A globe capture: no frame, hard edges.
 const GLOBE = { frame: 'none' };
 
-import pairwiseEvidence from './assets/signal/pairwise-evidence.webp';
-import connectionDetail from './assets/signal/connection-detail.webp';
-// The tier badges are the product's own, cut from the tier cards.
-import tierS from './assets/tiers/tier-s.webp';
-import tierA from './assets/tiers/tier-a.webp';
-import tierB from './assets/tiers/tier-b.webp';
-import tierC from './assets/tiers/tier-c.webp';
-import tierD from './assets/tiers/tier-d.webp';
+import { slotMedia } from '../assetSlots';
+// The product's tier badges (assets/tiers/) belong in its screenshots; the
+// tiers section draws its own letters (TierComparison.jsx).
 
 export const fundseederContent = {
   projectName: 'FUNDSEEDER',
@@ -87,11 +90,15 @@ export const fundseederContent = {
     title: 'One Strategy Enters Two Systems',
     body: [
       'FundSeeder connects independent traders with investment capital. Working with stakeholders and developers, I replaced disconnected leaderboards with a single competition and designed the review tools that support funding decisions.',
-      'We counted someone as activated when they added a strategy. That same action put a record in front of our reviewers.',
+      'Adding a strategy gives traders an analytics dashboard where they can examine their track record, compare performance against benchmarks and investigate drawdowns. Eligible strategies are also ranked daily against the rest of the field.',
+      'That same action puts a strategy in front of our review team.',
     ],
-    // The full All Traders view, beside the copy and diagram (the overview's
-    // aside): Strategy Performance and High Scores, the globe and podium, the
-    // ranked table with the trader's pinned row. Native ratio, frameless.
+    // The strip under the overview: the trader's analytics dashboard (FS-01),
+    // then the full leaderboard view, each captioned.
+    dashboard: slotMedia('FS-01', { frame: 'none', expandable: true }),
+    // The full All Traders view, second in the strip under the overview:
+    // Strategy Performance and High Scores, the globe and podium, the ranked
+    // table with the trader's pinned row. Native ratio, frameless.
     traderView: {
       src: `${MEDIA}/fs-trader-view.webp`,
       aspectRatio: '2000 / 1233',
@@ -102,24 +109,33 @@ export const fundseederContent = {
       alt: 'The trader’s full leaderboard view. On the left, the InformationNominal strategy’s performance, an A-tier badge and a rising return curve, above High Scores: four records, each with the trader’s own figure and personal best. On the right, the trader’s standing at 19, global reach and most active countries beside the globe, the top three traders, and the ranked table of ranks 1 to 7, with the trader’s own row, 19, ChartSlug, pinned beneath it.',
       caption: 'The trader’s view, with strategy performance, personal bests, and the ranked field on one screen.',
     },
-    // Drawn by StrategyPaths: what one added strategy sets off. Its words are
-    // the previous flow's, shortened to labels.
+    // Drawn by StrategyPaths: what happens when a trader adds a strategy. Both
+    // branches start at submission; only review leads on, to the decision and
+    // S. Competition ends at its ranking. Each label is a list of lines; an
+    // item that wraps is one array.
     paths: {
       label: 'What happens when a trader adds a strategy',
       description:
-        'Diagram: a trader adds a strategy, and the path splits. One branch is the competition: a weekly rank, in tiers D, C, B and A. The other is Signal’s review: validate, then quantitative, then qualitative. A rank can prompt a closer look, linking the competition to review. Both paths meet at S, where reviewers select traders for funding.',
+        'A trader adds a strategy, and two paths start from it at once. Competition: eligible strategies get a daily rank, placed in tiers D, C, B and A; that path ends with the ranking. Signal review: validate, then quantitative, then qualitative review, which starts on submission whatever the rank. A rank can prompt a closer look in review. Only the review path goes on: reviewers select traders for funding, and those traders enter S tier.',
       start: 'Adds a strategy',
-      competition: { title: 'Competition', lines: ['Weekly rank', 'Tiers D, C, B, A'] },
-      review: { title: 'Signal review', lines: ['Validate →', 'Quantitative →', 'Qualitative'] },
-      link: ['A rank can prompt', 'a closer look'],
-      merge: { mark: 'S', lines: ['Reviewers select', 'traders for funding'] },
+      competition: {
+        title: 'Competition',
+        items: [['Daily rank for', 'eligible strategies'], ['Tiers D, C, B, A']],
+      },
+      review: {
+        title: 'Signal review',
+        items: [['Validate →'], ['Quantitative →'], ['Qualitative']],
+      },
+      link: 'A rank can prompt a closer look',
+      decision: ['Reviewers select', 'traders for funding'],
+      outcome: { mark: 'S', label: 'S tier' },
     },
   },
 
   rivals: {
     title: 'The Next Rival Matters More Than First Place',
     body: [
-      'With fixed neighbors, a rival could disappear from view as soon as either trader moved up or down. I let traders choose up to five rivals so they could follow the same people week to week. For each rival, they can see how far ahead or behind they are and when one passes them.',
+      'With fixed neighbors, a rival could disappear from view as soon as either trader moved up or down. I let traders choose up to five rivals so they could follow the same people as their rankings changed. For each rival, they can see how far ahead or behind they are and when one passes them.',
     ],
     // Replaces assets/v2/f04-nearby-rivals.webp (kept, unused).
     media: {
@@ -134,21 +150,21 @@ export const fundseederContent = {
   tiers: {
     title: 'Reviewers Choose Who Enters S Tier',
     intro: [
-      'Eligible strategies are ranked weekly. D through A reflect performance. I reserved S for traders selected for funding because a score can establish where a strategy ranks, while deciding to commit capital takes a verified record and a reviewer’s judgment.',
+      'Eligible strategies are ranked daily. D through A reflect performance. I reserved S for traders selected for funding because a score can establish where a strategy ranks, while deciding to commit capital takes a verified record and a reviewer’s judgment.',
     ],
-    // Drawn by TierLadder.jsx around the product's badges, its phase and gate
-    // labels live text.
-    ladder: {
-      alt: 'Tier progression diagram: D, C, B and A climb a staircase under “Performance”, then a review gate leads to S on the top step, under “Selection”.',
-      phases: { performance: 'Performance', selection: 'Selection' },
-      gate: 'Review',
-      steps: [
-        { key: 'd', phase: 'performance', src: tierD },
-        { key: 'c', phase: 'performance', src: tierC },
-        { key: 'b', phase: 'performance', src: tierB },
-        { key: 'a', phase: 'performance', src: tierA },
-        { key: 's', phase: 'selection', src: tierS },
-      ],
+    // Drawn by TierComparison.jsx: what determines a tier. Two groups, not a
+    // climb: reaching A is not a step towards S.
+    comparison: {
+      performance: {
+        label: 'Performance',
+        tiers: ['D', 'C', 'B', 'A'],
+        note: 'Daily rank determines placement.',
+      },
+      selection: {
+        label: 'Selection',
+        tiers: ['S'],
+        note: 'Reviewers select traders for funding.',
+      },
     },
   },
 
@@ -169,7 +185,7 @@ export const fundseederContent = {
   // The globe's Countries mode.
   countries: {
     title: 'Give Traders a Team to Root For',
-    body: ['Your rank tells you where you stand, and Rivals gives you someone to chase. I designed the Country Cup to give traders a team to root for. Each country competes on its traders’ average change in FS Score over the quarter, so even in 4,000th place you can help your country climb. That gives you a reason to check next week’s standings even if your own rank hasn’t moved.'],
+    body: ['Your rank tells you where you stand, and Rivals gives you someone to chase. I designed the Country Cup to give traders a team to root for. Each country competes on its traders’ average change in FS Score over the quarter, so even in 4,000th place you can help your country climb. That gives you a reason to come back even if your own rank hasn’t moved.'],
     media: {
       video: `${MEDIA}/fs-countries`,
       aspectRatio: '1450 / 708',
@@ -202,40 +218,25 @@ export const fundseederContent = {
   },
 
   signal: {
-    title: 'Give Reviewers the Strategy Behind the Rank',
+    title: 'Look Beyond the Rank',
     intro: [
-      'Every strategy enters Signal for review. The team validates the data, examines quantitative and qualitative evidence, and contacts traders under consideration for seeding. In the pairwise view, a reviewer can compare performance during drawdowns while keeping the strategy’s validation stage in sight.',
-      'Both systems depend on incoming account data. When a connection stalls, Signal shows which stage it reached, how long it has spent there, and whether a support ticket already exists. The reviewer can contact the trader from that record.',
+      'A strategy’s rank could tell us who was performing well. Deciding whether to put capital behind it required a much closer look.',
+      'I sat down with our product owner to understand how he evaluated strategies, what information he needed and how a trader progressed from initial review to funding. I designed Signal around that process.',
+      'From a single dashboard, he can see where every strategy stands in the review process and jump directly into an individual strategy to investigate its performance, validate its history and determine what happens next.',
+      'He uses it every day.',
     ],
-    // A MediaRail at one shared height (rail in FundSeederCaseStudy.jsx). Crops
-    // of Signal's own screens, with no trader names or contact details in
-    // frame. The connection detail keeps its counts row: cropped to "Time at
-    // each stage" it is 1194×164, too small to read at the rail's height.
-    media: [
-      {
-        key: 'evidence',
-        src: pairwiseEvidence,
-        aspectRatio: '345 / 275',
-        alt: 'Signal’s pairwise comparison table: correlation of the two portfolios (daily 3.35%, weekly −0.21%, monthly −6.42%), then annual return, annual volatility, Sharpe ratio, return to max drawdown and max drawdown for P1, P2 and the combined pair.',
-        caption:
-          'Reviewers can compare annual return, volatility, and drawdown for each portfolio and the combined pair.',
-      },
-      {
-        key: 'connection',
-        src: connectionDetail,
-        aspectRatio: '1194 / 340',
-        alt: 'Signal’s strategy connections: 28 in progress, 7 awaiting linkage, 11 processing, 3 failed and 9 this week. Beneath, one connection’s time at each stage (verified link 1 hour, linked 2 days, historical data 8 hours, parsed and email sent still to come), a Has Front Ticket flag and a Contact Trader button.',
-        caption: 'Stage timing and the support ticket sit beside the contact action.',
-      },
-    ],
+    // The one Signal view (FS-02): a safe rebuild with sample data, in the wide
+    // stage so it reads. Once supplied, give it `width` with `noUpscale`, as
+    // compare.pinned has, so it never draws past 100%.
+    media: slotMedia('FS-02', { frame: 'none', expandable: true, className: 'fs-signal' }),
   },
 
   conclusion: {
-    // The headline is the before and after as one statement (0 → 20); the
-    // capital allocated is secondary.
+    // Two peers, equal weight, and kept apart: seeding and allocation are
+    // separate figures. Said once, the date covers both.
     outcomes: [
-      { from: '0', value: '20', detail: 'traders seeded since relaunch' },
-      { value: '$256M', detail: 'allocated to seeded traders', secondary: true },
+      { value: '20', detail: 'traders seeded since relaunch' },
+      { value: '$256M', detail: 'allocated to seeded traders' },
     ],
     outcomeNote: 'As of October 7, 2026',
     lessonsTitle: 'What a Rank Can Tell You',

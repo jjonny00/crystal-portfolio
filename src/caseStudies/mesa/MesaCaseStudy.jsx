@@ -20,8 +20,10 @@ import {
   ConclusionSection,
   MediaGallery,
   MediaRail,
+  renderMedia,
 } from '../system';
 import CaseStudyMedia from '../system/CaseStudyMedia';
+import { slotMark } from '../assetSlots';
 import TightOpenTightStages from './TightOpenTightStages';
 import { mesaContent } from './mesaContent';
 
@@ -42,6 +44,7 @@ const MesaCaseStudy = ({ project, onClose }) => {
         tone="a"
         background="none"
         projectName={c.projectName}
+        mark={slotMark('BR-01')}
         title={c.title}
         intro={c.hero.intro}
         media={c.hero.media}
@@ -90,22 +93,27 @@ const MesaCaseStudy = ({ project, onClose }) => {
         <TightOpenTightStages stages={c.board.stages} />
       </FeatureSection>
 
-      {/* Steal's row of the power key, beside the copy, at about its own
-          size (mesa.css): a small crop, not a stage. */}
+      {/* The whole power key beside the copy, held to a readable size
+          (mesa.css); until it is supplied, Steal's row at about its own size. */}
       <SplitSection
         tone="b"
         direction="text-left"
         title={c.powers.title}
         body={c.powers.body}
         media={
-          <CaseStudyMedia className="mesa-steal" {...c.powers.media} />
+          c.powers.key ? (
+            renderMedia(c.powers.key, { className: 'mesa-key' })
+          ) : (
+            <CaseStudyMedia className="mesa-steal" {...c.powers.stealRow} />
+          )
         }
       />
 
-      {/* The ending carries the returning-player point; no outcome tiles (the
-          launch figures are in the hero). */}
+      {/* The returning-player point, with the launch outcomes beside it. */}
       <ConclusionSection
         tone="b"
+        outcomeTitle="Outcomes"
+        outcomes={c.conclusion.outcomes}
         lessonsTitle={c.conclusion.lessonsTitle}
         lessons={c.conclusion.lessons}
       />

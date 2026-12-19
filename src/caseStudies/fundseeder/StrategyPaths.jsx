@@ -1,116 +1,155 @@
 // src/caseStudies/fundseeder/StrategyPaths.jsx
 //
-// "One Strategy Enters Two Systems", drawn: a trader adds a strategy, the path
-// splits into the competition and Signal's review, one link runs across (a
-// rank can prompt a closer look), and the two meet at S. The shape alone
-// should read: split, one link across, merge.
+// "What happens when a trader adds a strategy", the decision flow beside "One
+// Strategy Enters Two Systems". Both branches begin at submission:
+// Competition ranks the strategy and ends there; Signal review starts at once,
+// whatever the rank. A rank can prompt a closer look (the one dashed line,
+// from Competition into review). Only review goes on, to the reviewers'
+// decision and then S tier. There is no line from Competition to S.
 //
-// Live SVG, so its labels are text. Two drawings of the same diagram: across
-// on desktop, stacked on phones, each drawn at about the size it is shown so
-// the labels stay at caption size or larger. Thick strokes in two colours: the
-// section's ink (the accent) for the paths and S, and a neutral for the boxes.
-// Labels come from fundseederContent.js (`overview.paths`).
+// Live SVG with live type, drawn twice from the same content: a wide
+// arrangement for the column beside the copy (and the stacked tablet layout),
+// a narrow one for phones, switched on the figure's own width (fundseeder.css)
+// rather than the screen's. Each is drawn at about the size it is shown, so
+// labels stay at caption size instead of shrinking with the drawing. The lines,
+// boxes and heads are the shared diagram primitives (system/diagram.jsx);
+// every arrow has a straight run of at least MIN_SHAFT before its head.
+//
+// The drawings are hidden from assistive tech; the figure's caption names it
+// and a description beside it says what the drawing shows.
 
 import React, { useId } from 'react';
+import { Box, Connector, TextLines, edge } from '../system/diagram';
 import './fundseeder.css';
 
-const ArrowHead = ({ id }) => (
-  <marker id={id} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-    <path d="M0 0 L10 5 L0 10 Z" fill="currentColor" />
-  </marker>
+const LINE = 22; // one caption line to the next
+const ITEM = 26; // one item to the next, where an item has wrapped
+
+/** The baselines of a box's items, each item a list of lines. */
+const itemLines = (items, top) => {
+  const lines = [];
+  let y = top;
+  items.forEach((item) => {
+    item.forEach((line, index) => {
+      lines.push({ line, y: y + index * LINE });
+    });
+    y += (item.length - 1) * LINE + ITEM;
+  });
+  return lines;
+};
+
+const Node = ({ x, y, width, height, title, items = [], lines = null, pad = 18 }) => (
+  <>
+    <Box x={x} y={y} width={width} height={height} />
+    {title && (
+      <text className="type-subhead-sm cs-diagram__text" x={x + pad} y={y + 30}>
+        {title}
+      </text>
+    )}
+    {lines
+      ? <TextLines x={x + pad} y={y + 30} lines={lines} step={LINE} />
+      : itemLines(items, y + 56).map(({ line, y: baseline }) => (
+          <text key={line} className="type-caption cs-diagram__text" x={x + pad} y={baseline}>
+            {line}
+          </text>
+        ))}
+  </>
 );
 
-const Lines = ({ x, y, lines, className, step = 20, anchor = 'start' }) =>
-  lines.map((line, index) => (
-    <text key={line} x={x} y={y + index * step} className={className} textAnchor={anchor}>
-      {line}
+const Start = ({ x, y, width, label }) => (
+  <>
+    <Box x={x} y={y} width={width} height={46} radius={23} />
+    <text className="type-subhead-sm cs-diagram__text" x={x + width / 2} y={y + 28.5} textAnchor="middle">
+      {label}
     </text>
-  ));
+  </>
+);
 
-// Desktop: left to right.
-const Across = ({ paths, arrow, dashArrow }) => (
-  <svg className="fs-paths__svg fs-paths__svg--across" viewBox="0 0 860 316" aria-hidden="true" focusable="false">
-    <defs>
-      <ArrowHead id={arrow} />
-      <ArrowHead id={dashArrow} />
-    </defs>
-
-    {/* The start, and the split. */}
-    <rect className="fs-paths__node" x="2" y="130" width="166" height="56" rx="28" />
-    <text className="type-subhead-sm fs-paths__title" x="85" y="164" textAnchor="middle">
-      {paths.start}
+const Outcome = ({ cx, cy, mark, label, labelAt }) => (
+  <>
+    <circle className="cs-diagram__mark" cx={cx} cy={cy} r={28} />
+    <text className="type-headline-xs cs-diagram__mark-letter" x={cx} y={cy + 8.5} textAnchor="middle">
+      {mark}
     </text>
-    <path className="fs-paths__line" d="M168 158 H196 M196 72 V243 M196 72 H226 M196 243 H226" />
-    <path className="fs-paths__line" d="M226 72 H234 M226 243 H234" markerEnd={`url(#${arrow})`} />
-
-    {/* The two systems. */}
-    <rect className="fs-paths__node" x="238" y="30" width="250" height="86" rx="10" />
-    <text className="type-subhead-sm fs-paths__title" x="258" y="64">{paths.competition.title}</text>
-    <Lines x={258} y={90} lines={paths.competition.lines} className="type-caption fs-paths__label" />
-
-    <rect className="fs-paths__node" x="238" y="184" width="250" height="118" rx="10" />
-    <text className="type-subhead-sm fs-paths__title" x="258" y="218">{paths.review.title}</text>
-    <Lines x={258} y={244} lines={paths.review.lines} className="type-caption fs-paths__label" />
-
-    {/* The one link across. */}
-    <path className="fs-paths__line fs-paths__line--link" d="M363 116 V176" markerEnd={`url(#${dashArrow})`} />
-    <Lines x={378} y={142} lines={paths.link} className="type-caption fs-paths__link-label" step={18} />
-
-    {/* The merge at S. */}
-    <path className="fs-paths__line" d="M488 73 H600 Q640 73 650 112 L656 128" markerEnd={`url(#${arrow})`} />
-    <path className="fs-paths__line" d="M488 243 H600 Q640 243 650 200 L656 181" markerEnd={`url(#${arrow})`} />
-    <circle className="fs-paths__s" cx="676" cy="158" r="30" />
-    <text className="type-subhead-sm fs-paths__s-mark" x="676" y="165" textAnchor="middle">
-      {paths.merge.mark}
+    <text className="type-subhead-sm cs-diagram__text" x={labelAt.x} y={labelAt.y} textAnchor={labelAt.anchor}>
+      {label}
     </text>
-    <Lines x={720} y={152} lines={paths.merge.lines} className="type-caption fs-paths__label" />
+  </>
+);
+
+// Beside the copy: the fork on the left, Competition above review, the
+// decision under review and S to its right.
+const Wide = ({ paths }) => (
+  <svg className="fs-flow__svg fs-flow__svg--wide" viewBox="0 0 580 458" aria-hidden="true" focusable="false">
+    <Start x={1} y={138} width={172} label={paths.start} />
+    <Connector points={[[edge(173, 1), 161], [200, 161], [200, 64], [edge(236, -1), 64]]} />
+    <Connector points={[[edge(173, 1), 161], [200, 161], [200, 258], [edge(236, -1), 258]]} />
+
+    <Node x={236} y={2} width={240} height={124} title={paths.competition.title} items={paths.competition.items} />
+    <Node x={236} y={196} width={240} height={124} title={paths.review.title} items={paths.review.items} />
+
+    <Connector dashed points={[[300, edge(126, 1)], [300, edge(196, -1)]]} />
+    <text className="type-caption cs-diagram__text cs-diagram__text--note" x={314} y={166}>
+      {paths.link}
+    </text>
+
+    <Connector points={[[412, edge(320, 1)], [412, edge(360, -1)]]} />
+    <Node x={236} y={360} width={240} height={72} lines={paths.decision} />
+
+    <Connector points={[[edge(476, 1), 396], [edge(520, -1), 396]]} />
+    <Outcome
+      cx={548}
+      cy={396}
+      mark={paths.outcome.mark}
+      label={paths.outcome.label}
+      labelAt={{ x: 548, y: 450, anchor: 'middle' }}
+    />
   </svg>
 );
 
-// Phones: down the page, the two systems side by side.
-const Stacked = ({ paths, arrow, dashArrow }) => (
-  <svg className="fs-paths__svg fs-paths__svg--stacked" viewBox="0 0 360 470" aria-hidden="true" focusable="false">
-    <defs>
-      <ArrowHead id={arrow} />
-      <ArrowHead id={dashArrow} />
-    </defs>
+// Phones: the start centred over two balanced branches, the dashed return in
+// its own lane under the boxes, and the decision leaving review from a port of
+// its own on the right.
+const Narrow = ({ paths }) => (
+  <svg className="fs-flow__svg fs-flow__svg--narrow" viewBox="0 0 360 512" aria-hidden="true" focusable="false">
+    <Start x={95} y={1} width={170} label={paths.start} />
+    <Connector points={[[180, edge(47, 1)], [180, 74], [88, 74], [88, edge(116, -1)]]} />
+    <Connector points={[[180, edge(47, 1)], [180, 74], [272, 74], [272, edge(116, -1)]]} />
 
-    <rect className="fs-paths__node" x="95" y="2" width="170" height="46" rx="23" />
-    <text className="type-subhead-sm fs-paths__title" x="180" y="31" textAnchor="middle">
-      {paths.start}
+    <Node x={4} y={116} width={168} height={124} pad={14} title={paths.competition.title} items={paths.competition.items} />
+    <Node x={188} y={116} width={168} height={124} pad={14} title={paths.review.title} items={paths.review.items} />
+
+    <Connector dashed points={[[88, edge(240, 1)], [88, 284], [232, 284], [232, edge(240, 1)]]} />
+    <text className="type-caption cs-diagram__text cs-diagram__text--note" x={160} y={311} textAnchor="middle">
+      {paths.link}
     </text>
-    <path className="fs-paths__line" d="M180 48 V66 M90 66 H270 M90 66 V76 M270 66 V76" />
-    <path className="fs-paths__line" d="M90 76 V80 M270 76 V80" markerEnd={`url(#${arrow})`} />
 
-    <rect className="fs-paths__node" x="4" y="84" width="168" height="124" rx="10" />
-    <text className="type-subhead-sm fs-paths__title" x="16" y="112">{paths.competition.title}</text>
-    <Lines x={16} y={138} lines={paths.competition.lines} className="type-caption fs-paths__label" />
+    <Connector points={[[314, edge(240, 1)], [314, edge(340, -1)]]} />
+    <Node x={188} y={340} width={168} height={72} pad={14} lines={paths.decision} />
 
-    <rect className="fs-paths__node" x="188" y="84" width="168" height="124" rx="10" />
-    <text className="type-subhead-sm fs-paths__title" x="200" y="112">{paths.review.title}</text>
-    <Lines x={200} y={138} lines={paths.review.lines} className="type-caption fs-paths__label" step={20} />
-
-    {/* The link across, under the two boxes. */}
-    <path className="fs-paths__line fs-paths__line--link" d="M120 208 V226 H240 V214" markerEnd={`url(#${dashArrow})`} />
-    <Lines x={180} y={250} lines={paths.link} className="type-caption fs-paths__link-label" step={18} anchor="middle" />
-
-    <path className="fs-paths__line" d="M36 208 V318 Q36 338 56 338 H138" markerEnd={`url(#${arrow})`} />
-    <path className="fs-paths__line" d="M324 208 V318 Q324 338 304 338 H222" markerEnd={`url(#${arrow})`} />
-    <circle className="fs-paths__s" cx="180" cy="338" r="30" />
-    <text className="type-subhead-sm fs-paths__s-mark" x="180" y="345" textAnchor="middle">
-      {paths.merge.mark}
-    </text>
-    <Lines x={180} y={396} lines={paths.merge.lines} className="type-caption fs-paths__label" anchor="middle" />
+    <Connector points={[[272, edge(412, 1)], [272, edge(452, -1)]]} />
+    <Outcome
+      cx={272}
+      cy={480}
+      mark={paths.outcome.mark}
+      label={paths.outcome.label}
+      labelAt={{ x: 232, y: 485.5, anchor: 'end' }}
+    />
   </svg>
 );
 
 const StrategyPaths = ({ label, description, ...paths }) => {
-  const id = useId().replace(/:/g, '');
+  const id = useId();
   return (
-    <figure className="fs-paths" role="img" aria-label={description}>
-      <figcaption className="type-subhead-sm fs-paths__caption">{label}</figcaption>
-      <Across paths={paths} arrow={`${id}a`} dashArrow={`${id}b`} />
-      <Stacked paths={paths} arrow={`${id}c`} dashArrow={`${id}d`} />
+    <figure className="fs-flow cs-diagram" aria-labelledby={`${id}-title`} aria-describedby={`${id}-desc`}>
+      <figcaption className="type-subhead-sm fs-flow__title" id={`${id}-title`}>
+        {label}
+      </figcaption>
+      <p className="cs-visually-hidden" id={`${id}-desc`}>
+        {description}
+      </p>
+      <Wide paths={paths} />
+      <Narrow paths={paths} />
     </figure>
   );
 };

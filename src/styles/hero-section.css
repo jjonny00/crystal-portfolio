@@ -1,4 +1,23 @@
+/* The copy's layer (ScrollablePortfolio): stuck to the top of the scroll
+   container for the whole page, so the copy never scrolls; leaving the hero
+   only fades it (HeroSection's springs), where it stands, and coming back fades
+   it in there. Sticky rather than fixed: the container's transform (scroll-snap
+   .css) would make a fixed box scroll with it, and a box outside the container
+   would stop the wheel and a swipe over the copy from scrolling the page. Its
+   own height, taken back by the margin, so it costs the scroll nothing and
+   #overview still starts a screen down. It sits over #hero, under every later
+   section; only the hero itself takes pointer input, and that is inert while
+   the copy is hidden. */
+.hero-layer {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  margin-top: -100vh;
+  pointer-events: none;
+}
+
 .hero-section {
+  pointer-events: auto;
   min-height: 100svh;
   height: 100svh;
   position: relative;
@@ -43,6 +62,12 @@
 .hero-section__body-block,
 .hero-section__cta-block {
   grid-column: 2;
+}
+
+/* The phone's scrim (below); nothing on a wider screen, where the copy has the
+   frame's empty half to itself. */
+.hero-section__scrim {
+  display: none;
 }
 
 /* Makes the headline size off the column it sits in rather than off the viewport,
@@ -180,56 +205,61 @@
      copy below room even on a short phone. */
   .hero-section__title {
     --hero-fill: 100cqw;
+    /* Full strength on a phone: the copy sits over the crystal here. */
+    --headline-ink: rgb(255 252 238);
     max-inline-size: 100%;
+  }
+
+  /* One scrim under the whole block, so the headline, the copy and the CTA all
+     hold over the crystal: the scene's own deep blue-violet, full bleed so it
+     has no side edges, at a third strength (--hero-veil). It starts
+     --hero-scrim-lead above the headline's box and eases in on a smoothstep
+     across --hero-scrim-ramp, which ends about where the second line does
+     (the two lines come to about 0.52 of the column from the box's top), so
+     behind the headline it is only a trace that thins out towards its top.
+     From there it holds at full strength under the copy and the CTA to the
+     section's foot, where the hero's overflow clips it at the screen's bottom
+     edge. In the headline's block (positioned, to place it) so 100cqw is the
+     column; z-index -1 puts it under everything in the content's own stacking
+     context, the headline's lines included. */
+  .hero-section__headline-block {
+    position: relative;
+  }
+
+  .hero-section__scrim {
+    --hero-scrim-lead: 1.5rem;
+    --hero-scrim-ramp: calc(var(--hero-scrim-lead) + 0.52 * 100cqw);
+    display: block;
+    position: absolute;
+    z-index: -1;
+    inset-inline: calc(-1 * var(--hero-gutter, var(--page-edge)));
+    inset-block-start: calc(-1 * var(--hero-scrim-lead));
+    inset-block-end: -100svh;
+    pointer-events: none;
+    background-color: rgb(10 8 26 / var(--hero-veil, 0.34));
+    --hero-scrim-mask: linear-gradient(
+      to bottom,
+      transparent 0,
+      rgb(0 0 0 / 0.028) calc(var(--hero-scrim-ramp) * 0.1),
+      rgb(0 0 0 / 0.104) calc(var(--hero-scrim-ramp) * 0.2),
+      rgb(0 0 0 / 0.216) calc(var(--hero-scrim-ramp) * 0.3),
+      rgb(0 0 0 / 0.352) calc(var(--hero-scrim-ramp) * 0.4),
+      rgb(0 0 0 / 0.500) calc(var(--hero-scrim-ramp) * 0.5),
+      rgb(0 0 0 / 0.648) calc(var(--hero-scrim-ramp) * 0.6),
+      rgb(0 0 0 / 0.784) calc(var(--hero-scrim-ramp) * 0.7),
+      rgb(0 0 0 / 0.896) calc(var(--hero-scrim-ramp) * 0.8),
+      rgb(0 0 0 / 0.972) calc(var(--hero-scrim-ramp) * 0.9),
+      #000 var(--hero-scrim-ramp),
+      #000 100%
+    );
+    -webkit-mask-image: var(--hero-scrim-mask);
+    mask-image: var(--hero-scrim-mask);
   }
 
   .hero-section__body-block {
     margin-top: clamp(1.1rem, 3.5svh, 1.8rem);
     max-inline-size: min(100%, 40rem);
     margin-inline: 0;
-    position: relative;
-    /* Its own group, so the veil below stays between the scene and the copy
-       whatever the spring leaves on this wrapper once the intro settles. */
-    isolation: isolate;
-  }
-
-  /* The body copy sits over the crystal on a phone, and a highlight passing
-     behind a line of 87% cream takes the line with it. A veil holds it: the
-     scene's own deep blue-violet, full bleed so it has no side edges, at a
-     third strength under the lines and easing out above and below them on a
-     smoothstep, so no edge is ever drawn. The dark scene barely changes under
-     it; only a highlight behind the copy is taken down. It is on the copy's
-     own wrapper, so it arrives, fades and scrolls with the copy. Strength:
-     --hero-veil. */
-  .hero-section__body-block::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset-block: -3rem;
-    inset-inline: calc(-1 * var(--hero-gutter, var(--page-edge)));
-    pointer-events: none;
-    background-color: rgb(10 8 26 / var(--hero-veil, 0.34));
-    /* The ramps are the 3rem the veil reaches past the copy, so every line
-       sits on the full strength. */
-    --hero-veil-ramp: linear-gradient(
-      to bottom,
-      transparent 0,
-      rgb(0 0 0 / 0.07) 0.5rem,
-      rgb(0 0 0 / 0.26) 1rem,
-      rgb(0 0 0 / 0.5) 1.5rem,
-      rgb(0 0 0 / 0.74) 2rem,
-      rgb(0 0 0 / 0.93) 2.5rem,
-      #000 3rem,
-      #000 calc(100% - 3rem),
-      rgb(0 0 0 / 0.93) calc(100% - 2.5rem),
-      rgb(0 0 0 / 0.74) calc(100% - 2rem),
-      rgb(0 0 0 / 0.5) calc(100% - 1.5rem),
-      rgb(0 0 0 / 0.26) calc(100% - 1rem),
-      rgb(0 0 0 / 0.07) calc(100% - 0.5rem),
-      transparent 100%
-    );
-    -webkit-mask-image: var(--hero-veil-ramp);
-    mask-image: var(--hero-veil-ramp);
   }
 
   /* Full-strength ink on a phone: at 87% a highlight behind the copy shows

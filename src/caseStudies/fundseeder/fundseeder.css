@@ -1,227 +1,150 @@
 /* FundSeeder-specific visuals. Only custom diagram styling belongs here —
    layout, gutters, typography and media treatment come from the case-study
-   system.
-
-   The ladder sits in a feature stage that runs to within --cs-bleed-inset of
-   the viewport edge, so it pads itself back in to the page gutter. The paths
-   diagram sits in the overview's content column, already on the gutter. */
+   system, and the diagrams' lines, boxes and heads are the shared ones
+   (system/diagram.jsx, .cs-diagram__* in caseStudy.css). */
 
 /* --------------------------------------------------------------------------
-   Tier ladder (TierLadder, the tiers FeatureSection on mint)
+   What happens when a trader adds a strategy (StrategyPaths, beside the
+   overview's copy)
    -------------------------------------------------------------------------- */
 
-.fs-ladder {
-  /* Badge diameter, and the height one step of the staircase climbs. Both
-     scale with the viewport, which is what lets all six columns fit a phone. */
-  --fs-badge: clamp(44px, 7.4vw, 128px);
-  --fs-step: clamp(12px, 1.7vw, 30px);
-
+/* Two drawings of one flow, picked by the figure's own width: the wide one
+   beside the copy and across a tablet, the narrow one on a phone. Each may
+   grow a little past the size it is drawn at, to use the column, and no
+   further, so its labels stay near caption size. */
+.fs-flow {
+  container-type: inline-size;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 0.7fr) minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  align-items: end;
-  column-gap: clamp(4px, 1vw, 18px);
-  row-gap: clamp(14px, 2vw, 32px);
-  max-width: 1280px;
-  margin-inline: auto;
-  /* Back to the page gutter inside the bleeding stage, with a little headroom
-     so the top step's badge and its shadow are never cut by the stage. */
-  padding: clamp(8px, 1vw, 16px) calc(var(--cs-edge) - var(--cs-bleed-inset)) 0;
-  color: var(--cs-fg);
-}
-
-/* A bracket over each phase: a rule with a short tick at either end, its name
-   centred above. */
-.fs-ladder__phase {
-  grid-row: 1;
-  align-self: end;
-  margin: 0;
-  padding-bottom: clamp(6px, 0.8vw, 12px);
-  border-bottom: 1.5px solid currentColor;
-  text-align: center;
-  position: relative;
-}
-
-.fs-ladder__phase::before,
-.fs-ladder__phase::after {
-  content: '';
-  position: absolute;
-  bottom: -1.5px;
-  width: 1.5px;
-  height: clamp(6px, 0.7vw, 10px);
-  background-color: currentColor;
-}
-
-.fs-ladder__phase::before {
-  left: 0;
-}
-
-.fs-ladder__phase::after {
-  right: 0;
-}
-
-/* Each badge sits on its own step: no gap, and it overlaps the riser's top a
-   little so it stands on it rather than floating above. */
-.fs-ladder__step {
-  grid-row: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-}
-
-.fs-ladder__badge {
-  position: relative;
-  z-index: 1;
-  display: block;
-  width: min(var(--fs-badge), 100%);
-  height: auto;
-  aspect-ratio: 1;
-  margin-bottom: calc(var(--fs-badge) * -0.12);
-  border-radius: 50%;
-  box-shadow: 0 clamp(4px, 0.6vw, 10px) clamp(10px, 1.6vw, 26px)
-    color-mix(in srgb, var(--cs-color-b) 30%, transparent);
-}
-
-/* The staircase: each riser is one step taller than the last, a clear tint of
-   the ink with an outline, so the climb reads against mint. S stands on the
-   top step in solid ink, where D–A are tinted — reached, not climbed. */
-.fs-ladder__riser {
-  box-sizing: border-box;
-  width: 100%;
-  height: calc(var(--fs-rise) * var(--fs-step) + var(--fs-badge) * 0.12);
-  border: 1.5px solid color-mix(in srgb, var(--cs-fg) 55%, transparent);
-  border-bottom: 0;
-  border-radius: clamp(3px, 0.4vw, 6px) clamp(3px, 0.4vw, 6px) 0 0;
-  background-color: color-mix(in srgb, var(--cs-fg) 28%, transparent);
-}
-
-.fs-ladder__step[data-phase='selection'] .fs-ladder__riser {
-  border-color: var(--cs-fg);
-  background-color: var(--cs-fg);
-}
-
-/* The review gate: a dashed post as tall as the top step plus its badge, with
-   its name set across it. */
-.fs-ladder__gate {
-  grid-row: 2;
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-}
-
-.fs-ladder__gate::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  border-left: 1.5px dashed currentColor;
-}
-
-.fs-ladder__gate-label {
-  position: relative;
-  padding: 0.35em 0.6em;
-  border: 1.5px solid currentColor;
-  border-radius: 999px;
-  /* The gate stands on the scene, not on a painted background, so the label
-     gets its own fill to cut the dashed line behind it. */
-  background-color: var(--cs-color-a);
-  white-space: nowrap;
-}
-
-@media (max-width: 767.98px) {
-  /* The feature stage runs edge to edge on phones. */
-  .fs-ladder {
-    padding-inline: var(--cs-edge);
-  }
-
-  .fs-ladder__gate-label {
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-    padding: 0.6em 0.3em;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   One strategy, two systems (StrategyPaths, the overview's media)
-   -------------------------------------------------------------------------- */
-
-.fs-paths {
-  --fs-neutral: color-mix(in srgb, var(--cs-fg) 45%, transparent);
-
-  display: grid;
-  gap: clamp(12px, 1.2vw, 18px);
-  max-width: 860px;
+  gap: clamp(14px, 1.4vw, 22px);
   margin: 0;
   color: var(--cs-fg);
 }
 
-.fs-paths__caption {
-  color: color-mix(in srgb, var(--cs-fg) 78%, transparent);
+.fs-flow__title {
+  color: var(--cs-fg);
 }
 
-.fs-paths__svg {
+.fs-flow__svg {
   display: block;
   width: 100%;
   height: auto;
   overflow: visible;
 }
 
-.fs-paths__svg--stacked {
-  display: none;
+.fs-flow__svg--wide {
+  max-width: 680px;
 }
 
-@media (max-width: 767.98px) {
-  .fs-paths__svg--across {
+.fs-flow__svg--narrow {
+  display: none;
+  max-width: 420px;
+}
+
+@container (max-width: 499.98px) {
+  .fs-flow__svg--wide {
     display: none;
   }
 
-  .fs-paths__svg--stacked {
+  .fs-flow__svg--narrow {
     display: block;
-    max-width: 420px;
   }
 }
 
-.fs-paths__node {
-  fill: color-mix(in srgb, var(--cs-fg) 6%, transparent);
-  stroke: var(--fs-neutral);
-  stroke-width: 2;
+/* --------------------------------------------------------------------------
+   What determines a tier (TierComparison, the tiers section on mint)
+   -------------------------------------------------------------------------- */
+
+/* Two groups across one fine rule, centred under the paragraph: Performance,
+   the wider, then Selection. Every circle is the same size and sits on the
+   same line, so the two rows of letters align; the labels and notes align
+   with them. The stage this sits in runs to within --cs-bleed-inset of the
+   viewport edge, so it pads itself back in to the page gutter. */
+.fs-tiers {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  justify-content: center;
+  align-items: start;
+  column-gap: clamp(28px, 4.2vw, 72px);
+  margin-inline: auto;
+  padding-inline: calc(var(--cs-edge) - var(--cs-bleed-inset));
+  color: var(--cs-fg);
+  text-align: start;
 }
 
-.fs-paths__line {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 3.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.fs-tiers__label {
+  margin-bottom: clamp(12px, 1.3vw, 20px);
+  color: var(--cs-fg);
 }
 
-.fs-paths__line--link {
-  stroke: var(--fs-neutral);
-  stroke-dasharray: 7 7;
-  color: var(--fs-neutral);
+.fs-tiers__marks {
+  display: flex;
+  gap: clamp(14px, 1.9vw, 32px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.fs-paths__title {
-  fill: currentColor;
+/* A letter in an outlined circle, the circle in ems of the letter. The caps
+   sit a touch low in their line box, so they are nudged up to the middle. */
+.fs-tiers__mark {
+  box-sizing: border-box;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  padding-top: 0.06em;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  line-height: 1;
+  color: var(--cs-fg);
 }
 
-.fs-paths__label,
-.fs-paths__link-label {
-  fill: color-mix(in srgb, var(--cs-fg) 82%, transparent);
+/* S on its own, filled: the selection, not the next rank. */
+.fs-tiers__group[data-kind='selection'] .fs-tiers__mark {
+  border-color: var(--cs-fg);
+  background-color: var(--cs-fg);
+  color: var(--cs-bg);
 }
 
-.fs-paths__link-label {
-  font-style: italic;
+.fs-tiers__note {
+  margin-top: clamp(12px, 1.3vw, 20px);
+  max-width: 17em;
+  color: var(--cs-fg);
 }
 
-.fs-paths__s {
-  fill: currentColor;
+.fs-tiers__rule {
+  align-self: stretch;
+  width: 0;
+  border-inline-start: 1px solid color-mix(in srgb, var(--cs-fg) 45%, transparent);
 }
 
-.fs-paths__s-mark {
-  fill: var(--cs-bg);
+/* A phone: one labelled row for each group, the rule between them. The
+   feature stage runs edge to edge here. */
+@media (max-width: 767.98px) {
+  .fs-tiers {
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+    row-gap: clamp(20px, 6vw, 28px);
+    padding-inline: var(--cs-edge);
+  }
+
+  .fs-tiers__rule {
+    width: auto;
+    height: 0;
+    border-inline-start: 0;
+    border-block-start: 1px solid color-mix(in srgb, var(--cs-fg) 45%, transparent);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   The strip under the overview, and Signal
+   -------------------------------------------------------------------------- */
+
+/* Signal's one view (FS-02): wide enough to read its table, centred, and no
+   wider, so a 16:10 dashboard never runs taller than the screen on a wide
+   display. On a phone it takes the stage like any other picture. */
+.fs-signal {
+  max-width: 1200px;
+  margin-inline: auto;
 }

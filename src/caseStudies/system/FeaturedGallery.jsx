@@ -30,28 +30,15 @@ import React, { useMemo } from 'react';
 import CaseStudyMedia from './CaseStudyMedia';
 import { useMediaViewer } from './MediaViewer';
 import { CaseStudyInline } from './CaseStudyText';
+import { parseAspectRatio } from './aspectRatio';
 
 /** Used when the media does not declare ratios to derive a split from. */
 const DEFAULT_SPLIT = 2;
 
-/**
- * Accepts the same values as CaseStudyMedia's `aspectRatio` — a number, '16/9',
- * or a bare '1.26' — and returns width ÷ height.
- */
-const parseAspectRatio = (value) => {
-  if (typeof value === 'number') return Number.isFinite(value) && value > 0 ? value : null;
-  if (typeof value !== 'string') return null;
-
-  const [rawWidth, rawHeight] = value.split('/').map((part) => Number(part.trim()));
-  if (!Number.isFinite(rawWidth) || rawWidth <= 0) return null;
-  if (rawHeight === undefined) return rawWidth;
-  return Number.isFinite(rawHeight) && rawHeight > 0 ? rawWidth / rawHeight : null;
-};
-
 const FeaturedGallery = ({
   /** The one item the section is about. A media descriptor, like any other. */
   featured = null,
-  items = [],
+  items: suppliedItems = [],
   /** Columns in the supporting grid at desktop. */
   columns = 3,
   /**
@@ -71,6 +58,8 @@ const FeaturedGallery = ({
   ...rest
 }) => {
   const viewer = useMediaViewer();
+  // An asset slot with nothing to show is null (assetSlots.js): left out.
+  const items = useMemo(() => suppliedItems.filter(Boolean), [suppliedItems]);
   const usableColumns = Math.max(1, Math.round(columns) || 1);
 
   const slides = useMemo(

@@ -31,11 +31,12 @@
 // fills its slot as usual; capped, it is centred in it.
 
 import React, { useEffect, useState } from 'react';
-import PlaceholderMedia from './PlaceholderMedia';
+import PlaceholderMedia, { SlotPlaceholder, SlotNote } from './PlaceholderMedia';
 import LoopVideo from './LoopVideo';
 import { useMediaViewer } from './MediaViewer';
 import { CaseStudyInline } from './CaseStudyText';
 import { createLogger } from '../../utils/logger';
+import { SHOW_EDITORIAL } from './editorial';
 
 const logger = createLogger('CaseStudyMedia');
 const isDev = import.meta.env.DEV;
@@ -82,6 +83,12 @@ const CaseStudyMedia = ({
   caption = null,
   /** Description of the asset still to be supplied; renders a placeholder. */
   placeholder = null,
+  /**
+   * An asset slot still to be filled ({ id, label, note }, from
+   * assetSlots.js): its placeholder, with the note under the frame. Dev and
+   * editorial builds only; a production build renders nothing for it.
+   */
+  slot = null,
   expandable = false,
   fit = 'cover',
   /** Number or CSS ratio string. Omit to inherit the slot's design ratio. */
@@ -109,6 +116,8 @@ const CaseStudyMedia = ({
   const frameStyleName = frame || (hasVideo ? 'screen' : null);
   const capWidth = noUpscale && hasImage && Number(width) > 0;
   const pixelRatio = useDevicePixelRatio(capWidth);
+
+  const isSlot = Boolean(slot) && !hasChildren && !hasVideo && !hasImage;
 
   if (isDev && hasImage && !alt) {
     logger.warn(`missing alt text for "${src}"`);
@@ -145,9 +154,15 @@ const CaseStudyMedia = ({
         draggable={false}
       />
     );
+  } else if (isSlot) {
+    body = <SlotPlaceholder slot={slot} />;
   } else {
     body = <PlaceholderMedia label={placeholder || alt} />;
   }
+
+  // Never in a default production build: a slot with nothing in it is left
+  // out (assetSlots.js already returns null for it; this is the backstop).
+  if (isSlot && !SHOW_EDITORIAL) return null;
 
   const frameEl = (
     <div className={frameClass} style={frameStyle}>
@@ -192,6 +207,8 @@ const CaseStudyMedia = ({
         frameEl
       )}
 
+      {isSlot && <SlotNote slot={slot} />}
+
       {caption && (
         <figcaption className="type-caption cs-caption cs-media__caption">
           {typeof caption === 'string' ? <CaseStudyInline text={caption} /> : caption}
@@ -216,7 +233,9 @@ export const renderMedia = (media, extraProps = {}) => {
     });
   }
   if (isMediaDescriptor(media)) {
-    return <CaseStudyMedia {...extraProps} {...media} />;
+    // A content `key` names the item (assetSlots.js sets one); it is not a prop.
+    const { key, ...props } = media;
+    return <CaseStudyMedia key={key} {...extraProps} {...props} />;
   }
   return null;
 };

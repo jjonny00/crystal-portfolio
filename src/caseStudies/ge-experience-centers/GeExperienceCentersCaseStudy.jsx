@@ -28,6 +28,7 @@ import {
 import ExperienceSelectorStage from './ExperienceSelectorStage';
 import ApproachDiagram from './ApproachDiagram';
 import { geExperienceCentersContent } from './geExperienceCentersContent';
+import { slotMark } from '../assetSlots';
 import './geExperienceCenters.css';
 
 const GeExperienceCentersCaseStudy = ({ project, onClose }) => {
@@ -54,6 +55,7 @@ const GeExperienceCentersCaseStudy = ({ project, onClose }) => {
         tone="a"
         background="none"
         projectName={c.projectName}
+        mark={slotMark('BR-05')}
         title={c.title}
         intro={c.hero.intro}
         media={c.hero.media}
@@ -93,11 +95,16 @@ const GeExperienceCentersCaseStudy = ({ project, onClose }) => {
       </FeatureSection>
 
       {/* The ending: one platform, three centers, and what the hosts did with
-          it; then the cities, an installation and the platform, under it. */}
+          it, the outcomes beside it; then on site in Shanghai, the platform
+          and the cities, under it. */}
       <ConclusionSection
         tone="b"
+        outcomeTitle="Outcomes"
+        outcomes={c.conclusion.outcomes}
         lessonsTitle={c.conclusion.lessonsTitle}
         lessons={c.conclusion.lessons}
+        // The blue at full strength, 5.3:1 on the light ground (the 70% mix is 3.1:1).
+        ink={'var(--cs-fg)'}
       />
 
       <SequenceSection tone="b" continues>

@@ -14,7 +14,7 @@ import { CaseStudyInline } from './CaseStudyText';
 export const GALLERY_LAYOUTS = ['2-up', '3-up', '4-up', 'stacked'];
 
 const MediaGallery = ({
-  items = [],
+  items: suppliedItems = [],
   layout = '2-up',
   /** One caption describing the whole set; items may still caption themselves. */
   caption = null,
@@ -26,6 +26,8 @@ const MediaGallery = ({
 }) => {
   const usableLayout = GALLERY_LAYOUTS.includes(layout) ? layout : '2-up';
   const viewer = useMediaViewer();
+  // An asset slot with nothing to show is null (assetSlots.js): left out.
+  const items = useMemo(() => suppliedItems.filter(Boolean), [suppliedItems]);
 
   const slides = useMemo(
     () =>

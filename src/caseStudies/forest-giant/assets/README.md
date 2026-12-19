@@ -13,6 +13,16 @@ Images credited to `FGCaseStudies.pdf` were **extracted from it** (the embedded
 image, without the slide around it), not rendered. Page numbers are the file's
 page order, starting at 1.
 
+## Asset slots (December 2026)
+
+The overhaul's missing artwork is listed in the slot manifest,
+`src/caseStudies/assetSlots.js` (BR-04, FG-01, FG-02): file name, crop, ratio, drafted
+alt text and caption for each. Until a slot has its file, development builds
+show a labelled placeholder with the crop note, and production builds leave it
+out (or fall back, where noted below). To fill one, put the file here under the
+manifest's name, import it in `assetSlots.js` and set the slot's `src` (and
+`alt`).
+
 ## Status
 
 Slots follow the finishing pass (November 2026), with the December 2026 media pass
@@ -23,8 +33,9 @@ Slots follow the finishing pass (November 2026), with the December 2026 media pa
 | `hero.media` | `hero.webp` | `7R3A4576.jpg` (a talk in the studio), native size; already 3:2, the hero's frame. It replaced `7R3A4885.jpg` (December 2026). |
 | `hero.gallery` | `quantified.webp` · `roth-river.webp` · `gross.webp` · `storywise.webp` | The compact 4-up under the hero, captioned as studio credits. `gross.webp` is `Gross Header.jpg` (the week view in hand), native size. `storywise.webp` is `atria.png` with the screenshot tab on its right edge cut off (12px), at 2000px; the gallery crops it to 3:2 and the viewer shows it whole. `roth-river.webp` is still low resolution (540×360). |
 | `explicit.media` | `studio-floor.webp` | `Downloads/A82A7348-hero.jpg` (2550×1076), cropped to 16:9 at full height (x 637–2550) |
-| `critique.media` | `critique-notes.webp` | `7R3A5042.jpg`, native size: people writing notes over a table-sized map, the same workshop as the old hero. A general working session, labelled as one; the method is in the copy. It replaced `workshop.webp` (December 2026). |
-| `practice.pages` | `guide/page-03.webp` · `page-06` · `page-09` · `page-18` · `page-19` · `page-31` · `page-44` (each + `-full`) | `FG-Process-FlowChart-V0-0-1.pdf` pages 3, 6, 9, 18, 19, 31 and 44 (Jon's choice, December 2026), rendered flat with MuPDF at 1600px and 3200px wide, WebP q80. Whole pages, never cropped; a strip rendered by `MediaRail`. Pages 11, 12 and 23 were removed. |
+| ~~`critique.media`~~ | `critique-notes.webp` (removed with its section, December 2026; unreferenced) | `7R3A5042.jpg`, native size: people writing notes over a table-sized map, the same workshop as the old hero. A general working session, labelled as one; the method is in the copy. It replaced `workshop.webp` (December 2026). |
+| `practice.pages` | `page-06` · `page-09` · `page-18` · `page-19` · `page-31` · `page-44` (each + `-full`) | `FG-Process-FlowChart-V0-0-1.pdf` pages 3, 6, 9, 18, 19, 31 and 44 (Jon's choice, December 2026), rendered flat with MuPDF at 1600px and 3200px wide, WebP q80. Whole pages, never cropped; a strip rendered by `MediaRail`. Pages 11, 12 and 23 were removed, and page 3 in December 2026 (its files stay, unreferenced). |
+| `questions.excerpts` | FG-01 · FG-02 (slots) | Two crops of the GE pre-meeting worksheet, never the whole worksheet. Left out until the files arrive. |
 | `studio.photos` | `studio-life/on-site.webp` · `warmitupfg.webp` · `gridlock-show.webp` | The rail under the reflection, each captioned. `IMG_5212.JPG`, `warmitupfg-013.jpg` (both at 2400px) and `DSCF2346.jpg` (native). |
 | Crystal face (`projects.js` `faceVideo`) | `public/media/forest-giant/fg-reel-face.webm` · `.mp4` · `-poster.webp` | `reel-trimmed.mp4` (960×540, 24fps): centre-cropped to 472×540, the face's shape (its UV bounds are 0.876 wide to 1 high), turned 90° counter-clockwise for the video's UV transform, no audio; VP9 and H.264. The loop starts at 0:14.9 (the hand lettering a sign) and the first 14.9s run at the end, so the poster is a clear frame. The poster (`overlayImage`) is that first frame turned 90° clockwise, the way `preview-fg.webp` is stored. |
 

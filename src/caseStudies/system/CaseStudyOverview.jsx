@@ -7,6 +7,11 @@
 // level with the first paragraph, the narrative and its media kept together on
 // the left. It stacks under them (after the content's media) once the two
 // columns would crowd each other. Without it the section is unchanged.
+//
+// `asideLayout="figure"` is for a drawing rather than a picture: one editorial
+// row, the heading and copy on the left and the figure on the right (about
+// 45/55), centred against the whole text block and held on the page gutter
+// rather than bleeding. Below 1200px it follows the copy, full width.
 
 import React, { useId } from 'react';
 import CaseStudySection from './CaseStudySection';
@@ -23,6 +28,8 @@ const CaseStudyOverview = ({
   body = null,
   media = null,
   aside = null,
+  /** 'media' (default): bleeds off the right edge; 'figure': see above. */
+  asideLayout = 'media',
   tone = 'b',
   /** Carries on the section before it. See CaseStudySection. */
   continues = false,
@@ -36,7 +43,11 @@ const CaseStudyOverview = ({
       tone={tone}
       continues={continues}
       id={id}
-      className={aside ? 'cs-overview cs-overview--aside' : 'cs-overview'}
+      className={
+        aside
+          ? `cs-overview cs-overview--aside${asideLayout === 'figure' ? ' cs-overview--aside-figure' : ''}`
+          : 'cs-overview'
+      }
       innerClassName="cs-overview__inner"
       aria-labelledby={title ? headingId : null}
     >

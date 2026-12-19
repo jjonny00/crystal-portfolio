@@ -154,7 +154,11 @@ const VerticalEnergyLine = () => {
         ? firstProject.offsetTop
         : overview.offsetTop + viewportHeight;
 
-      const arrowOffset = arrow ? offsetWithin(arrow, hero) : null;
+      // The arrow is in the hero's copy layer (ScrollablePortfolio's .hero-layer),
+      // which lies over #hero at the top of the scroll and holds still there: its
+      // offset in the layer is its offset in the hero.
+      const heroLayer = arrow?.closest('.hero-layer');
+      const arrowOffset = arrow && heroLayer ? offsetWithin(arrow, heroLayer) : null;
       if (arrowOffset && arrow.offsetWidth > 0) {
         metrics.railX = arrowOffset.left + arrow.offsetWidth / 2;
         metrics.arrowBottom = arrowOffset.top + arrow.offsetHeight;
@@ -188,11 +192,11 @@ const VerticalEnergyLine = () => {
       const metrics = metricsRef.current;
       const scrollTop = container.scrollTop;
 
-      // The head of the line stays welded to the arrow: as the hero scrolls away
-      // the start point rises with it and the line simply grows, reaching full
-      // viewport height before the overview is framed. Interpolating on scroll
-      // progress instead would let the head outrun the arrow and cut back up
-      // through the CTA and body copy.
+      // The head of the line starts under the arrow and rises with the scroll, a
+      // pixel for a pixel, so the line simply grows, reaching full viewport
+      // height before the overview is framed. The arrow itself no longer moves:
+      // the hero's copy holds still and fades as the page leaves it
+      // (.hero-layer), so the head rises past it while it fades.
       const heroScroll = scrollTop - metrics.heroTop;
       const trackTop = clamp(
         metrics.arrowBottom + ARROW_GAP_PX - heroScroll,
@@ -379,6 +383,8 @@ const VerticalEnergyLine = () => {
     const heroObserver = new ResizeObserver(measure);
     const hero = document.getElementById('hero');
     if (hero) heroObserver.observe(hero);
+    const heroLayer = document.querySelector('.hero-layer');
+    if (heroLayer) heroObserver.observe(heroLayer);
 
     const container = document.querySelector('.scroll-container');
     container?.addEventListener('scroll', onScroll, { passive: true });

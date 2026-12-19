@@ -8,7 +8,12 @@
 // Copy is the finishing pass (November 2026): the hero, then straight to
 // proximity, the selector, and the regional platform story as the ending. No
 // floor plan, walk path, third trigger state or simulated partner welcome:
-// they would add specificity the evidence can't establish.
+// they would add specificity the evidence can't establish. The overhaul
+// (December 2026) adds the partner CMS to host control, outcomes beside the
+// ending, and the installation photo first in the closing rail.
+//
+// The people leading a visit are "hosts", everywhere: copy, captions and alt
+// text. ("Guiding" stays where it is Jon's leadership of the team.)
 //
 // `**bold**` is supported inline. Media entries without a `src` render the
 // system placeholder at the correct size; supplying `src`/`fullSrc` later is the
@@ -97,7 +102,7 @@ export const geExperienceCentersContent = {
     title: 'Give Hosts Control of the Space',
     intro: [
       'I proposed making experiences switchable between stations. From a tablet, a host could choose what a display showed and move from ambient content into education or collaboration as the conversation changed.',
-      'For a partner welcome, staff prepared the material ahead of time. One button then changed the lobby’s branding, content, interface colors, and lighting.',
+      'We also built a custom CMS that let staff add visiting partners, upload their logos, define brand colors and prepare content ahead of a visit. When the partner arrived, a host could change the lobby’s branding, content, interface colors and lighting with a single selection.',
     ],
     // Rendered by ExperienceSelectorStage: the selector, then one display in
     // two of its experiences.
@@ -188,30 +193,28 @@ export const geExperienceCentersContent = {
     ],
   },
 
-  // The ending: the regional platform story and the observed host behavior,
-  // with no outcome rail or separate leadership summary.
+  // The ending: the regional platform story and what hosts did with it, with
+  // the two outcomes beside it.
   conclusion: {
+    outcomes: [
+      { value: '3 centers', detail: 'Dubai, Shanghai and Austin' },
+      { value: 'One shared platform', detail: 'Improvements available across locations' },
+    ],
     lessonsTitle: 'Let Each Location Improve the Others',
     lessons: [
-      'After Dubai proved the concept, GE approved two more centers. I worked with the lead for each region to accommodate different layouts, display sizes, and ideas. A request in one center could become a capability the other two could use.',
-      'We saw guides and engineers grow more comfortable changing a space mid-conversation. That’s the outcome I’d point to: the person leading the visit could decide what the room did next.',
+      'After we proved the concept in Dubai, GE approved two more centers. I worked with regional leads in Shanghai and Austin to accommodate different layouts, display sizes and ideas. As we expanded the platform, an improvement developed for one location could become available to all three.',
+      'As hosts and engineers grew more comfortable with the platform, we saw them change what was on the walls in the middle of a conversation. A question from a visitor could change the direction of the visit, and the room could follow along.',
     ],
-    // Under the reflection, with no heading of its own: the three cities, an
-    // installation, and the platform they shared. Rendered by MediaRail.
+    // Under the reflection, with no heading of its own: on site in Shanghai,
+    // the platform the centers shared, then the three cities. Rendered by
+    // MediaRail.
     photos: [
-      {
-        key: 'locations',
-        src: locations,
-        alt: 'The three cities: the Shanghai skyline across the river at dusk, the Burj Khalifa rising over Dubai, and the Texas State Capitol in Austin.',
-        aspectRatio: '2000 / 1506',
-        caption: 'Shanghai, Dubai, and Austin',
-      },
       {
         key: 'shanghai-install',
         src: shanghaiInstall,
-        alt: 'Black and white: a man in a hard hat stands on an unfinished floor before the curved Shanghai wall, which reads “Welcome to the GE Shanghai Collaborative Center!” in English and Chinese.',
+        alt: 'Black and white: Jon, in a hard hat, stands on an unfinished floor before the curved Shanghai wall, which reads “Welcome to the GE Shanghai Collaborative Center!” in English and Chinese.',
         aspectRatio: '2400 / 1350',
-        caption: 'Installing the Shanghai wall',
+        caption: 'On site during installation of the Shanghai experience wall.',
       },
       {
         key: 'ascend-platform',
@@ -219,6 +222,13 @@ export const geExperienceCentersContent = {
         alt: 'Screens of the AscendGP platform laid out on blue: the Experience Selector on a tablet at the centre, with the immersion wall’s controls, a plotting tool, and a room’s library of walls and playlists around it.',
         aspectRatio: '2000 / 1511',
         caption: 'AscendGP: the Experience Selector and the tools around it',
+      },
+      {
+        key: 'locations',
+        src: locations,
+        alt: 'The three cities: the Shanghai skyline across the river at dusk, the Burj Khalifa rising over Dubai, and the Texas State Capitol in Austin.',
+        aspectRatio: '2000 / 1506',
+        caption: 'Shanghai, Dubai, and Austin',
       },
     ],
   },

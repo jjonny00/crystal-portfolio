@@ -8,12 +8,39 @@
   /* The sky (index.css): the same two colours the page takes on phones. */
   --loader-bg-top: var(--sky-top);
   --loader-bg-bottom: var(--sky-bottom);
+  /* The crystal's lines, in the ground they sit on: the gradient where the
+     crystal's middle falls (56-61% down at every size measured), so they read
+     as cuts through its fill. */
+  --loader-crystal-line: color-mix(in srgb, var(--loader-bg-top), var(--loader-bg-bottom) 58%);
   --loader-ink: #fffcee;
   --loader-ink-muted: rgb(255 252 238 / 0.7);
   --loader-ink-faint: rgb(255 252 238 / 0.55); /* the case study's caption */
+  --loader-ink-breath: rgb(255 252 238 / 0.36); /* the status at its faintest */
   --ring-download: #3954ea;
   --ring-device: #38a8fc;
   --ring-scene: #e7f8ff;
+  /* Each ring's four facet colours (LoaderV2.tsx's FACET_POLYGONS: 1 the right
+     face, 2 the crown, 3 the tip, 4 the left face), lit from the upper left: the
+     crown brightest, the left face next, the right face in the ring's own
+     colour, the tip deepest. Unlit (before the first ring) muted purples a
+     step off the ground, then ring 1 blue-violet, ring 2 blue-teal, ring 3 a
+     pale blue-teal. */
+  --facet-unlit-1: #3c3451;
+  --facet-unlit-2: #574c6b;
+  --facet-unlit-3: #342d46;
+  --facet-unlit-4: #49405e;
+  --facet-download-1: #3a46d6;
+  --facet-download-2: #8e93ff;
+  --facet-download-3: #2b2a96;
+  --facet-download-4: #5b62f0;
+  --facet-device-1: #1f9bd8;
+  --facet-device-2: #8cecf5;
+  --facet-device-3: #12709f;
+  --facet-device-4: #3fc4ea;
+  --facet-scene-1: #b5e7f1;
+  --facet-scene-2: #f6feff;
+  --facet-scene-3: #8fd2e2;
+  --facet-scene-4: #d9f6fb;
 
   position: fixed;
   inset: 0;
@@ -48,6 +75,7 @@
 @media (max-width: 767px) {
   .overlay {
     background: var(--sky-bottom);
+    --loader-crystal-line: var(--sky-bottom);
   }
 }
 
@@ -82,11 +110,23 @@
 .entered .wordmark { animation: loaderEnter 0.7s ease-out 0s both; }
 .entered .descriptor { animation: loaderEnter 0.7s ease-out 0.15s both; }
 .entered .meter { animation: loaderEnter 0.8s ease-out 0.3s both; }
-.entered .status { animation: loaderEnter 0.7s ease-out 0.45s both; }
+/* Once in, the status breathes: its ink eases down to --loader-ink-breath and
+   back, 1.3s each way, for as long as the loader is up. On its colour, so it
+   runs on through the labels' own fades without restarting at each one. */
+.entered .status {
+  animation:
+    loaderEnter 0.7s ease-out 0.45s both,
+    statusBreathe 1.3s ease-in-out 1.15s infinite alternate;
+}
 
 @keyframes loaderEnter {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+@keyframes statusBreathe {
+  from { color: var(--loader-ink-faint); }
+  to { color: var(--loader-ink-breath); }
 }
 
 /* The wordmark and the line under it are the nav's (Navigation.jsx, index.css):
@@ -224,61 +264,98 @@
   100% { stroke-dashoffset: calc((var(--circumference) - var(--arc) + var(--len)) * 1px); opacity: 0; }
 }
 
-/* --- diamond --------------------------------------------------------------- */
+/* --- crystal --------------------------------------------------------------- */
 
 /* Cut out of the rings (the mask in LoaderV2.tsx), a little wider than the
-   diamond, so they break around it. */
+   crystal's outline stroke, so they break around it with about 2.5px clear.
+   In the crystal's own units (78px is 108 of them). */
 .diamondCutout {
   fill: #000;
   stroke: #000;
-  stroke-width: 7;
+  stroke-width: 8.8;
   stroke-linejoin: round;
 }
 
-.diamondFace {
-  fill: #feffde;
+/* public/assets/ui/crystal-loader.svg's lines, at the file's weights, mitred;
+   in the ground's colour rather than the file's. */
+.diamondLinework {
+  fill: none;
+  stroke: var(--loader-crystal-line);
+  stroke-linejoin: miter;
+  stroke-linecap: butt;
 }
 
-.diamondSpine {
-  fill: rgb(10 8 20 / 0.85);
+.diamondOutline {
+  stroke-width: 1.9;
 }
 
-/* A wash per completed ring (LoaderV2.tsx), its gradient a light tint of the
-   ring's colour, the colour, and a deeper shade, over the cream face and any wash
-   before it. It sweeps in from the right under its mask (.washSweep), whose
-   leading edge is a soft band, so the colours blend as it crosses. */
-.washLight { stop-color: color-mix(in srgb, var(--ring) 45%, #fff); }
-.washBase { stop-color: var(--ring); }
-.washDeep { stop-color: color-mix(in srgb, var(--ring) 70%, #0b0820); }
-
-/* The mask's sweep: from just off the diamond's right edge until its soft edge
-   has cleared the left one (--sweep-from / --sweep-to, the diamond's units). */
-.washSweep {
-  animation: washSweep 0.9s cubic-bezier(0.45, 0, 0.25, 1) both;
+.diamondFacets {
+  stroke-width: 1.4;
 }
 
-@keyframes washSweep {
-  from { transform: translateX(calc(var(--sweep-from) * 1px)); }
-  to { transform: translateX(calc(var(--sweep-to) * 1px)); }
+/* The four facets, in the palette of the latest ring to complete; unlit until
+   the first. Each change runs facet by facet in the file's order,
+   --facet-stagger apart, each over --facet-step (LoaderV2.tsx). */
+.facetsEmpty {
+  --f1: var(--facet-unlit-1);
+  --f2: var(--facet-unlit-2);
+  --f3: var(--facet-unlit-3);
+  --f4: var(--facet-unlit-4);
+}
+.facets_download {
+  --f1: var(--facet-download-1);
+  --f2: var(--facet-download-2);
+  --f3: var(--facet-download-3);
+  --f4: var(--facet-download-4);
+}
+.facets_device {
+  --f1: var(--facet-device-1);
+  --f2: var(--facet-device-2);
+  --f3: var(--facet-device-3);
+  --f4: var(--facet-device-4);
+}
+.facets_scene {
+  --f1: var(--facet-scene-1);
+  --f2: var(--facet-scene-2);
+  --f3: var(--facet-scene-3);
+  --f4: var(--facet-scene-4);
 }
 
-/* A glow in the latest wash's colour, growing as each ring completes. */
-.diamond {
-  filter: drop-shadow(0 0 calc(var(--glow-level, 0) * 4px)
-    color-mix(in srgb, var(--glow-color, transparent) calc(var(--glow-level, 0) * 22%), transparent));
-  transition: filter 0.6s ease-out;
+.facet {
+  fill: var(--facet);
+  transition-property: fill;
+  transition-duration: var(--facet-step);
+  transition-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  transition-delay: calc(var(--facet-index) * var(--facet-stagger));
 }
+
+/* The facets' light (blurred copies behind them, over the outlines,
+   LoaderV2.tsx): off while the crystal is unlit, stronger with each ring
+   completed (--glow), coming up over the same 0.9s as the facets turn, while
+   useGlowReach widens it to twice its first reach by the last ring. Screened,
+   so it brightens what it lies over (the rings beside the crystal) rather than
+   covering it. */
+.glow {
+  opacity: calc(var(--glow, 0) * var(--glow-share));
+  mix-blend-mode: screen;
+  transition: opacity 0.9s cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.glowNear { --glow-share: 0.95; }
+.glowFar { --glow-share: 0.8; }
+
 
 /* --- status ---------------------------------------------------------------- */
 
-/* In the rings' centre, its foot on the diamond's tip. Room for two lines; the
+/* In the rings' centre, its foot 5px above the crystal's top. Room for two lines; the
    labels stack in it so one can fade out while the next rises in.
-   type-caption-caps, set tighter than its 1.45: two short stacked lines of caps
+   type-status, set tighter than its 1.45: two short stacked lines of caps
    read as one block. */
 .status {
   --status-leading: 1.15;
   position: absolute;
-  bottom: 80px; /* the diamond's tip: VIEW_HEIGHT - (-VIEW_TOP + DIAMOND_TOP) */
+  /* the crystal's top, VIEW_HEIGHT - (-VIEW_TOP + DIAMOND_TOP) = 80, and 5px clear */
+  bottom: 85px;
   left: 0;
   right: 0;
   height: calc(2em * var(--status-leading)); /* two lines */
@@ -323,13 +400,11 @@
 @media (prefers-reduced-motion: reduce) {
   .arc { transition: none; }
 
-  /* A wash fades in where it is rather than wiping. */
-  .washSweep { animation-name: washSweepFade; }
+  /* The facets turn together rather than one after another. */
+  .facet { transition-delay: 0s; }
 
-  @keyframes washSweepFade {
-    from { opacity: 0; transform: translateX(calc(var(--sweep-to) * 1px)); }
-    to { opacity: 1; transform: translateX(calc(var(--sweep-to) * 1px)); }
-  }
+  /* The status holds still. */
+  .entered .status { animation: loaderEnter 0.7s ease-out 0.45s both; }
 
   /* Fades stay; the label's rise goes. */
   @keyframes labelIn {

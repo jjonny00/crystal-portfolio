@@ -39,7 +39,7 @@ are needed), the ring holds until the bytes catch up.
    TextureLoader) parse them instead of fetching again. The scene mounts behind the
    loader with the camera intro held at its first frame (`introHold`) and the
    content's entrance animations held (`ScrollablePortfolio`'s `revealed`).
-4. **Scene ready**: the rings are full and the diamond's last third has filled
+4. **Scene ready**: the rings are full and the crystal's last third has filled
    (`LOADER_COMPLETE_PULSE_MS`). Then the loader fades, the intro and the content
    are let go, and `THREE.Cache` is cleared and turned off.
 
@@ -76,15 +76,21 @@ From the comp, top to bottom, centred:
   as a comet whose bright spot leads — a white head, cyan behind it, an indigo
   tail (three dashes whose fronts line up). A full ring is still. No pulse under
   reduced motion.
-- Diamond (`public/assets/ui/diamond.svg`, inlined): 78px tall, its top 16px below
-  the rings' centre, so it runs past the outer ring. Its outline (plus a 7-unit
-  stroke) is masked out of the rings, so they break around it and the background
-  gradient shows through the gap.
-- Status, inside the rings, centred on them and just above the diamond's tip:
-  `type-caption-caps`, always two lines (`Loading / portfolio`, `Tuning
+- Crystal (`public/assets/ui/crystal-loader.svg`, inlined; it replaced
+  `diamond.svg` in Dec 2026): its viewBox 78px tall, its top 16px below the rings'
+  centre, so it runs past the outer ring. Its lines are the ground's colour
+  (`--loader-crystal-line`: the gradient where the crystal sits; the solid
+  ground on phones) at the file's weights, the outline heavier than the lines
+  inside it. The file's four facets are separate shapes, numbered in order. Its outline (plus a stroke about 2.5px past
+  the line) is masked out of the rings, so they break around it and the
+  background gradient shows through the gap.
+- Status, inside the rings, centred on them, its foot 5px above the crystal's top:
+  `type-status` (capitals at weight 200, tracked 0.16em), always two lines (`Loading / portfolio`, `Tuning
   for / your device`, `Preparing / scene`), `aria-live="polite"`. On a change
   the old label fades out (260ms) while the new one fades in rising 8px (550ms,
-  120ms in). The inner ring leaves room for about 86px on the lower line and less
+  120ms in). Once in, the status breathes: its ink eases from 55% to 36% and
+  back, 1.3s each way, for as long as the loader is up (not under reduced
+  motion). The inner ring leaves room for about 86px on the lower line and less
   on the upper one; on phones, where the type is largest, `TUNING FOR` and
   `YOUR DEVICE` clear it by ~8px a side.
 
@@ -105,19 +111,26 @@ it renders, not invented for the loader:
 | Subtitle | ink at 70% | |
 | Status | ink at 55% | the case study's caption |
 
-## Diamond
+## Crystal
 
-Starts in its own cream (`#feffde`). As each ring completes, its colour washes
-over the whole diamond from right to left (0.9s), on top of the one before, so it
-ends in the colour of the last stage to finish. The wash sweeps in under a mask
-whose leading edge is a soft band (22 of the diamond's 42 units wide) rather than
-a line, so the new colour blends into the one beneath as it crosses. Each wash is
-a vertical gradient of its ring's colour (a light tint at the top, the colour, a
-deeper shade at the foot) that drifts slowly up and down. A glow in the latest
-wash's colour grows with each one. App holds the hand-off 1100ms after the last
-ring (`LOADER_COMPLETE_PULSE_MS`) so its wash lands and the diamond holds a beat.
-Reduced motion: washes fade in where they are, nothing drifts, and the hand-off
-doesn't wait.
+Starts unlit: four muted purples a step off the ground, the crystal before any
+light reaches it. As each ring completes, the four facets take that ring's
+palette of four, one after another
+in the file's order (1 the right face, 2 the crown, 3 the tip, 4 the left face):
+each over 450ms, 150ms after the one before, so the change takes 0.9s. The
+palettes are lit from the upper left (crown brightest, then the left face, the
+right face, the tip deepest): blue-violet for ring 1, blue-teal for ring 2, a
+pale blue-teal for ring 3 (`--facet-<stage>-<n>` in `LoaderV2.module.css`). The
+crystal ends in the palette of the last stage to finish. Its glow is the facets
+themselves, blurred behind them (a close halo and a wide bloom, screened over
+the rings), so each facet's light is its own colour and turns with it: none
+while unlit, then 15%, 35% and 50% as the rings complete, its reach
+1×, 1.5× and 2× (the blurs' deviations, widened over 0.9s). Both outlines are
+at the back, then the glow, then the facets 04 up to 01, so the lines show only
+where the facets leave them room. App holds the hand-off 1100ms after the last
+ring (`LOADER_COMPLETE_PULSE_MS`) so its colours land and the crystal holds a
+beat. Reduced motion: the four facets change together, and the hand-off doesn't
+wait.
 
 ## Percentage
 

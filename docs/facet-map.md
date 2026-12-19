@@ -26,7 +26,7 @@ from the screen's edges, bottoms level. Two layouts (`data-layout`), by
   it: the project's name is already on screen, large. Inset `clamp(16px, 2vw, 28px)` from the right and bottom,
   as the close button is from the left and bottom.
 - **The disc** (`'button'`, a phone): the right of the screen's last row, the
-  map alone (20 x 32) in a 49px circle in the close button's colours, the
+  map alone (24 x 40) in a 49px circle in the close button's colours, the
   project card's (`lib/projectCardColors.js`): the card's ink for the fill, the
   map drawn in the card's fill (a dark fill with white outlines before any
   project has been shown), the card's edge (`--project-card-edge`,

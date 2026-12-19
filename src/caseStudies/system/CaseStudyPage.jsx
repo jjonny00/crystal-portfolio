@@ -12,6 +12,7 @@ import { CaseStudyExitContext } from './caseStudyExit';
 import SquircleSurface from '../../components/ui/SquircleSurface';
 import NextProjectSection from './NextProjectSection';
 import Arrow from '../../components/ui/Arrow';
+import useNavClearance from './useNavClearance';
 import './caseStudy.css';
 
 const MAIN_ID = 'case-study-main';
@@ -64,6 +65,8 @@ const CaseStudyPage = ({
   children,
 }) => {
   const rootRef = useRef(null);
+  // The first section clears the site nav by its measured height (caseStudy.css).
+  useNavClearance(rootRef);
   // The host can swap the way out (a case study opened from its own URL; see
   // caseStudyExit.js). The button and Escape both take it.
   const exitOverride = useContext(CaseStudyExitContext);

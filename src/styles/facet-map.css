@@ -229,16 +229,16 @@ html[data-media-viewer='open'] .facet-map {
 /* The phone's: across the width between the page's edges (up to 400px, held to
    the right), covering the disc from 6px outside it. The foot row is the
    disc's height, "View All Work" beside the close button, which sits exactly
-   where the disc was. The disc's map (20 x 32) sits 8.5px up and 14.7px in from
-   the disc's bottom-right; the large map, right-aligned on the same edge and
+   where the disc was. The disc's map (24 x 40, BUTTON_GLYPH_HEIGHT in
+   FacetMapNav.jsx) sits 4.5px up and 12.3px in from the disc's bottom-right; the large map, right-aligned on the same edge and
    above the foot row, starts there. With less room than it needs (a short
    phone, one on its side), the list scrolls itself rather than the page, and
    the foot stays put. */
 .facet-map[data-layout='button'] .facet-map__panel {
   --panel-inset: 6px;
   --panel-row-gap: 6px;
-  --map-from-x: calc((var(--bottom-row-disc) - 32px * 63.55 / 104) / -2);
-  --map-from-y: calc(var(--bottom-row-disc) + var(--panel-row-gap) - (var(--bottom-row-disc) - 32px) / 2);
+  --map-from-x: calc((var(--bottom-row-disc) - 40px * 63.55 / 104) / -2);
+  --map-from-y: calc(var(--bottom-row-disc) + var(--panel-row-gap) - (var(--bottom-row-disc) - 40px) / 2);
   /* --map-from-scale: set by FacetMapNav, the disc's map over this one's
      measured height. */
   bottom: calc(-1 * var(--panel-inset));

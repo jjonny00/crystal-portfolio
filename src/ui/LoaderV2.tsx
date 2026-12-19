@@ -4,7 +4,7 @@
 // break around, and the current stage's label in the rings' centre. Mounted once,
 // by main.jsx; App shows and dismisses it through the progress store.
 
-import React, { useEffect, useId, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import styles from './LoaderV2.module.css';
 import { getLoadProgress, subscribeLoadProgress } from '../loader/loadProgress';
 import { NAV_DESCRIPTOR } from '../data/siteCopy';
@@ -13,7 +13,7 @@ export const LOADER_CONTENT_FADE_MS = 420;
 export const LOADER_SCENE_REVEAL_DELAY_MS = 520;
 export const LOADER_OVERLAY_FADE_MS = 3360;
 // App holds the hand-off this long once every ring is full: the last ring's
-// colour washes across the diamond (the 900ms .washSweep animation) and the
+// colours run across the crystal's four facets (900ms, FACET_COLOUR_MS) and the
 // whole thing holds a beat before the loader fades.
 export const LOADER_COMPLETE_PULSE_MS = 1100;
 
@@ -37,24 +37,37 @@ const RINGS: { stage: Stage; radius: number }[] = [
   { stage: 'scene', radius: 53.8 },
 ];
 
-// The SVG draws at 1:1 CSS px with the rings' centre at the origin. The diamond
-// (public/assets/ui/diamond.svg, inlined so its fill can animate) hangs from just
-// under the status label and runs past the bottom of the rings, which break around
-// it: its outline is cut out of them.
+// The SVG draws at 1:1 CSS px with the rings' centre at the origin. The crystal
+// (public/assets/ui/crystal-loader.svg, inlined so its facets can animate) hangs
+// from just under the status label and runs past the bottom of the rings, which
+// break around it: its outline is cut out of them. It is drawn in the file's own
+// units: its viewBox (DIAMOND_SOURCE_*) is scaled to DIAMOND_HEIGHT.
 const VIEW_LEFT = -72;
 const VIEW_TOP = -72;
 const VIEW_WIDTH = 144;
 const VIEW_HEIGHT = 168;
 const DIAMOND_HEIGHT = 78;
 const DIAMOND_TOP = 16;
-const DIAMOND_SOURCE_WIDTH = 42.29;
-const DIAMOND_SOURCE_HEIGHT = 107.9;
+const DIAMOND_SOURCE_X = 0;
+const DIAMOND_SOURCE_Y = 0;
+const DIAMOND_SOURCE_WIDTH = 47;
+const DIAMOND_SOURCE_HEIGHT = 108;
 const DIAMOND_SCALE = DIAMOND_HEIGHT / DIAMOND_SOURCE_HEIGHT;
-const DIAMOND_TRANSFORM = `translate(${(-DIAMOND_SOURCE_WIDTH / 2) * DIAMOND_SCALE} ${DIAMOND_TOP}) scale(${DIAMOND_SCALE})`;
+const DIAMOND_TRANSFORM = `translate(${(-DIAMOND_SOURCE_WIDTH / 2) * DIAMOND_SCALE} ${DIAMOND_TOP}) scale(${DIAMOND_SCALE}) translate(${-DIAMOND_SOURCE_X} ${-DIAMOND_SOURCE_Y})`;
 
-const DIAMOND_OUTER = '0,53.95 21.14,0 42.29,53.95 21.14,107.9';
-const DIAMOND_FACE = '1.61,53.95 21.14,4.11 40.68,53.95 21.14,103.79';
-const DIAMOND_SPINE = 'M21.14,8.22c1.37,30.47,1.38,60.99,0,91.46-1.38-30.47-1.37-60.99,0-91.46h0Z';
+// crystal-loader.svg: the outline (#exteriorOutline), the lines inside it
+// (#interiorOutline), each with its own stroke weight, and the four facets
+// (_x30_1 to _x30_4): 1 the right face, 2 the crown, 3 the tip, 4 the left face.
+// Stacked with both outlines at the back, then the glow, then the facets 04 up
+// to 01, so the lines show only where the facets leave them room.
+const DIAMOND_OUTLINE = 'M27.2,1.9l15.1,14.3,3.4,33.6-6.4,40.4-15.6,15.9-13.1-18-3.9-16.4L1.3,43.1l5.2-20.2L27.2,1.9Z';
+const DIAMOND_FACETS = 'M6.5,22.9l22.2,12.5,13.6-19.2M28.7,35.4v41.6M10.6,88.1l18.2-11.1,10.5,13.2';
+const FACET_POLYGONS = [
+  '42.1 16.9 28.9 35.5 29.1 76.9 39.1 89.6 45.5 49.8 42.1 16.9',
+  '28.6 35.1 41.9 16.2 27.2 2.2 6.9 22.8 28.6 35.1',
+  '38.9 90.2 28.8 77.3 11 88.2 23.7 105.8 38.9 90.2',
+  '1.5 43.1 6.9 71.7 10.8 87.7 28.6 76.9 28.4 35.5 6.6 23.3 1.5 43.1',
+];
 
 // --- fonts -------------------------------------------------------------------
 // The loader doesn't appear until its two faces are in, so its type never swaps
@@ -129,20 +142,85 @@ const useStatusLabels = (stage: Stage) => {
   return labels;
 };
 
-// --- diamond -------------------------------------------------------------------
-// Starts in its own cream. Each ring, as it completes, washes its colour over the
-// whole diamond from right to left, on top of the one before, so the diamond ends
-// in the colour of the last stage to finish. Each wash is a soft vertical gradient
-// of its ring's colour, drifting slowly so a finished diamond still reads as live.
-// It sweeps in under a mask whose leading edge is a soft band rather than a line,
-// so the new colour blends into the one beneath as it crosses. Reduced motion
-// fades each wash in where it is, and holds the drift.
+// --- crystal -------------------------------------------------------------------
+// Starts unlit: four muted purples just off the ground. Each ring, as it
+// completes, colours the four facets in its own palette of four
+// (--facet-<stage>-<n> in the CSS), one facet after another in the file's order,
+// so the crystal ends in the colours of the last stage to finish. A glow made
+// from the facets themselves (blurred copies behind them, so each facet's light
+// is its own colour and turns with it) comes up with the first ring and, with
+// each one after, gets brighter (GLOW_BY_RINGS) and reaches further out
+// (GLOW_REACH_BY_RINGS: twice as far by the last).
+// Each facet takes FACET_STEP_MS to turn, FACET_STAGGER_MS after the one before:
+// the whole change takes FACET_COLOUR_MS, as long as the gradient wash it replaced took. Reduced
+// motion turns all four together.
 const STAGE_ORDER: Stage[] = RINGS.map(({ stage }) => stage);
-const WASH_DRIFT = 0.35; // share of the diamond's height the gradient drifts
-const WASH_DRIFT_S = 5; // one drift there and back
-// Width of the soft leading edge, in the diamond's own units (it is 42.29 wide).
-const WASH_SOFT_EDGE = 22;
-const WASH_SWEEP_WIDTH = DIAMOND_SOURCE_WIDTH + WASH_SOFT_EDGE;
+const FACET_STEP_MS = 450;
+const FACET_STAGGER_MS = 150;
+export const FACET_COLOUR_MS = FACET_STEP_MS + FACET_STAGGER_MS * (FACET_POLYGONS.length - 1);
+// The glow's strength by rings completed: none while the crystal is unlit.
+const GLOW_BY_RINGS = [0, 0.15, 0.35, 0.5];
+// How far it reaches, as a multiple of its two blurs, by rings completed.
+const GLOW_REACH_BY_RINGS = [1, 1, 1.5, 2];
+const GLOW_REACH_MS = 900; // with the facets' change (FACET_COLOUR_MS)
+// Its two blurs at their first reach, in the crystal's units (108 is 78px): a
+// close halo and a wide bloom.
+const GLOW_BLURS = [
+  { name: 'glowNear', deviation: 3.2 },
+  { name: 'glowFar', deviation: 9 },
+];
+// The filters' region, around the crystal's box, wide enough for the bloom at
+// its full reach (three deviations of 18 past the edge).
+const GLOW_REGION = { x: '-125%', y: '-55%', width: '350%', height: '210%' };
+
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+// Widens the glow's blurs to the reach for the rings completed, from wherever
+// they are, over GLOW_REACH_MS (at once under reduced motion). A deviation can't
+// be transitioned in CSS, so it is written to the blurs frame by frame.
+const useGlowReach = (target: number, reducedMotion: boolean) => {
+  const blurs = useRef<(SVGFEGaussianBlurElement | null)[]>([]);
+  const current = useRef(target);
+  useLayoutEffect(() => {
+    const apply = (reach: number) => {
+      current.current = reach;
+      blurs.current.forEach((blur, index) => {
+        blur?.setAttribute('stdDeviation', String(GLOW_BLURS[index].deviation * reach));
+      });
+    };
+    const from = current.current;
+    if (reducedMotion || from === target) {
+      apply(target);
+      return undefined;
+    }
+    let frame = 0;
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / GLOW_REACH_MS);
+      apply(from + (target - from) * easeInOut(t));
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [target, reducedMotion]);
+  return blurs;
+};
+
+// The four facets, 04 at the back up to 01, as the file stacks them. Each keeps
+// its number for its colour (--f1 to --f4) and its place in the stagger.
+const FACETS_BACK_TO_FRONT = FACET_POLYGONS.map((points, index) => ({ points, index })).reverse();
+const Facets: React.FC = () => (
+  <>
+    {FACETS_BACK_TO_FRONT.map(({ points, index }) => (
+      <polygon
+        key={points}
+        className={styles.facet}
+        points={points}
+        style={{ '--facet': `var(--f${index + 1})`, '--facet-index': index } as React.CSSProperties}
+      />
+    ))}
+  </>
+);
 
 const useCompletionOrder = (doneByStage: Record<Stage, boolean>) => {
   const [order, setOrder] = useState<Stage[]>(() => STAGE_ORDER.filter((stage) => doneByStage[stage]));
@@ -187,16 +265,16 @@ const LoaderScreen: React.FC<{ exiting: boolean }> = ({ exiting }) => {
   const [reducedMotion] = useState(prefersReducedMotion);
   const id = useId();
   const ringsMaskId = `${id}-rings`;
-  const faceClipId = `${id}-face`;
 
   const complete = progress.complete || exiting;
   const percent = complete ? 100 : Math.floor(progress.overall * 100);
-  const washes = useCompletionOrder({
+  const completed = useCompletionOrder({
     download: complete || progress.download.done,
     device: complete || progress.device.done,
     scene: complete || progress.scene.done,
   });
-  const latestWash = washes[washes.length - 1];
+  const latestStage = completed[completed.length - 1];
+  const glowBlurs = useGlowReach(GLOW_REACH_BY_RINGS[completed.length], reducedMotion);
 
   return (
     <div
@@ -240,78 +318,31 @@ const LoaderScreen: React.FC<{ exiting: boolean }> = ({ exiting }) => {
                 height={VIEW_HEIGHT}
               >
                 <rect x={VIEW_LEFT} y={VIEW_TOP} width={VIEW_WIDTH} height={VIEW_HEIGHT} fill="#fff" />
-                <polygon
+                <path
                   className={styles.diamondCutout}
-                  points={DIAMOND_OUTER}
+                  d={DIAMOND_OUTLINE}
                   transform={DIAMOND_TRANSFORM}
                 />
               </mask>
-              {/* The sweep's soft leading edge (left, since it travels right to
-                  left): clear across WASH_SOFT_EDGE, then solid. */}
-              <linearGradient id={`${id}-wash-edge`} x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stopColor="#000" />
-                <stop offset={WASH_SOFT_EDGE / WASH_SWEEP_WIDTH} stopColor="#fff" />
-                <stop offset="1" stopColor="#fff" />
-              </linearGradient>
-              {STAGE_ORDER.map((stage) => (
-                <mask
-                  key={stage}
-                  id={`${id}-wash-mask-${stage}`}
-                  maskUnits="userSpaceOnUse"
-                  x="0"
-                  y="0"
-                  width={DIAMOND_SOURCE_WIDTH}
-                  height={DIAMOND_SOURCE_HEIGHT}
+              {GLOW_BLURS.map(({ name, deviation }, index) => (
+                <filter
+                  key={name}
+                  id={`${id}-${name}`}
+                  {...GLOW_REGION}
+                  colorInterpolationFilters="sRGB"
                 >
-                  {washes.includes(stage) && (
-                    <rect
-                      className={styles.washSweep}
-                      x="0"
-                      y="0"
-                      width={WASH_SWEEP_WIDTH}
-                      height={DIAMOND_SOURCE_HEIGHT}
-                      fill={`url(#${id}-wash-edge)`}
-                      style={{
-                        '--sweep-from': DIAMOND_SOURCE_WIDTH,
-                        '--sweep-to': -WASH_SOFT_EDGE,
-                      } as React.CSSProperties}
-                    />
-                  )}
-                </mask>
-              ))}
-              <clipPath id={faceClipId}>
-                <polygon points={DIAMOND_FACE} />
-              </clipPath>
-              {/* One wash per ring: a light tint of its colour at the top, the
-                  colour itself, then a deeper shade at the foot. Vertical, so the
-                  horizontal wipe doesn't distort it. */}
-              {STAGE_ORDER.map((stage) => (
-                <linearGradient
-                  key={stage}
-                  id={`${id}-wash-${stage}`}
-                  className={styles[`ring_${stage}`]}
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="1"
-                  spreadMethod="reflect"
-                >
-                  <stop offset="0" className={styles.washLight} />
-                  <stop offset="0.55" className={styles.washBase} />
-                  <stop offset="1" className={styles.washDeep} />
-                  {!reducedMotion && (
-                    <animateTransform
-                      attributeName="gradientTransform"
-                      type="translate"
-                      values={`0 0; 0 ${-WASH_DRIFT}; 0 0`}
-                      keyTimes="0; 0.5; 1"
-                      calcMode="spline"
-                      keySplines="0.45 0 0.55 1; 0.45 0 0.55 1"
-                      dur={`${WASH_DRIFT_S}s`}
-                      repeatCount="indefinite"
-                    />
-                  )}
-                </linearGradient>
+                  {/* Its deviation is useGlowReach's to write after the first
+                      render. */}
+                  <feGaussianBlur
+                    ref={(node) => { glowBlurs.current[index] = node; }}
+                    stdDeviation={deviation}
+                  />
+                  {/* Brighter than a plain blur: the alpha pushed up so the light
+                      carries past the outline. */}
+                  <feComponentTransfer>
+                    <feFuncA type="linear" slope="1.6" />
+                  </feComponentTransfer>
+                </filter>
               ))}
             </defs>
 
@@ -374,32 +405,31 @@ const LoaderScreen: React.FC<{ exiting: boolean }> = ({ exiting }) => {
 
             <g
               transform={DIAMOND_TRANSFORM}
-              className={styles.diamond}
+              className={[
+                styles.diamond,
+                latestStage ? styles[`facets_${latestStage}`] : styles.facetsEmpty,
+              ].join(' ')}
               style={{
-                '--glow-level': washes.length,
-                '--glow-color': latestWash ? `var(--ring-${latestWash})` : 'transparent',
+                '--glow': GLOW_BY_RINGS[completed.length],
+                '--facet-step': `${FACET_STEP_MS}ms`,
+                '--facet-stagger': `${FACET_STAGGER_MS}ms`,
               } as React.CSSProperties}
             >
-              <polygon className={styles.diamondFace} points={DIAMOND_FACE} />
-              <g clipPath={`url(#${faceClipId})`}>
-                {washes.map((stage) => (
-                  <rect
-                    key={stage}
-                    className={styles.diamondWash}
-                    mask={`url(#${id}-wash-mask-${stage})`}
-                    x="0"
-                    y="0"
-                    width={DIAMOND_SOURCE_WIDTH}
-                    height={DIAMOND_SOURCE_HEIGHT}
-                    fill={`url(#${id}-wash-${stage})`}
-                  />
-                ))}
-              </g>
-              <path className={styles.diamondSpine} d={DIAMOND_SPINE} />
+              <path className={`${styles.diamondLinework} ${styles.diamondOutline}`} d={DIAMOND_OUTLINE} />
+              <path className={`${styles.diamondLinework} ${styles.diamondFacets}`} d={DIAMOND_FACETS} />
+              {/* The glow, over the outlines and behind the facets: the facets
+                  again, blurred, each in its facet's colour and turning with it. */}
+              {GLOW_BLURS.map(({ name }) => (
+                <g key={name} className={`${styles.glow} ${styles[name]}`} filter={`url(#${id}-${name})`}>
+                  <Facets />
+                </g>
+              ))}
+              {/* Unlit at rest: each completed ring colours the facets. */}
+              <Facets />
             </g>
           </svg>
 
-          <p className={`type-caption-caps ${styles.status}`} aria-live="polite">
+          <p className={`type-status ${styles.status}`} aria-live="polite">
             {labels.map((label) => {
               const [line1, line2] = STATUS_COPY[label.stage];
               const motion = label.leaving ? styles.labelOut : label.initial ? '' : styles.labelIn;

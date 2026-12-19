@@ -45,6 +45,14 @@ export const catalogContent = {
       'Hero media — bleeds off the right edge at desktop, full width above the copy on mobile',
       'Placeholder standing in for a case study hero image.'
     ),
+    mark: {
+      id: 'BR-00',
+      slot: {
+        id: 'BR-00',
+        label: 'Project mark',
+        note: 'A monochrome SVG, drawn in the section’s foreground colour and sized to the cap height of the name.',
+      },
+    },
     metadata: [
       { label: 'Role', values: ['Creator', 'Creative Direction', 'Systems + UI/UX'] },
       { label: 'Team', values: ['Product Owner', 'UX Researcher', 'Developer ×2'] },
