@@ -828,15 +828,15 @@
   margin-bottom: 0;
 }
 
-/* Exactly the title's font size (1em) tall, centred on its capitals (they
+/* Half the title's font size (0.5em) square, centred on its capitals (they
    start 0.11em into the 0.92em line and are 0.72em tall, so their middle is
-   0.47em down; the mark's is 0.5em, hence the 0.03em lift). */
+   0.47em down; the mark's middle is 0.25em into it, hence 0.22em down). */
 .cs-hero__mark {
   grid-area: 1 / 2;
   position: relative;
-  inline-size: 1em;
-  block-size: 1em;
-  margin-block-start: -0.03em;
+  inline-size: 0.5em;
+  block-size: 0.5em;
+  margin-block-start: 0.22em;
   color: var(--cs-fg);
 }
 

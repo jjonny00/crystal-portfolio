@@ -36,6 +36,22 @@
 // build drops the text.
 
 import { SHOW_EDITORIAL, previewOptionalSlots } from './system/editorial';
+import mesaMark from './mesa/assets/mesa-mark.svg';
+import fundSeederMark from './fundseeder/assets/fundseeder-mark.svg';
+import flyingAxesMark from './flying-axes/assets/flying-axes-mark.svg';
+import forestGiantMark from './forest-giant/assets/forest-giant-mark.svg';
+import geMark from './ge-experience-centers/assets/ge-mark.svg';
+import traderDashboard from './fundseeder/assets/trader-dashboard.webp';
+import traderDashboardFull from './fundseeder/assets/trader-dashboard-full.webp';
+import coachInVenue from './flying-axes/assets/coach-in-venue.webp';
+import aroundTheWorldSetup from './flying-axes/assets/around-the-world-setup.webp';
+import aroundTheWorldReset from './flying-axes/assets/around-the-world-reset.webp';
+import leagueCompetitors from './flying-axes/assets/league-competitors.webp';
+import leagueReaction from './flying-axes/assets/league-reaction.webp';
+import leagueFinish from './flying-axes/assets/league-finish.webp';
+import geWorksheetOutcomes from './forest-giant/assets/ge-worksheet-outcomes.webp';
+import geWorksheetStaff from './forest-giant/assets/ge-worksheet-staff.webp';
+import mesaPowerKey from './mesa/assets/mesa-power-key.webp';
 
 /**
  * @typedef {object} AssetSlot
@@ -70,7 +86,7 @@ export const ASSET_SLOTS = {
     ratio: '1 / 1',
     kind: 'mark',
     optional: false,
-    src: null,
+    src: mesaMark,
     alt: '',
     caption: null,
     optical: 1,
@@ -84,7 +100,7 @@ export const ASSET_SLOTS = {
     ratio: '1 / 1',
     kind: 'mark',
     optional: false,
-    src: null,
+    src: fundSeederMark,
     alt: '',
     caption: null,
     optical: 1,
@@ -98,7 +114,7 @@ export const ASSET_SLOTS = {
     ratio: '1 / 1',
     kind: 'mark',
     optional: false,
-    src: null,
+    src: flyingAxesMark,
     alt: '',
     caption: null,
     optical: 1,
@@ -112,7 +128,7 @@ export const ASSET_SLOTS = {
     ratio: '1 / 1',
     kind: 'mark',
     optional: false,
-    src: null,
+    src: forestGiantMark,
     alt: '',
     caption: null,
     optical: 1,
@@ -126,7 +142,7 @@ export const ASSET_SLOTS = {
     ratio: '1 / 1',
     kind: 'mark',
     optional: false,
-    src: null,
+    src: geMark,
     alt: '',
     caption: null,
     optical: 1,
@@ -140,11 +156,12 @@ export const ASSET_SLOTS = {
     file: 'trader-dashboard.webp',
     label: 'Trader analytics dashboard',
     note: SHOW_EDITORIAL && 'Show the track record, benchmark comparison and drawdown for one sample strategy. Lead the gallery with this view, followed by the existing leaderboard.',
-    ratio: '16 / 10',
+    ratio: '2000 / 1798',
     kind: 'image',
     optional: false,
-    src: null,
-    alt: '',
+    src: traderDashboard,
+    fullSrc: traderDashboardFull,
+    alt: 'The trader’s analytics dashboard for a sample strategy, AroundTheWorld, in the top 6% of FundSeeder strategies. Across the top, Absolute Performance: an FS Score of 81.23, a 47.72% annualized return, an adjusted Sortino ratio of 1.40 and a return to max drawdown of 1.00, over the strategy’s performance curve from 2020 to 2024, beside a column of statistics including a 47.64% max drawdown and its correlation to the S&P 500. On the right, its ranking: an A-tier badge, a current rank of 102, and the strategy’s own row pinned among its neighbours on the leaderboard. Below, the month-by-month track record, an underwater curve tracing its drawdowns, a correlation matrix against benchmarks such as the S&P 500, gold and Bitcoin, and a statistical comparison of its adjusted Sortino ratio.',
     caption: 'A trader can compare their track record with a benchmark and see where drawdowns occurred.',
   },
   'FS-02': {
@@ -172,8 +189,8 @@ export const ASSET_SLOTS = {
     ratio: '3 / 2',
     kind: 'image',
     optional: false,
-    src: null,
-    alt: '',
+    src: coachInVenue,
+    alt: 'Inside the venue, a coach in a green cap holds up a tablet and points down the lane beside a thrower waiting with an axe. Out of focus in the foreground, a second man with a tablet points the same way; a group sits at a high table on the right, and the lane’s scoreboard is lit in the upper right.',
     caption: 'A coach walks a thrower through the game while the group follows the score.',
   },
   'FA-02': {
@@ -186,8 +203,8 @@ export const ASSET_SLOTS = {
     original: true,
     kind: 'image',
     optional: false,
-    src: null,
-    alt: '',
+    src: aroundTheWorldSetup,
+    alt: 'Page 20 of the coaches’ booklet, Around the World: a game of sequencing and skill for any number of players. There is no set number of rounds; the coach names an order of sticks the player or team must follow, such as the 1, 3 and 5-point values in turn. It can be as hard or as easy as the players’ skill calls for: a harder sequence names boards as well as point values, and at its hardest a player must stick every section of every board in order.',
     caption: null,
   },
   'FA-03': {
@@ -200,8 +217,8 @@ export const ASSET_SLOTS = {
     original: true,
     kind: 'image',
     optional: false,
-    src: null,
-    alt: '',
+    src: aroundTheWorldReset,
+    alt: 'Page 21 of the coaches’ booklet, Around the World continued: sticking out of sequence sends the player or team back to the start of the sequence. An optional rule makes any area that is stuck safe, so it can be stuck again without resetting. The first player or team to complete the sequence wins.',
     caption: null,
   },
   // FA-04 (how a venue runs a game) is retired: it is drawn in code by
@@ -215,8 +232,8 @@ export const ASSET_SLOTS = {
     ratio: '3 / 2',
     kind: 'image',
     optional: false,
-    src: null,
-    alt: '',
+    src: leagueCompetitors,
+    alt: 'Two throwers inside a lane, tapping the heads of their red axes together before a match, with the wooden walls and blue-and-red targets behind them.',
     caption: null,
   },
   'FA-06': {
@@ -228,8 +245,8 @@ export const ASSET_SLOTS = {
     ratio: '3 / 2',
     kind: 'image',
     optional: false,
-    src: null,
-    alt: '',
+    src: leagueReaction,
+    alt: 'Spectators at a bar table on league night: one throws his head back and shouts with a fist clenched, the man beside him grins, and the crowd behind looks on toward the lanes.',
     caption: null,
   },
   'FA-07': {
@@ -241,8 +258,8 @@ export const ASSET_SLOTS = {
     ratio: '3 / 2',
     kind: 'image',
     optional: false,
-    src: null,
-    alt: '',
+    src: leagueFinish,
+    alt: 'After a match, a man in a Flying Axes shirt raises a thrower’s arm in victory as both smile at the camera, with players clapping behind them in front of the lanes and their lit scoreboards.',
     caption: null,
   },
 
@@ -254,11 +271,13 @@ export const ASSET_SLOTS = {
     file: 'ge-worksheet-outcomes.webp',
     label: 'What visitors take away',
     note: SHOW_EDITORIAL && 'Crop question 4 on page 2 of FG-WordDoc-PreMeetingWorksheet(1).pdf. Keep the audience distinction. Remove contact details and any unapproved answers.',
-    ratio: '4 / 3',
+    // The supplied crop (1351×580) with 46px of the page's white above and
+    // below, so it matches FG-02's ratio beside it.
+    ratio: '1351 / 672',
     kind: 'image',
     optional: false,
-    src: null,
-    alt: '',
+    src: geWorksheetOutcomes,
+    alt: 'Question four of the pre-meeting worksheet: what takeaways or outcomes would you like each audience segment to have after experiencing your center? Airline executives: airlines to commit more data and more engineering time for collaboration projects. Engineers: this is where we can come and collaborate, and leave with concrete actions that work toward solving these challenges.',
     caption: null,
   },
   'FG-02': {
@@ -267,11 +286,11 @@ export const ASSET_SLOTS = {
     file: 'ge-worksheet-staff.webp',
     label: 'Who runs the space',
     note: SHOW_EDITORIAL && 'Crop questions 13 and 15 on page 4 of the same worksheet. Show staff needs and physical constraints. Keep the original numbering and check the enlarged view.',
-    ratio: '4 / 3',
+    ratio: '1423 / 708',
     kind: 'image',
     optional: false,
-    src: null,
-    alt: '',
+    src: geWorksheetStaff,
+    alt: 'Questions thirteen and fourteen of the worksheet: tell us about the people who will occupy or staff the center on a daily basis; what are their roles, and what are their needs with the space? And which languages would you like to support for visitors and staff?',
     caption: null,
   },
 
@@ -283,12 +302,12 @@ export const ASSET_SLOTS = {
     file: 'mesa-power-key.webp',
     label: 'Six-power comparison',
     note: SHOW_EDITORIAL && 'Crop power-key.webp from the column headings through Steal. Retain all six rows, damage and remaining counts. Remove the blurred margins and return button.',
-    ratio: '1 / 1',
+    ratio: '1280 / 1346',
     kind: 'image',
     optional: false,
-    src: null,
-    // Written from power-key.webp, which this is cropped from: check it
-    // against the crop before publishing.
+    src: mesaPowerKey,
+    // Written from power-key.webp and checked against this crop (December
+    // 2026): every damage value and remaining count matches.
     alt: 'Mesa’s power key, listing each power’s damage and how many of its 21 matching tiles remain: Bomb −5, 1 remaining; Destroy −10, 0 remaining; Shuffle −15, 2 remaining; Draw −15, 2 remaining; Freeze −20, 0 remaining; Steal −5, 2 remaining.',
     caption: 'Steal deals five damage. Freeze deals twenty.',
   },

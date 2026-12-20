@@ -26,15 +26,15 @@ Slots follow the finishing pass (November 2026).
 
 | Slot | Asset | Made from |
 | --- | --- | --- |
-| `hero.media` | `venue-lanes.webp` (the fallback until FA-01 arrives) | `flying axes-60.jpg`, resized, 3:2 — the cage, uncropped (the package's `axes-cage.webp` is a smaller crop of the same photo) |
+| `hero.media` | FA-01: `coach-in-venue.webp` (2400×1600) | `356A4435.jpg` (3600×2587), cropped to 3:2 (40px off the top, the rest off the bottom, so the scoreboard keeps its top), resized. `venue-lanes.webp` (`flying axes-60.jpg`, the cage uncropped) stays the fallback in the content file |
 | `coach.scoreboard` | `scoreboard.webp` | `board_fa.jpg`, cropped to 943×629 (3:2) around the board, native resolution. Callout positions in the content file are measured against this crop, so re-cropping means re-measuring them. |
 | `coach.gallery` | `coach-tablet.webp` · `scorecard.webp` | `flying axes-101.jpg` · `scorecard_01.jpg`, resized |
 | `freeform.formats` | — | Drawn live by `GameModesComparison.jsx` |
-| `freeform.booklet` | FA-02 · FA-03 (slots) | Around the World, booklet pages 20 and 21, beside the page-10 quote. Left out until the files arrive. |
+| `freeform.booklet` | FA-02 · FA-03: `around-the-world-setup.webp` · `around-the-world-reset.webp` (1440×864 each) | Around the World, booklet pages 20 and 21 (`aroundtheworld01.png` · `02.png`, 1645×987, the first trimmed 2px), beside the page-10 quote. Graphics, q80 |
 | `venues.system` | — | Drawn live by `VenueSystem.jsx` (inside one venue; across three venues, each running alone, the same coach app update reaching each), with the numbered legend under it. FA-04 is retired and its ID not reused. |
 | `venues.steps` | `build-display-test.webp` · `scoreboard-hardware.webp` · `build-install.webp` | The build strip under the diagram, rendered by `MediaRail`: tested, wired, installed. `scoreboard-hardware` is `backside.jpg`, unchanged frame. |
 
-| `league.photos` | FA-05 · FA-06 · FA-07 (slots), FA-10 optional | League night, a 3-up (4-up with FA-10). The section is left out until at least one arrives. |
+| `league.photos` | FA-05 · FA-06 · FA-07: `league-competitors.webp` · `league-reaction.webp` · `league-finish.webp` (2000×1333 each); FA-10 optional | League night, a 3-up (4-up with FA-10), from `356A4683.jpg` · `356A4851.jpg` · `356A4916.jpg`, each cropped to 3:2 (FA-05 mostly off the top, above the targets) and resized |
 
 Not imported any more: `booklet-twenty-one.webp` (Twenty-One gave way to
 Around the World, December 2026; the file stays here, unreferenced, so no

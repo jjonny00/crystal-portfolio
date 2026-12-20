@@ -396,6 +396,7 @@ const SimpleRetrospective = () => {
   return (
     <>
       <Navigation
+        activeLabel="ABOUT"
         color={foregroundColorForTone(activeTone, colors)}
         activeInk={backgroundColorForTone(activeTone, colors)}
       />

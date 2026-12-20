@@ -77,6 +77,9 @@ const EdgeVignette = forwardRef(function EdgeVignette(
 ) {
   const effect = useMemo(() => new EdgeVignetteEffect(), []);
 
+  // r3f 8 writes a primitive’s props onto its object, so dispose={null} would
+  // replace the effect’s dispose() with null (and primitives are never
+  // disposed for us anyway): the cleanup below is what disposes it.
   useEffect(() => () => effect.dispose(), [effect]);
 
   useLayoutEffect(() => {
@@ -90,7 +93,7 @@ const EdgeVignette = forwardRef(function EdgeVignette(
     uniforms.get('center').value.set(center[0], center[1]);
   }, [effect, strength, radius, softness, wash, tint, roundness, center]);
 
-  return <primitive ref={ref} object={effect} dispose={null} />;
+  return <primitive ref={ref} object={effect} />;
 });
 
 export default EdgeVignette;

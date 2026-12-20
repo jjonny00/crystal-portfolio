@@ -37,7 +37,7 @@ Slots follow the finishing pass (November 2026).
 | `seeded.media` | `public/media/fundseeder/fs-seeded-*` (1794×708) | Video, full-bleed stage, frameless (hard edges) |
 | `countries.media` | `public/media/fundseeder/fs-countries-*` (1450×708) | Video, frameless (hard edges) |
 | `compare.pinned` | `public/media/fundseeder/fs-leaderboard.webp` (the full leaderboard, one row expanded; 2000×1463) | Wide stage, frameless |
-| `overview.dashboard` | FS-01 (slot) | The trader dashboard, first in the strip under the overview. Left out of production until the file arrives: the strip then holds the All Traders view alone, with no arrows |
+| `overview.dashboard` | FS-01 (slot): `trader-dashboard.webp` (2000×1798) and `trader-dashboard-full.webp` (3200×2877, the enlarged view), from `fundseederViz/Dashboard05-vert.png` (December 2026) | The trader dashboard, first in the strip under the overview; frameless, lightbox |
 | `signal.media` | FS-02 (slot) | One sample-data view of Signal, at most 1200px wide. Left out until the file arrives. |
 
 The globe loops and stills are in `public/media/fundseeder/` (served as-is,

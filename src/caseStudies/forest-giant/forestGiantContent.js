@@ -189,8 +189,8 @@ export const forestGiantContent = {
 
   // The questions a lead brought to a first client meeting, from the worksheet
   // for GE's experience centers: question 4 (what visitors should take
-  // away), 13 (who runs the space) and 15 (its physical conditions), in the
-  // worksheet's own numbering. The GE case study comes next.
+  // away; FG-01), then 13 (who runs the space) and 14 (its languages; FG-02),
+  // in the worksheet's own numbering. The GE case study comes next.
   questions: {
     title: 'Ask the Right Questions Before the Work Begins',
     body: [

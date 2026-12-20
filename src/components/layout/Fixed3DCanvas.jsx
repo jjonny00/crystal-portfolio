@@ -650,6 +650,9 @@ const Fixed3DCanvas = forwardRef(({
     }
   }, [cameraRuntimeOverrides]);
 
+  // r3f 8 writes a primitive’s props onto its object, so dispose={null} would
+  // replace the effect’s dispose() with null (and primitives are never
+  // disposed for us anyway): the cleanup below is what disposes it.
   useEffect(() => () => {
     sanitizeEffect.dispose();
   }, [sanitizeEffect]);
@@ -1035,7 +1038,7 @@ const Fixed3DCanvas = forwardRef(({
             )}
 
             {/* Sanitize HDR data before any full-screen overlays */}
-            <primitive object={sanitizeEffect} dispose={null} />
+            <primitive object={sanitizeEffect} />
 
             {/* Ahead of the grain and vignette, so they sit over it like the rest
                 of the image. Reads the camera's explosion clock for the boost

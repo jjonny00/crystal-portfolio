@@ -41,7 +41,7 @@ Slots follow the finishing pass (November 2026).
 | `overview.gallery` | `prototype01.webp` · `prototype02.webp` · `prototype03.webp` |
 | `turnSequence.steps` | `one-turn/one-turn-01.webp` … `-05.webp` — rendered by `MediaRail` |
 | `board.stages` | `tight-open-tight01.webp` · `02` · `03` — rendered by `TightOpenTightStages.jsx`, captioned as a conceptual match rhythm |
-| `powers.key` | ME-01 (slot): the whole power key, once its values are checked |
+| `powers.key` | ME-01: `mesa-power-key.webp` (1280×1346), the whole power key from the column headings through Steal, supplied cropped (December 2026); its values checked against the alt text |
 | `powers.stealRow` | `power-key-steal.webp` (506×70) — the Steal row of the power key, shown at about its own size; the fallback until ME-01 arrives |
 
 Not on the page:

@@ -411,6 +411,9 @@ const LensDirt = forwardRef(function LensDirt(
 ) {
   const effect = useMemo(() => new LensDirtEffect(), []);
 
+  // r3f 8 writes a primitive’s props onto its object, so dispose={null} would
+  // replace the effect’s dispose() with null (and primitives are never
+  // disposed for us anyway): the cleanup below is what disposes it.
   useEffect(() => () => effect.dispose(), [effect]);
 
   // Loaded after the scene is up rather than by the loader: the dirt is unseen
@@ -482,7 +485,7 @@ const LensDirt = forwardRef(function LensDirt(
     shimmerTime.value = (shimmerTime.value + dt) % 1000;
   });
 
-  return <primitive ref={ref} object={effect} dispose={null} />;
+  return <primitive ref={ref} object={effect} />;
 });
 
 export default LensDirt;

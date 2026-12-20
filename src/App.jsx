@@ -1874,7 +1874,9 @@ function App() {
       {/* Navigation Bar */}
       {!hideAllUI && (
         <Navigation
-          activeLabel={activeNavLabel}
+          // Learning to Make Games is an About page, whatever the scroll under
+          // it is on (over the devlog, that is a project, which reads WORK).
+          activeLabel={retrospectiveOpen ? 'ABOUT' : activeNavLabel}
           onHomeClick={handleHomeClick}
           onWorkClick={handleWorkClick}
           onAboutClick={handleAboutClick}

@@ -27,6 +27,14 @@
 // for whoever makes the asset, not copy: comments never reach the page.
 
 import { RETROSPECTIVE_SUBTITLE, RETROSPECTIVE_TITLE } from '../../data/siteCopy';
+import workbench from './assets/workbench.webp';
+import firstGameIdeas from './assets/first-game-ideas.webp';
+import playdate from './assets/playdate.webp';
+import learningLua from './assets/learning-lua.webp';
+import learningLuaStrip from './assets/learning-lua-strip.webp';
+import crystalGeometry from './assets/crystal-geometry.webp';
+import crystalMaterials from './assets/crystal-materials.webp';
+import crystalFinishing from './assets/crystal-finishing.webp';
 
 /** A slot still waiting for its asset: its number, its label, its ratio. */
 const slot = (number, label, aspectRatio, extra = {}) => ({
@@ -51,7 +59,12 @@ export const learningToMakeGamesContent = {
     // and authentic. Allow enough negative space for the existing hero media
     // treatment and responsive cropping. (The hero crops to the slot with
     // `cover`: keep the subject off the edges.)
-    media: slot('01', 'The workbench', '4 / 3'),
+    // Supplied as 01-workbench.webp (December 2026), at its own ratio.
+    media: {
+      src: workbench,
+      aspectRatio: '1800 / 1249',
+      alt: 'A VR headset on a marble table, a black game controller beside it and a yellow Playdate in front, its screen showing a menu of games.',
+    },
   },
 
   // ---------------------------------------------------------------------------
@@ -98,7 +111,13 @@ export const learningToMakeGamesContent = {
     // screenshots of my original digital notes. Ideally, this captures the
     // moment when the ideas started pouring out. Keep the content legible and
     // allow the image to be enlarged (add `expandable: true` with the src).
-    media: slot('02', 'The first game ideas', '4 / 3'),
+    // Supplied as 02-theFirstGameIdeas.webp (December 2026), at its own ratio.
+    media: {
+      src: firstGameIdeas,
+      aspectRatio: '1800 / 1249',
+      expandable: true,
+      alt: 'Early game ideas in pencil on a marble table. In one notebook, a hand with blades for fingers, its knuckle and thumb labelled, and beside it a bladed weapon; under it, another notebook of small symbol doodles; behind them, a sheet of boxes and arrows linking health, damage, delay and radius.',
+    },
   },
 
   // ---------------------------------------------------------------------------
@@ -117,28 +136,51 @@ export const learningToMakeGamesContent = {
       'That’s when I stumbled upon PICO-8.',
       'It seemed like the perfect place to start. I found a tutorial series that walked through building a version of *Arkanoid*, and I was having an absolute blast.',
     ],
-    // One row at a shared height (MediaRail): a portrait photo, a landscape
-    // screenshot and a square clip read as one band, and scroll on a phone.
+    // One row at a shared height (MediaRail): two 4:3 stills and a square
+    // clip read as one band, and scroll on a phone.
     rail: [
       // VISUAL 03 — PLAYDATE. Photograph, 3:4.
       // A photograph of my Playdate, ideally held in my hand with the crank
       // extended. Show the physical size, personality, and unusual controls of
       // the device.
-      slot('03', 'Playdate', '3 / 4', { key: 'playdate' }),
+      // Supplied as playdate.jpeg (December 2026), landscape rather than the
+      // portrait planned, at its own ratio.
+      {
+        key: 'playdate',
+        src: playdate,
+        aspectRatio: '1800 / 1350',
+        alt: 'My yellow Playdate held in my hand, its crank folded out at the side, a game on its black-and-white screen: a small cannon at the bottom aiming a dotted line up at a crowd of cartoon heads.',
+      },
       // VISUAL 04 — LEARNING LUA. Screenshot, 4:3.
       // A screenshot of my early PICO-8 development environment showing the
       // code editor and a recognizable portion of the tutorial implementation.
       // Preserve the pixel-art aesthetic and keep the code reasonably legible.
       // (Export at a whole-number scale with nearest-neighbour, as the art
       // wall's pixel art is.)
-      slot('04', 'Learning Lua', '4 / 3', { key: 'lua' }),
+      // Supplied as lua.png (December 2026): Lua in VS Code, from a LÖVE
+      // project, lossless. In the strip, its left 4:3 (the line ends cut off);
+      // enlarged, the whole screenshot.
+      {
+        key: 'lua',
+        src: learningLuaStrip,
+        fullSrc: learningLua,
+        aspectRatio: '1424 / 1068',
+        alt: 'Lua code in a dark code editor, lines 14 to 30 of a LÖVE game: a player table with a collider, a position and a speed, its sprite and sprite sheet, and walking animations for each direction built with the anim8 library.',
+      },
       // VISUAL 05 — ARKANOID TUTORIAL. Gameplay video or screenshot, 1:1,
       // 5–8 seconds.
       // A short recording of my actual tutorial build in PICO-8. Show the
       // paddle movement, ball bouncing, and bricks disappearing. This is an
       // early learning exercise. Its modest production quality is part of the
       // story.
-      slot('05', 'Arkanoid tutorial', '1 / 1', { key: 'arkanoid' }),
+      // Supplied as arkanoid.mp4 (December 2026): 0:34 to 0:46 of the
+      // recording, the PICO-8 screen cropped square (1072px), silent.
+      {
+        key: 'arkanoid',
+        video: '/media/learning-to-make-games/arkanoid',
+        aspectRatio: '1 / 1',
+        alt: 'My PICO-8 Arkanoid tutorial build: the ball slips past the paddle and a life is lost, the next ball is served from the paddle, and a long rally knocks a run of pink bricks out of the wall.',
+      },
     ],
     outro: [
       'As I got closer to the end of the series, though, something started to bother me.',
@@ -227,20 +269,40 @@ export const learningToMakeGamesContent = {
     // All three use the exact same camera position, composition and crystal
     // orientation, so the reader can compare what each rendering layer adds.
     // The three should read as a visual progression.
+    // Supplied as crystal-blender.png, crystal-noParticles-med.png and
+    // crystal-final.png (December 2026), each its own size and the Blender
+    // render framed wider: cropped to one 5:4 frame with the crystal
+    // registered across all three (its top, left edge and right edge), so the
+    // layers compare in place.
     layers: [
       // VISUAL 08 — CRYSTAL GEOMETRY. Screenshot, 16:9.
       // A wireframe or unlit render of the actual portfolio crystal showing its
       // underlying geometry.
-      slot('08', 'Crystal geometry', '16 / 9', { key: 'geometry' }),
+      {
+        key: 'geometry',
+        src: crystalGeometry,
+        aspectRatio: '5 / 4',
+        alt: 'The portfolio crystal’s bare geometry in Blender: flat grey faceted planes against a grey background, the top of the crystal and its angled facets.',
+      },
       // VISUAL 09 — MATERIALS AND LIGHTING. Screenshot, 16:9.
       // The same composition with the crystal materials, reflections,
       // lighting, and environment enabled. Disable the finishing effects and
       // post-processing where practical.
-      slot('09', 'Materials and lighting', '16 / 9', { key: 'materials' }),
+      {
+        key: 'materials',
+        src: crystalMaterials,
+        aspectRatio: '5 / 4',
+        alt: 'The same view of the crystal with its glass material, reflections and lighting: deep blue facets lit violet at the top, a red and orange glow down its left face and a pale cyan light inside, against a dark navy sky.',
+      },
       // VISUAL 10 — PARTICLES AND POST-PROCESSING. Screenshot, 16:9.
       // The same composition with the final particles, atmospheric effects,
       // lens treatments, color grading, and post-processing enabled.
-      slot('10', 'Particles and post-processing', '16 / 9', { key: 'finishing' }),
+      {
+        key: 'finishing',
+        src: crystalFinishing,
+        aspectRatio: '5 / 4',
+        alt: 'The same view finished, as it is on the site: the crystal in softer purples and blues, small specks of dust and starlight drifting around it, a lens glint on its top corner and a soft round flare on its face.',
+      },
     ],
     outro: [
       'I spent the better part of the next year building the experience you’re in right now.',
@@ -279,7 +341,14 @@ export const learningToMakeGamesContent = {
     // environment. It should honestly represent the current stage of
     // development. Choose footage that communicates responsiveness and the
     // beginnings of the movement system.
-    media: slot('12', 'Second Sentence prototype', '16 / 9'),
+    // Supplied as second-sentence.mp4 (December 2026): 0:00.3 to 0:12.3 of
+    // the devlog’s target-practice clip (something-to-shoot-at; its first
+    // frame is a blurred camera turn), 1280×720, silent.
+    media: {
+      video: '/media/learning-to-make-games/second-sentence',
+      aspectRatio: '16 / 9',
+      alt: 'Second Sentence prototype: a grey Unreal mannequin runs, jumps and slides across a graybox level of grey tiles and bright green ramps and pillars, shooting at a white mannequin target and small red boxes, then climbs onto a raised platform.',
+    },
     closing: [
       'I’m still very much learning. I suspect that’s going to be one of my favorite things about doing this for a living.',
       'I’ll be documenting the development of Second Sentence here, from the earliest prototypes through wherever this thing takes me.',
