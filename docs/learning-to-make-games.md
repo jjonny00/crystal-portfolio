@@ -9,7 +9,7 @@ facet map, no Next Project block, not a devlog entry.
 
 | File | What |
 |---|---|
-| `src/caseStudies/learning-to-make-games/learningToMakeGamesContent.js` | All the copy, and the twelve media slots (numbered placeholders, each with its visual direction in a comment) |
+| `src/caseStudies/learning-to-make-games/learningToMakeGamesContent.js` | All the copy, and the media slots (01 to 12; 11 retired) (numbered placeholders, each with its visual direction in a comment) |
 | `src/caseStudies/learning-to-make-games/LearningToMakeGamesPage.jsx` | The composition: the case-study system's sections, in order |
 | `src/caseStudies/learning-to-make-games/learningToMakeGames.css` | The few page-level touches: reading measure, closing lines, the chapter crystal (`public/assets/ui/crystal-year.svg`, inlined in the page). No breakpoints |
 | `src/caseStudies/learning-to-make-games/learningToMakeGames.js` | What the hosts need without the page: the stand-in record the overlay renders it through (colours: the portfolio's dark and cream), the origins, the devlog's path |
@@ -72,7 +72,7 @@ page; Follow Development loads the devlog.
 
 ## Adding the media
 
-The finished files arrive in `Documents/PortfolioProject/Working/learningToMakeGames`, numbered by slot (`01-workbench.webp`), and go into `src/caseStudies/learning-to-make-games/assets/` under a plain name (`workbench.webp`). Loops go to `public/media/learning-to-make-games/` as `<name>.webm` (VP9), `<name>.mp4` (H.264) and `<name>-poster.webp` (the first frame), silent and with no metadata. Filled so far: 01 (the hero) and 02 (the first ideas, which enlarges), 03 (the Playdate, landscape), 04 (the Lua screenshot, lossless: its left 4:3 in the strip, `learning-lua-strip.webp`, the whole of it enlarged, `fullSrc`) and 05 (Arkanoid: 0:34 to 0:46 of `arkanoid.mp4`, the PICO-8 screen cropped square, 08 to 10 (the crystal’s three layers, cropped to one 5:4 frame with the crystal registered across them) and 12 (Second Sentence: 0:00.3 to 0:12.3 of the devlog’s `target-practice.mp4`, as `second-sentence`), each at its own ratio.
+The finished files arrive in `Documents/PortfolioProject/Working/learningToMakeGames`, numbered by slot (`01-workbench.webp`), and go into `src/caseStudies/learning-to-make-games/assets/` under a plain name (`workbench.webp`). Loops go to `public/media/learning-to-make-games/` as `<name>.webm` (VP9), `<name>.mp4` (H.264) and `<name>-poster.webp` (the first frame), silent and with no metadata. Filled so far: 01 (the hero) and 02 (the first ideas, which enlarges), 03 (the Playdate, landscape), 04 (the Lua screenshot, lossless: its left 4:3 in the strip, `learning-lua-strip.webp`, the whole of it enlarged, `fullSrc`), 05 (Arkanoid: 0:34 to 0:46 of `arkanoid.mp4`, the PICO-8 screen cropped square), 06 (the Unity Learn progress screenshot, lossless and uncropped at its own ratio), 08 to 10 (the crystal’s three layers, cropped to one 5:4 frame with the crystal registered across them) and 12 (Second Sentence: 0:00.3 to 0:12.3 of the devlog’s `target-practice.mp4`, as `second-sentence`), each at its own ratio. 11 (the finished portfolio in motion) is retired: the reader came through the site to get here. Its number is not reused.
 
 Every slot is `slot(number, label, aspectRatio)`: the system's placeholder, a
 crossed box that reserves the asset's shape (no request, nothing to enlarge).

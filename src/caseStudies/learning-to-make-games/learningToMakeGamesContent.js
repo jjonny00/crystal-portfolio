@@ -35,6 +35,7 @@ import learningLuaStrip from './assets/learning-lua-strip.webp';
 import crystalGeometry from './assets/crystal-geometry.webp';
 import crystalMaterials from './assets/crystal-materials.webp';
 import crystalFinishing from './assets/crystal-finishing.webp';
+import unityLearnProgress from './assets/unity-learn-progress.webp';
 
 /** A slot still waiting for its asset: its number, its label, its ratio. */
 const slot = (number, label, aspectRatio, extra = {}) => ({
@@ -101,8 +102,8 @@ export const learningToMakeGamesContent = {
     // Under the split, at the reading measure: the column beside a 4:3 picture
     // holds the first five paragraphs; all eight would run far past it.
     continued: [
-      'When I first got into interactive design, I was absolutely consumed by it. Over the years, some of that excitement had faded. If I’m being honest, I’d grown a little jaded.',
-      'Here I was, twenty-some years into my career, feeling like I had when I first started.',
+      'When I first got into interactive design, I was absolutely consumed by it. Over the years, the problems had become familiar, and next to the ones game development presented, designing software had started to feel a little routine.',
+      'Here I was, well into my career, feeling like I had when I first started.',
       'I was going to learn how to make games.',
     ],
     // VISUAL 02 — THE FIRST GAME IDEAS. Photograph or screenshot, 4:3.
@@ -214,7 +215,16 @@ export const learningToMakeGamesContent = {
     // project alongside its running Game view would work well. Alternatively,
     // a screenshot of my Unity Learn progress and completed pathways could
     // establish the breadth of the curriculum.
-    media: slot('06', 'Unity Learn', '4 / 3'),
+    // Supplied as a screenshot of my Unity Learn progress (December 2026),
+    // lossless and uncropped: the slot takes its own ratio, so the frame is
+    // always the image's shape and nothing is cut off (the split's 16:10
+    // phone frame included). It enlarges, for the small type.
+    media: {
+      src: unityLearnProgress,
+      aspectRatio: '1524 / 1206',
+      expandable: true,
+      alt: 'My Unity Learn progress, 5,615 XP in total: Unity Essentials level 2 with 2,185 XP, Programming level 2 with 1,865 XP, Art & Animation level 0 with 270 XP, Audio level 1 with 265 XP, Systems Design level 1 with 270 XP and Professional Skills level 2 with 760 XP, each with a progress bar toward its next level.',
+    },
   },
 
   // ---------------------------------------------------------------------------
@@ -310,16 +320,9 @@ export const learningToMakeGamesContent = {
       'It gave me a much greater appreciation for just how much of what I’d spent my career doing I could bring with me into game development.',
       'It also gave me a chance to get a little carried away with a giant floating crystal.',
     ],
-    // VISUAL 11 — THE FINISHED PORTFOLIO. Video, 21:9 preferred (16:9 if
-    // necessary: change the ratio here), 6–10 seconds.
-    // A polished recording of the actual portfolio experience. Begin with the
-    // assembled hero crystal, capture the impact and explosion, the
-    // bullet-time transition, and the final project overview composition. The
-    // previous three images established the individual visual layers. This
-    // video should demonstrate how they come together in motion. Placed
-    // immediately after the floating crystal sentence, with no heading of its
-    // own.
-    finished: slot('11', 'The finished portfolio', '21 / 9'),
+    // VISUAL 11 (the finished portfolio in motion) is retired, December 2026:
+    // the reader has come through the site to get here, so it has already
+    // seen it. Its number is not reused.
   },
 
   // ---------------------------------------------------------------------------
@@ -350,7 +353,8 @@ export const learningToMakeGamesContent = {
       alt: 'Second Sentence prototype: a grey Unreal mannequin runs, jumps and slides across a graybox level of grey tiles and bright green ramps and pillars, shooting at a white mannequin target and small red boxes, then climbs onto a raised platform.',
     },
     closing: [
-      'I’m still very much learning. I suspect that’s going to be one of my favorite things about doing this for a living.',
+      'I’m still very much learning. If I’m honest, I’ve never stopped. It’s what I love most about the work I do: learning something new, coming up with a system for learning it and taking on a mystery I haven’t solved yet.',
+      'For the first time in my life, putting those skills toward making games feels so worthwhile and satisfying that interfaces and marketing on their own no longer excite me.',
       'I’ll be documenting the development of Second Sentence here, from the earliest prototypes through wherever this thing takes me.',
     ],
     cta: 'Follow Development',

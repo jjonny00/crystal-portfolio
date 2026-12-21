@@ -346,6 +346,11 @@
   opacity: 1;
 }
 
+/* A click anywhere on the loop pauses or plays it. */
+.cs-loop__video[data-clickable] {
+  cursor: pointer;
+}
+
 /* Expand and pause / play: small and quiet in a corner, always there. */
 .cs-loop__controls {
   position: absolute;

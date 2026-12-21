@@ -512,6 +512,8 @@
   height: 100%;
   object-fit: contain;
   background-color: #000;
+  /* A click on it plays or pauses it (GameplayVideo). */
+  cursor: pointer;
 }
 
 /* A design note: a rule down its side, a little of the ink behind it. */

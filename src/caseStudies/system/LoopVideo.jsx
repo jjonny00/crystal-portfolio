@@ -17,8 +17,13 @@
 //   - Muted, looping, inline (muted also set on the element, which is what iOS
 //     needs to autoplay). WebM (VP9) first, MP4 (H.264) after.
 //   - A small pause/play toggle on every loop (WCAG 2.2.2: they run longer
-//     than five seconds). With reduced motion it starts paused, on the poster,
-//     and the toggle plays it.
+//     than five seconds), and a click anywhere on the loop does the same.
+//     With reduced motion it starts paused, on the poster, and either plays it.
+//   - One video at a time, site-wide (lib/videoFocus.js). Starting a loop
+//     stops any other video; a loop starting by itself as it scrolls into view
+//     stops other loops but waits for a video the reader chose. A loop stopped
+//     that way shows its play button, and starts again by itself the next
+//     time it comes on screen.
 //   - The low performance tier never plays it inline: the poster stands in.
 //     Until the tier is known, the poster stands in.
 //   - An expand button hands the loop to the device's own full-screen player,
@@ -33,6 +38,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { whenPerformanceTierKnown } from '../../hooks/usePerformanceV2';
+import { markAutoStart } from '../../lib/videoFocus';
 
 const VISIBLE_RATIO = 0.25;
 
@@ -96,6 +102,9 @@ const LoopVideo = ({ base, label = '', priority = false }) => {
   // Has been on screen at least once.
   const [seen, setSeen] = useState(false);
   const [playing, setPlaying] = useState(false);
+  // Stopped because another video started (lib/videoFocus.js): it shows its
+  // play button, and waits until it next comes on screen.
+  const [yielded, setYielded] = useState(false);
   // Open in the full-screen player.
   const [expanded, setExpanded] = useState(false);
   const expandedRef = useRef(false);
@@ -125,6 +134,7 @@ const LoopVideo = ({ base, label = '', priority = false }) => {
         const isVisible = entry.intersectionRatio >= VISIBLE_RATIO;
         setVisible(isVisible);
         if (isVisible) setSeen(true);
+        else setYielded(false);
       },
       { threshold: [0, VISIBLE_RATIO, 0.5, 1] }
     );
@@ -132,7 +142,11 @@ const LoopVideo = ({ base, label = '', priority = false }) => {
     return () => observer.disconnect();
   }, [hasVideo]);
 
-  const shouldPlay = expanded || (Boolean(canPlay) && visible && intent !== 'pause');
+  const shouldPlay = expanded || (Boolean(canPlay) && visible && intent !== 'pause' && !yielded);
+  // Read by the pause handler, to tell this loop's own pauses from another
+  // video taking over.
+  const shouldPlayRef = useRef(shouldPlay);
+  shouldPlayRef.current = shouldPlay;
 
   // iPhone's player opens only once the metadata is in: fetch it the first
   // time the loop is on screen, unless it is about to play (which loads it).
@@ -149,7 +163,12 @@ const LoopVideo = ({ base, label = '', priority = false }) => {
     if (!video) return;
     video.muted = true;
     if (shouldPlay) {
-      video.play?.().catch(() => setPlaying(false));
+      // Starting by itself, not because the reader asked (a click plays it
+      // directly, in the gesture, so it is already playing by now).
+      if (video.paused) {
+        markAutoStart(video);
+        video.play?.().catch(() => setPlaying(false));
+      }
     } else if (!video.paused) {
       video.pause();
     }
@@ -222,7 +241,29 @@ const LoopVideo = ({ base, label = '', priority = false }) => {
   };
 
   const poster = `${base}-poster.webp`;
-  const showingPause = Boolean(canPlay) && intent !== 'pause';
+  const showingPause = Boolean(canPlay) && intent !== 'pause' && !yielded;
+
+  // The toggle, and a click anywhere on the loop: pause it, or play it now
+  // (inside the gesture, as the reader's choice, so other videos stop).
+  const toggle = () => {
+    if (showingPause) {
+      setIntent('pause');
+      return;
+    }
+    setIntent('play');
+    setYielded(false);
+    const video = videoRef.current;
+    if (video && visible) {
+      video.muted = true;
+      video.play?.().catch(() => setPlaying(false));
+    }
+  };
+
+  // Paused by something other than this loop: another video took over.
+  const onPause = () => {
+    setPlaying(false);
+    if (shouldPlayRef.current && !expandedRef.current) setYielded(true);
+  };
 
   return (
     <div ref={rootRef} className="cs-loop">
@@ -247,8 +288,11 @@ const LoopVideo = ({ base, label = '', priority = false }) => {
           playsInline
           preload="none"
           disablePictureInPicture
+          data-clickable={canPlay ? '' : undefined}
+          // In full screen the player's own controls answer clicks.
+          onClick={canPlay && !expanded ? toggle : undefined}
           onPlaying={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
+          onPause={onPause}
         >
           <source src={`${base}.webm`} type="video/webm" />
           <source src={`${base}.mp4`} type="video/mp4" />
@@ -266,7 +310,7 @@ const LoopVideo = ({ base, label = '', priority = false }) => {
               type="button"
               className="cs-loop__button"
               aria-label={showingPause ? 'Pause video' : 'Play video'}
-              onClick={() => setIntent(showingPause ? 'pause' : 'play')}
+              onClick={toggle}
             >
               {showingPause ? <PauseIcon /> : <PlayIcon />}
             </button>

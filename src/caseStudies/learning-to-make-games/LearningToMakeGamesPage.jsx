@@ -132,8 +132,8 @@ const LearningToMakeGamesPage = ({ project, onClose }) => {
         <FeatureSection tone="b" continues intro={c.year03.reflection} takeaway={c.year03.takeaway} />
 
         {/* 07 — Year 04: the crystal's three layers side by side, then the
-            finished thing in motion, straight after the sentence that sets it
-            up. */}
+            rest of the year's copy. (The finished site in motion, visual 11,
+            is retired: the reader has just come through it.) */}
         <FeatureSection
           tone="a"
           align="start"
@@ -144,7 +144,7 @@ const LearningToMakeGamesPage = ({ project, onClose }) => {
         >
           <MediaGallery layout="3-up" items={c.year04.layers} />
         </FeatureSection>
-        <SequenceSection tone="a" continues intro={c.year04.outro} media={c.year04.finished} />
+        <SequenceSection tone="a" continues intro={c.year04.outro} />
 
         {/* 08 — Now: Second Sentence, and the way to its devlog. */}
         <SequenceSection

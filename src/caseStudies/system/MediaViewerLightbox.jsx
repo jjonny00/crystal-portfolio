@@ -21,6 +21,7 @@ import Captions from 'yet-another-react-lightbox/plugins/captions';
 import Video from 'yet-another-react-lightbox/plugins/video';
 import Zoom from 'yet-another-react-lightbox/plugins/zoom';
 
+import { installVideoFocus } from '../../lib/videoFocus';
 import 'yet-another-react-lightbox/styles.css';
 import 'yet-another-react-lightbox/plugins/captions.css';
 
@@ -95,7 +96,27 @@ const describe = ({ caption, note }) => {
   );
 };
 
+// A click on a video slide plays or pauses it. The library's video slide takes
+// no click handler, so one listener on the document, while the viewer is open,
+// answers clicks that land on one. Opening a clip is the reader's choice, so
+// it plays as the one video (lib/videoFocus.js) and anything else stops.
+const useVideoSlideClicks = () => {
+  useEffect(() => {
+    installVideoFocus();
+    const onClick = (event) => {
+      const video = event.target;
+      if (!(video instanceof HTMLVideoElement) || !video.closest('.yarl__video_container')) return;
+      if (video.paused) video.play?.().catch(() => {});
+      else video.pause();
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, []);
+};
+
 const MediaViewerLightbox = ({ slides, index, pixelated = false, onClose, onExiting }) => {
+  useVideoSlideClicks();
+
   const librarySlides = useMemo(
     () =>
       slides.map((slide) => {

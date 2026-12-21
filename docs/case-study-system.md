@@ -234,7 +234,7 @@ wide and a narrow arrangement and picks one with a container query, so it
 answers to the width it is given rather than the viewport; the drawing itself
 is `aria-hidden` and the figure carries one written description of the same
 facts. FundSeeder's `StrategyPaths` and `TierComparison` (plain HTML) and Flying
-Axes' `VenueSystem` are the examples.
+Axes' `CageScoring` are the examples.
 
 Media with no `src` renders `PlaceholderMedia` at the exact size the real asset
 will occupy, naming the expected asset (always to assistive tech, and on screen

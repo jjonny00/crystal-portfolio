@@ -74,7 +74,7 @@ export const fracture = {
   // count 108, lateCount 6, opacity 0.25.
   smoke: {
     enabled: true,
-    count: 54,             // sprites spawned per explosion
+    count: 32,             // sprites spawned per explosion
     // A later wave from the core: 3 more sprites born 0.6–1.0s after the
     // burst, close to the centre and at 0.4× its speed, so once the fragments
     // have opened the smoke is seen coming out of the heart of the explosion
@@ -106,7 +106,7 @@ export const fracture = {
     // as expanded at once instead of growing through the bullet-time orbit.
     lifetimeMin: 0.9,
     lifetimeMax: 6.5,     // seconds (was 4: the longest-lived now linger past the index's arrival)
-    opacity: 0.475         // peak per-sprite opacity (color comes from the texture itself)
+    opacity: 0.45         // peak per-sprite opacity (color comes from the texture itself)
   },
   emissive: {
     intensity: 2.3,       // Bright glow intensity at fracture

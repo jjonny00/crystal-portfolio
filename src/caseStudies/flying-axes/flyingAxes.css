@@ -174,7 +174,7 @@
    -------------------------------------------------------------------------- */
 
 .fa-modes,
-.fa-venues {
+.fa-scoring {
   --fa-rule: color-mix(in srgb, var(--cs-fg) 45%, transparent);
   --fa-muted: color-mix(in srgb, var(--cs-fg) 78%, transparent);
 
@@ -182,20 +182,20 @@
   color: var(--cs-fg);
 }
 
-:is(.fa-modes, .fa-venues) :is(p, ul, ol, figure) {
+:is(.fa-modes, .fa-scoring) :is(p, ul, ol, figure) {
   margin: 0;
 }
 
 /* Both sit in stages that run to within --cs-bleed-inset of the viewport (edge
    to edge on phones), so each pads itself back onto the page gutter. */
 .fa-modes,
-.fa-venues {
+.fa-scoring {
   padding-inline: calc(var(--cs-edge) - var(--cs-bleed-inset));
 }
 
 /* Captions inside are already on the gutter, so the stage's own caption
    padding (up to 0,4,0 in caseStudy.css's mobile rules) must not apply twice. */
-:is(.fa-modes, .fa-venues) .cs-media .cs-media__caption.cs-caption.type-caption {
+:is(.fa-modes, .fa-scoring) .cs-media .cs-media__caption.cs-caption.type-caption {
   padding-inline: 0;
 }
 
@@ -206,14 +206,12 @@
   }
 
   /* Feature stage: bleeds both edges. */
-  .fa-venues {
+  .fa-scoring {
     padding-inline: var(--cs-edge);
   }
 }
 
-.fa-modes__label,
-.fa-venues__label,
-.fa-venues__muted {
+.fa-modes__label {
   color: var(--fa-muted);
 }
 
@@ -304,145 +302,128 @@
 }
 
 /* --------------------------------------------------------------------------
-   How a venue runs a game (VenueSystem, the venues stage)
-   The figure, drawn in code with the shared diagram parts (it replaced FA-04):
-   inside one venue, then across the three. Its caption, then the legend,
-   numbered as the drawing is, in live text; two columns of it where there is
-   room.
+   Any tablet, any cage (CageScoring, the venues stage)
+   Drawn in code from Jon's mockups: wide where the figure has room for the
+   1200-unit drawing at about its own size, narrow below that. Strokes and
+   fills are the section's ink at the mockups' weights and opacities.
    -------------------------------------------------------------------------- */
 
-.fa-venues {
-  display: grid;
-  gap: clamp(12px, 1.2vw, 18px);
-  max-width: calc(1160px + 2 * (var(--cs-edge) - var(--cs-bleed-inset)));
-}
-
-/* The two views side by side where both fit at the size they are drawn,
-   one over the other below that, and each switches to its narrow drawing
-   on a phone. Decided by the figure's own width. */
-.fa-venues__figure {
+.fa-scoring {
   container-type: inline-size;
-  display: grid;
-  gap: clamp(14px, 1.4vw, 22px);
-  margin-block: clamp(4px, 0.6vw, 10px);
+  max-width: calc(1200px + 2 * (var(--cs-edge) - var(--cs-bleed-inset)));
 }
 
-.fa-venues__views {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(28px, 3.2vw, 48px);
-}
-
-@container (min-width: 1120px) {
-  .fa-venues__views {
-    grid-template-columns: minmax(0, 520fr) minmax(0, 560fr);
-    column-gap: 40px;
-  }
-}
-
-.fa-venues__view {
-  display: grid;
-  align-content: start;
-  gap: clamp(12px, 1.2vw, 18px);
-}
-
-.fa-venues__view-label {
-  color: var(--cs-fg);
-}
-
-.fa-venues__svg {
+.fa-scoring__svg {
   display: block;
   width: 100%;
   height: auto;
   overflow: visible;
 }
 
-.fa-venues__svg--wide {
-  max-width: 560px;
-}
-
-.fa-venues__svg--narrow {
+.fa-scoring__svg--narrow {
   display: none;
-  max-width: 400px;
+  max-width: 460px;
 }
 
-@container (max-width: 539.98px) {
-  .fa-venues__svg--wide {
+@container (max-width: 859.98px) {
+  .fa-scoring__svg--wide {
     display: none;
   }
 
-  .fa-venues__svg--narrow {
+  .fa-scoring__svg--narrow {
     display: block;
   }
 }
 
-/* The legend's chip, drawn: the number knocked out of a filled square. */
-.fa-venues__chip {
-  fill: var(--cs-fg);
-}
-
-.fa-venues__chip-number {
-  fill: var(--cs-bg);
-  font-family: var(--type-font-sans);
-  font-size: var(--cs-type-meta-label);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-/* The local system in miniature, inside each venue. */
-.fa-venues__motif-part {
+.fa-scoring__frame {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.5;
+  stroke-opacity: 0.4;
+  stroke-width: 1.3;
 }
 
-.fa-venues__motif .cs-diagram__line {
-  stroke-width: 1.5;
+.fa-scoring__node {
+  fill: currentColor;
+  fill-opacity: 0.042;
+  stroke: currentColor;
+  stroke-opacity: 0.73;
+  stroke-width: 1.55;
 }
 
-.fa-venues__caption {
-  color: var(--cs-fg);
+.fa-scoring__line,
+.fa-scoring__icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.fa-venues__legend {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7em clamp(20px, 2.4vw, 40px);
-  padding: 0;
-  list-style: none;
+.fa-scoring__line {
+  stroke-width: 1.75;
 }
 
-.fa-venues__item {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: baseline;
-  gap: 0 0.7em;
-  padding-block-start: 0.55em;
-  border-block-start: 1px solid var(--fa-rule);
+.fa-scoring__line--wifi {
+  stroke-width: 1.85;
+  stroke-dasharray: 5 6;
 }
 
-/* The drawing's reference numbers: the chip the scoreboard callouts use. */
-.fa-venues__number {
-  min-width: 1.6em;
-  padding: 0.15em 0 0.1em;
-  background-color: var(--cs-fg);
-  color: var(--cs-bg);
-  font-size: var(--cs-type-meta-label);
-  font-weight: 600;
-  line-height: 1.2;
-  text-align: center;
+.fa-scoring__icon {
+  stroke-width: 1.6;
+}
+
+.fa-scoring__icon-heavy {
+  stroke-width: 2.25;
+}
+
+.fa-scoring__icon-rule {
+  stroke-width: 1.1;
+  stroke-opacity: 0.8;
+}
+
+.fa-scoring__dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* The scores on the boards' faces are part of the picture, not copy: bold
+   condensed numerals sized to the little board, like the callouts' chips. */
+.fa-scoring__digits {
+  fill: currentColor;
+  stroke: none;
+  font-family: var(--type-font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  font-stretch: 75%;
   font-variant-numeric: tabular-nums;
 }
 
-.fa-venues__term {
-  font-weight: 600;
-  color: var(--cs-fg);
+/* A device's name, a step up from the body's light weight, as the mockups. */
+.fa-scoring__name {
+  font-weight: 500;
 }
 
-@media (max-width: 767.98px) {
-  .fa-venues__legend {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.fa-scoring__status {
+  opacity: 0.92;
+}
+
+/* The mockup's narrow drawing is a little lighter throughout. */
+.fa-scoring__svg--narrow .fa-scoring__frame {
+  stroke-opacity: 0.48;
+  stroke-width: 1.2;
+}
+
+.fa-scoring__svg--narrow .fa-scoring__node {
+  stroke-opacity: 0.75;
+  stroke-width: 1.25;
+}
+
+.fa-scoring__svg--narrow .fa-scoring__line {
+  stroke-width: 1.45;
+}
+
+.fa-scoring__svg--narrow .fa-scoring__line--wifi {
+  stroke-width: 1.55;
+  stroke-dasharray: 4 5;
 }
 
 /* The optional early concept (FA-11), apart from the system above it. */

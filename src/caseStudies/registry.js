@@ -37,7 +37,7 @@ const CASE_STUDY_MODULES = {
   },
   'flying-axes': {
     load: () => import('./flying-axes/FlyingAxesCaseStudy.jsx'),
-    // Its hero and "Each Venue Could Run Independently" paint no background — they show the
+    // Its hero and "Any tablet, any cage" paint no background — they show the
     // crystal — so nothing may cover the scene on the way in.
     entry: 'reveal',
   },

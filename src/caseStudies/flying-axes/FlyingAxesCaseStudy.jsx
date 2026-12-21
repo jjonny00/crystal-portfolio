@@ -27,7 +27,7 @@ import {
 } from '../system';
 import ScoreboardCallouts from './ScoreboardCallouts';
 import GameModesComparison from './GameModesComparison';
-import VenueSystem from './VenueSystem';
+import CageScoring from './CageScoring';
 import { flyingAxesContent } from './flyingAxesContent';
 import { slotMark } from '../assetSlots';
 import './flyingAxes.css';
@@ -100,9 +100,10 @@ const FlyingAxesCaseStudy = ({ project, onClose }) => {
       </SequenceSection>
 
       {/* On the crystal: the story turns from the game to the venues. The
-          drawing and its legend, an early concept if there is one (optional),
-          then how the scoreboard was made as a strip beneath: a direct child
-          of the stage, so it runs edge to edge like every rail. */}
+          first paragraph and the scoring drawing; then, carrying on, the rest
+          of the copy, an early concept if there is one (optional), and how the
+          scoreboard was made as a strip beneath: a direct child of the stage,
+          so it runs edge to edge like every rail. */}
       <FeatureSection
         tone="a"
         background="none"
@@ -110,7 +111,9 @@ const FlyingAxesCaseStudy = ({ project, onClose }) => {
         title={c.venues.title}
         intro={c.venues.intro}
       >
-        <VenueSystem {...c.venues.system} />
+        <CageScoring {...c.venues.scoring} />
+      </FeatureSection>
+      <FeatureSection tone="a" background="none" align="start" continues intro={c.venues.after}>
         {c.venues.concept && (
           <div className="fa-venues-concept">{renderMedia(c.venues.concept)}</div>
         )}

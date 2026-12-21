@@ -13,6 +13,9 @@
 //   />
 //
 // Always muted to start, always with controls, so sound is the reader's choice.
+// A click anywhere on the clip plays or pauses it, and one video plays at a
+// time, site-wide (lib/videoFocus.js): starting this one stops any other, and
+// with autoPlay it waits rather than interrupt a video the reader chose.
 // Nothing downloads until it is played (or, with autoPlay, scrolled to), and
 // autoPlay is ignored for a reader who prefers reduced motion: they get the
 // poster and the play button. Its shape comes from the poster, measured at
@@ -22,8 +25,33 @@
 import React, { useEffect, useRef, useState } from 'react';
 import CaseStudyMedia from '../../caseStudies/system/CaseStudyMedia';
 import { MEDIA_SIZES } from './MediaFigure';
+import { markAutoStart } from '../../lib/videoFocus';
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+
+// The browser's own control bar along the bottom of the clip (scrubber,
+// volume, full screen): clicks there are its, not a play/pause.
+const CONTROL_BAR = 56;
+
+// A click anywhere else on the clip plays or pauses it. Browsers' own players
+// differ here (Chrome toggles a clip it has played, about 250ms later, after
+// waiting to rule out a double-click; Firefox toggles at once), so the click
+// is marked handled, which keeps theirs out of it, and the clip is settled
+// again after their turn in case one does not listen. Full screen is the
+// control bar’s button (Chrome’s double-click to full screen may go with
+// its click handling).
+const togglePlayback = (event) => {
+  const video = event.currentTarget;
+  if (event.clientY > video.getBoundingClientRect().bottom - CONTROL_BAR) return;
+  event.preventDefault();
+  const play = video.paused;
+  const settle = () => {
+    if (play && video.paused) video.play?.().catch(() => {});
+    else if (!play && !video.paused) video.pause();
+  };
+  settle();
+  setTimeout(settle, 0);
+};
 
 const usePrefersReducedMotion = () => {
   const [reduced, setReduced] = useState(
@@ -63,6 +91,8 @@ const GameplayVideo = ({
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
+          if (!video.paused) return;
+          markAutoStart(video);
           video.play().catch(() => {});
         } else {
           video.pause();
@@ -91,6 +121,7 @@ const GameplayVideo = ({
           muted
           playsInline
           controls
+          onClick={togglePlayback}
           loop={loop}
           preload={playsWhenVisible ? 'metadata' : 'none'}
         />

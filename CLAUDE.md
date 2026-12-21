@@ -96,7 +96,7 @@ Second Sentence (`project01`, Slipstream's slot until Nov 2026; `/work/slipstrea
 
 ### Learning to Make Games
 
-`/about/learning-to-make-games` is a personal retrospective built from the case-study system, not a project (no fragment, no slot in the overview, the facet map or Next Project). App hosts it as a second `CaseStudyOverlay` (`retrospectiveOpen`/`retrospectiveOrigin`), opened from About's button beside the résumé or the devlog archive's "Read the story" line; its Back returns to whichever it came from (over the devlog, the devlog stays mounted and inert underneath), and its history entry records that origin. Copy and the twelve media slots are in `src/caseStudies/learning-to-make-games/learningToMakeGamesContent.js`. Read `docs/learning-to-make-games.md` before changing it.
+`/about/learning-to-make-games` is a personal retrospective built from the case-study system, not a project (no fragment, no slot in the overview, the facet map or Next Project). App hosts it as a second `CaseStudyOverlay` (`retrospectiveOpen`/`retrospectiveOrigin`), opened from About's button beside the résumé or the devlog archive's "Read the story" line; its Back returns to whichever it came from (over the devlog, the devlog stays mounted and inert underneath), and its history entry records that origin. Copy and the media slots (01 to 12; 11 retired) are in `src/caseStudies/learning-to-make-games/learningToMakeGamesContent.js`. Read `docs/learning-to-make-games.md` before changing it.
 
 ### About and the art wall
 

@@ -60,7 +60,9 @@ const prefersReducedMotion = () =>
 
 // A video on the wall: muted, looping, inline, like an animated image. Muted
 // is set on the element itself as well as the attribute, which is what lets
-// iOS autoplay it. With reduced motion, the poster stands still.
+// iOS autoplay it. With reduced motion, the poster stands still. Ambient
+// (data-ambient): several play at once, and the one-video-at-a-time rule
+// (lib/videoFocus.js) leaves them alone.
 const CoverVideo = ({ page }) => {
   const ref = useRef(null);
   useEffect(() => {
@@ -83,6 +85,7 @@ const CoverVideo = ({ page }) => {
       playsInline
       preload="metadata"
       aria-hidden="true"
+      data-ambient=""
     />
   );
 };

@@ -31,8 +31,8 @@ Slots follow the finishing pass (November 2026).
 | `coach.gallery` | `coach-tablet.webp` · `scorecard.webp` | `flying axes-101.jpg` · `scorecard_01.jpg`, resized |
 | `freeform.formats` | — | Drawn live by `GameModesComparison.jsx` |
 | `freeform.booklet` | FA-02 · FA-03: `around-the-world-setup.webp` · `around-the-world-reset.webp` (1440×864 each) | Around the World, booklet pages 20 and 21 (`aroundtheworld01.png` · `02.png`, 1645×987, the first trimmed 2px), beside the page-10 quote. Graphics, q80 |
-| `venues.system` | — | Drawn live by `VenueSystem.jsx` (inside one venue; across three venues, each running alone, the same coach app update reaching each), with the numbered legend under it. FA-04 is retired and its ID not reused. |
-| `venues.steps` | `build-display-test.webp` · `scoreboard-hardware.webp` · `build-install.webp` | The build strip under the diagram, rendered by `MediaRail`: tested, wired, installed. `scoreboard-hardware` is `backside.jpg`, unchanged frame. |
+| `venues.scoring` | — | Drawn live by `CageScoring.jsx` from Jon's mockups (December 2026): two coach tablets over the venue's Wi-Fi to its router, and each cage's scoreboard from the router, wide and narrow. It replaced `VenueSystem.jsx` and its legend. FA-04 is retired and its ID not reused. |
+| `venues.steps` | `build-install.webp` · `build-display-test.webp` · `scoreboard-hardware.webp` | The build strip under the copy, rendered by `MediaRail`: installed first, then tested and wired. `scoreboard-hardware` is `backside.jpg`, unchanged frame. |
 
 | `league.photos` | FA-05 · FA-06 · FA-07: `league-competitors.webp` · `league-reaction.webp` · `league-finish.webp` (2000×1333 each); FA-10 optional | League night, a 3-up (4-up with FA-10), from `356A4683.jpg` · `356A4851.jpg` · `356A4916.jpg`, each cropped to 3:2 (FA-05 mostly off the top, above the targets) and resized |
 

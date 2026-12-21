@@ -396,6 +396,11 @@ html[data-media-viewer='open'] .site-nav__items {
   transition: opacity 0.3s ease, visibility 0s linear 0.3s;
 }
 
+/* A clip in the viewer plays or pauses on a click (MediaViewerLightbox). */
+.yarl__video_container video {
+  cursor: pointer;
+}
+
 /* The active item sits on a filled pill in the nav's own ink, with the label
    knocked down to the dark (Navigation.jsx swaps the colour). The pill hangs off
    the label rather than padding it, so the items keep exactly the positions

@@ -15,8 +15,8 @@
 // and caption until FA-01 is supplied.
 //
 // `**bold**` is supported inline. `freeform.formats` is drawn live by
-// GameModesComparison.jsx; `venues.legend` is the live text beside the venue
-// drawing (VenueSystem.jsx), and reads on its own without it.
+// GameModesComparison.jsx; `venues.scoring` by CageScoring.jsx, whose
+// description says in words what the drawing shows.
 import venueLanes from './assets/venue-lanes.webp';
 import scoreboard from './assets/scoreboard.webp';
 import coachTablet from './assets/coach-tablet.webp';
@@ -173,53 +173,49 @@ export const flyingAxesContent = {
   },
 
   venues: {
-    title: 'Each Venue Could Run Independently',
+    title: 'Any tablet, any cage',
+    // The first paragraph, then the drawing, then the rest (`after`).
     intro: [
-      'Forest Giant was already developing a decentralized edge platform. We chose it as the venue’s backbone from the beginning, connecting the coach controls, scoreboards, and venue displays.',
-      'Louisville, Covington, and Nashville each ran a local system. We could carry a change to the coach app across venues, and staff could swap a failed scoreboard for a backup within minutes. That let us keep improving the game after the cages were built.',
+      'We wanted coaches to be able to grab whichever tablet was handy. If they finished up in Cage 1 and their next group was in Cage 3, all they had to do was select a different scoreboard in the app.',
     ],
-    // Drawn by VenueSystem.jsx (it replaced the FA-04 slot): one venue's
-    // devices, numbered as the legend is, and the three venues as peers with
-    // the same app update reaching each. The legend says what each part does,
-    // in live text, once. Local devices only: nothing here claims wiring, a
-    // protocol, a central service or links between the venues.
-    system: {
-      label: 'How a venue runs a game',
-      views: { one: 'Inside one venue', three: 'Across three venues' },
-      venues: ['Louisville', 'Covington', 'Nashville'],
-      update: 'Same coach app update',
-      caption: 'Each venue ran its own games. We could roll out the same app improvement across all three.',
+    after: [
+      '*Coaches could keep score over the venue’s Wi-Fi even if the internet went out.*',
+      'We used software we’d been developing at Forest Giant to let each scoreboard run independently. If one failed, the other games kept going.',
+      'To get that cage back up and running, staff just had to swap in a spare and turn it on. It showed up automatically on every coach’s tablet.',
+    ],
+    // Drawn by CageScoring.jsx from Jon's mockups (December 2026; it replaced
+    // VenueSystem.jsx and its legend): two coach tablets over the venue's
+    // Wi-Fi to its router, and from the router each cage's scoreboard. The
+    // cage numbers in the drawing are the copy's example (Cage 1, Cage 3).
+    scoring: {
+      label: 'Any tablet, any cage',
       description:
-        'In each venue, the coach’s tablet connects to the venue’s local platform, which runs the scoreboards and the venue displays and printer. Louisville, Covington and Nashville each run their own local system, with no links between them and nothing central needed to play. The same coach app update reaches all three.',
-      // The legend, in the drawing's order; `lines` is how a name breaks in
-      // the drawing.
-      legend: [
-        { key: 'tablet', term: 'Coach tablet', text: 'The coach enters scores and controls the game.' },
-        { key: 'platform', term: 'Local platform', text: 'Connects the devices within a venue.' },
-        {
-          key: 'scoreboards',
-          term: 'Scoreboards',
-          text: 'Show the active player, lane, score and throw count.',
-        },
-        {
-          key: 'displays',
-          term: 'Venue displays and printer',
-          lines: ['Venue displays', 'and printer'],
-          text: 'Share information around the venue and give the group a printed scorecard.',
-        },
+        'Coaches can select any scoreboard over the venue’s Wi-Fi. In this example, one tablet controls Cage 3 and the other controls Cage 1. Each scoreboard operates independently.',
+      frame: 'Venue scoring system',
+      wifi: 'Wi-Fi',
+      router: 'Router',
+      tablets: [
+        { name: 'Coach tablet', selected: 'Cage 3 selected' },
+        { name: 'Coach tablet', selected: 'Cage 1 selected' },
       ],
     },
     // Optional (FA-11): an early concept, apart from the shipped system and
     // captioned as one.
     concept: slotMedia('FA-11', { fit: 'contain', frame: 'none', expandable: true }),
-    // Rendered by MediaRail under the drawing, in the order the scoreboard
-    // was made: the exposed LED prototype, its panel up close (optional,
-    // FA-09), the open enclosure and its electronics, then the installation.
+    // Rendered by MediaRail under the copy: the installation first, then
+    // how the scoreboard was made: the exposed LED prototype, its panel up
+    // close (optional, FA-09), the open enclosure and its electronics.
     // Each ratio is the photo's own: the hardware shot is two photographs side
     // by side, and the rail keeps the row level at any mix of shapes. It
     // supports reproducibility and replacement; it does not explain the
     // network.
     steps: [
+      {
+        key: 'install',
+        src: buildInstall,
+        alt: 'Two of the team installing a scoreboard in a venue: one on a ladder at the top of the cage, the other lifting the open housing up to him.',
+        aspectRatio: '3 / 2',
+      },
       {
         key: 'display-test',
         src: buildDisplayTest,
@@ -232,12 +228,6 @@ export const flyingAxesContent = {
         src: scoreboardHardware,
         alt: 'The back of a finished scoreboard with its panel open: wiring and ribbon cables running across the plywood housing, and a close-up of the small controller that drives the display.',
         aspectRatio: '2400 / 1254',
-      },
-      {
-        key: 'install',
-        src: buildInstall,
-        alt: 'Two of the team installing a scoreboard in a venue: one on a ladder at the top of the cage, the other lifting the open housing up to him.',
-        aspectRatio: '3 / 2',
       },
     ].filter(Boolean),
     caption:
