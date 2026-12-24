@@ -6,11 +6,12 @@
 // Copy is the approved draft (December 2026), word for word. `*italic*` and
 // `**bold**` are the inline markup (CaseStudyText.jsx).
 //
-// MEDIA. Every slot is a placeholder until its asset arrives: no `src` (or
-// `video`), so CaseStudyMedia draws PlaceholderMedia at the slot's final ratio
-// and names the asset ("07 — Slipstream VR gameplay"; on screen in dev
-// builds, to assistive tech always). Placeholders request nothing and cannot
-// be enlarged. To drop an asset in, add to its descriptor:
+// MEDIA. Every slot has its asset (December 2026; 11 retired). A slot still
+// waiting for one is `{ placeholder: '07 — Slipstream VR gameplay',
+// aspectRatio }` with no `src` (or `video`): CaseStudyMedia draws
+// PlaceholderMedia at that ratio and names the asset (on screen in dev builds,
+// to assistive tech always). Placeholders request nothing and cannot be
+// enlarged. To drop an asset in, add to its descriptor:
 //
 //   a still   src (an import from ./assets/, as the other case studies do),
 //             alt, and `expandable: true` where it should open in the viewer
@@ -36,13 +37,6 @@ import crystalGeometry from './assets/crystal-geometry.webp';
 import crystalMaterials from './assets/crystal-materials.webp';
 import crystalFinishing from './assets/crystal-finishing.webp';
 import unityLearnProgress from './assets/unity-learn-progress.webp';
-
-/** A slot still waiting for its asset: its number, its label, its ratio. */
-const slot = (number, label, aspectRatio, extra = {}) => ({
-  placeholder: `${number} — ${label}`,
-  aspectRatio,
-  ...extra,
-});
 
 export const learningToMakeGamesContent = {
   // ---------------------------------------------------------------------------
@@ -252,7 +246,14 @@ export const learningToMakeGamesContent = {
     // independently. Favor deliberate movement and a comfortable viewing
     // experience for someone watching outside a headset. This should be the
     // most prominent media moment on the page (the full-bleed stage).
-    media: slot('07', 'Slipstream VR gameplay', '16 / 9'),
+    // Supplied as slipstream.mp4 (December 2026): slipstreamPrototypeClip01,
+    // 30 seconds, 1920×1080 at 60fps, exported from the Premiere web preset
+    // and used as it came; the WebM is made from it. Silent.
+    media: {
+      video: '/media/learning-to-make-games/slipstream',
+      aspectRatio: '16 / 9',
+      alt: 'Slipstream, my VR prototype, seen from inside the headset: a hand holding a pistol races along an elevated road through a city of dark blocks and pale towers, weaves under dark overhead structures past red-eyed turrets, then speeds on past gates numbered 03 and 04.',
+    },
     reflection: [
       'There’s something pretty incredible about putting on a headset and stepping into something you’ve built.',
       'A few years earlier, the prospect of losing a single teammate had brought my first attempt at making a VR game to a grinding halt.',
